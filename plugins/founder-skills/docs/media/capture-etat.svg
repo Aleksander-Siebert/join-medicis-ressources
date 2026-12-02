@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="875" height="388" viewBox="0 0 875 388" role="img" aria-label="founder · commun/etat.py">
+<title>founder · commun/etat.py</title>
+<rect width="875" height="388" rx="12" fill="#141311" stroke="#2A2925"/>
+<path d="M0 12a12 12 0 0 1 12-12h851a12 12 0 0 1 12 12v22H0z" fill="#1F1E1B"/>
+<circle cx="22" cy="17" r="6" fill="#E58A7B"/><circle cx="42" cy="17" r="6" fill="#D4B681"/><circle cx="62" cy="17" r="6" fill="#6FC79B"/>
+<text x="438" y="22" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#8E8C85">founder · commun/etat.py</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#E8E1D5" xml:space="preserve">
+<text x="20" y="58" xml:space="preserve" style="white-space:pre"><tspan fill="#B89253">$ </tspan>python3 commun/etat.py templates/exemple-projet.md --aujourdhui 2026-12-02</text>
+<text x="20" y="78" xml:space="preserve" style="white-space:pre">templates/exemple-projet.md : <tspan fill="#D4B681">À REVOIR</tspan></text>
+<text x="20" y="98" xml:space="preserve" style="white-space:pre">  mis à jour le 02/12/2026 · 16 faits utilisables (LIVE, datés, sourcés) sur 36 lignes</text>
+<text x="20" y="118" xml:space="preserve" style="white-space:pre">  20 à revoir · 0 retirés · 0 vides · 8 trous {{à compléter}} · 4 questions ouvertes</text>
+<text x="20" y="138" xml:space="preserve" style="white-space:pre">  - 1. L'idée › L'idée en une phrase : à confirmer</text>
+<text x="20" y="158" xml:space="preserve" style="white-space:pre">  - 1. L'idée › Ce qui est vendu : à confirmer</text>
+<text x="20" y="178" xml:space="preserve" style="white-space:pre">  - 2. Pour qui › La personne précise (rôle, situation, ce qui la fait réussir ou échouer) : à</text>
+<text x="20" y="198" xml:space="preserve" style="white-space:pre">    confirmer</text>
+<text x="20" y="218" xml:space="preserve" style="white-space:pre">  - 2. Pour qui › Où la trouver et comment la joindre : à confirmer</text>
+<text x="20" y="238" xml:space="preserve" style="white-space:pre">  - 2. Pour qui › Qui paie, si ce n'est pas elle : trou à compléter, à confirmer</text>
+<text x="20" y="258" xml:space="preserve" style="white-space:pre">  - 3. Le problème et le statu quo › Le problème, avec ses mots : à confirmer</text>
+<text x="20" y="278" xml:space="preserve" style="white-space:pre">  - 3. Le problème et le statu quo › Ce qu'elle fait aujourd'hui (le statu quo) : à confirmer</text>
+<text x="20" y="298" xml:space="preserve" style="white-space:pre">  - 3. Le problème et le statu quo › Ce que le statu quo lui coûte (temps, argent, risque) : trou à</text>
+<text x="20" y="318" xml:space="preserve" style="white-space:pre">    compléter, à confirmer</text>
+<text x="20" y="338" xml:space="preserve" style="white-space:pre">  - 4. Les preuves de demande › Ce qui n'est que de l'intérêt (à ne pas compter comme preuve) :</text>
+<text x="20" y="358" xml:space="preserve" style="white-space:pre">    trou à compléter, à confirmer</text>
+</g></svg>

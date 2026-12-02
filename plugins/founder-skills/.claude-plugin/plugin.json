@@ -1,0 +1,20 @@
+{
+  "name": "founder-skills",
+  "description": "Tester un projet avant de dépenser, en français : un grill qui transforme une idée en décisions, puis conseil, marché, clients, offre, finances, traction (AARRR, product-market fit), lancement et business plan à verdict calculé. Rien n'est inventé ni écrit sans ton accord.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Aleksander Siebert",
+    "url": "https://joinmedicis.com/auteurs/aleksander-siebert"
+  },
+  "homepage": "https://joinmedicis.com/ressources/skills/founder-skills",
+  "repository": "https://github.com/Aleksander-Siebert/join-medicis-ressources",
+  "license": "MIT",
+  "keywords": [
+    "creation-entreprise",
+    "validation",
+    "product-market-fit",
+    "aarrr",
+    "business-plan",
+    "français"
+  ]
+}

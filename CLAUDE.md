@@ -89,8 +89,11 @@ sessions par pack, c'est normal.
 - **Sortie par défaut** : texte simple dans la conversation, sans créer de
   document, pour économiser les tokens. Markdown si nécessaire.
 - **Nommage** : préfixe par pack (`/linkedin-*`, `/seo-*`, `/geo-*`).
-- **Exemples** : anonymisés. L'exemple d'entreprise est « Assurly »
-  (assurly.example), jamais un vrai client.
+- **Exemples** : Join Médicis partout (décision du 30 novembre 2026), jamais
+  un vrai client. Ce qui est vrai de Join Médicis est sourcé ; une idée ou une
+  offre testée est marquée « hypothèse de démonstration », jamais présentée
+  comme annoncée. Les packs déjà publiés gardent Assurly jusqu'à leur
+  prochaine version.
 - **Crédits** : une liste sobre dans CREDITS.md. Mentions de licence MIT dans
   LICENSE. Un dépôt sans licence n'est pas copié : on s'en inspire et on
   réécrit.
@@ -133,6 +136,23 @@ sessions par pack, c'est normal.
 
 ## Demandes en attente (à intégrer au prochain chantier de chaque pack)
 
+- **Pack Founder** (`plugins/founder-skills`, validé le 2 décembre 2026) :
+  9 Skills `/founder-*` (grill, conseil, marche, clients, offre, finances,
+  traction, lancement, dossier), d'après founder-skill (Jake Schincariol),
+  `grilling` (Matt Pocock), `office-hours` (gstack), founder-playbook et
+  claude-skills-founder, tous MIT. Cibles : porteurs de projet, entreprises
+  existantes, accompagnateurs, indépendants. Fiscalité, statuts et aides :
+  renvoi aux simulateurs et pages officiels datés, aucun calcul de
+  cotisations. Panel simulé gardé et encadré. AARRR et test de
+  product-market fit dans `/founder-traction`. Éval à l'aveugle contre
+  founder-skill sur des idées autour de Join Médicis. `/founder-grill` est
+  le Skill modèle (0.1.0), à relire par l'utilisateur avant les 8 autres.
+- **Pack Conformité IA** : reporté le 2 décembre 2026 (risque juridique),
+  jusqu'à ce que l'utilisateur ait un réseau de juristes pour relire. Pistes
+  notées : deux packs (Conformité IA ; Droit de la publicité), Lawve
+  (lawve-ai/awesome-legal-skills, licences AGPL ou propres) en inspiration
+  seulement.
+
 - **Ordre des chantiers** (16 octobre 2026) :
   1. **GEO v2**, processus complet, avec validation avant d'écrire.
   2. **Skill vidéo** (priorité 2, fort potentiel de buzz) : un « Taste Skill
@@ -157,7 +177,7 @@ sessions par pack, c'est normal.
      Sources à collecter : brag et brag-slim, Skills Hyperframes (Apache
      2.0), méthode Taste Skill, Skills Remotion (pas de licence détectée :
      inspiration seulement), corpus de vidéos choisi avec l'utilisateur.
-     Commencer par un prototype : 3 styles, l'inspecteur, 5 vidéos Assurly,
+     Commencer par un prototype : 3 styles, l'inspecteur, 5 vidéos Join Médicis,
      éval à l'aveugle contre brag-slim.
   3. **ChatGPT Ads** : attendre les documents de l'utilisateur (modèle Excel
      aux bonnes colonnes, consignes OpenAI à réécrire en .md, rédaction des

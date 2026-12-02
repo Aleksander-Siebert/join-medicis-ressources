@@ -45,6 +45,10 @@ Retrouve des skills autour de LinkedIn, du SEO/GEO et prochainement : Paids, UX/
 <td><b><a href="plugins/fondation-skills/">Fondation</a></b> · 1 Skill sur 3 · v0.1, en construction<br>Le contexte de ton entreprise que toute IA lit avant d'écrire : chaque fait étiqueté, daté et sourcé, mentions légales et numéros contrôlés, rien d'enregistré sans ton accord.</td>
 </tr>
 <tr>
+<td width="72" align="center"><img src="plugins/founder-skills/docs/media/icones/founder-grill.svg" width="52" alt=""></td>
+<td><b><a href="plugins/founder-skills/">Founder</a></b> · 1 Skill sur 9 · v0.1, en construction<br>Tester un projet, une offre ou une activité avant de dépenser : un entretien par vagues, sans complaisance, qui transforme une idée en décisions, puis le diagnostic de ce qui manque. Rien d'inventé, rien d'enregistré sans ton accord.<br><sub><a href="plugins/founder-skills/evals/RESULTATS.md">Résultats des évaluations</a></sub></td>
+</tr>
+<tr>
 <td width="72" align="center"><img src="docs/media/icones/pack-voix.svg" width="52" alt=""></td>
 <td><b><a href="plugins/tone-of-voice-skills/">Tone of Voice</a></b> · 1 Skill · v0.1<br>Ta voix d'écriture tirée de tes vrais textes : mesures par script, questions ciblées, calibrage sur trois variantes. Un <code>tone-of-voice.md</code> que toute IA respecte, ou un Skill « ma-voix » à importer ; des textes réécrits et vérifiés ; une voix qui se met à jour sans retouche à la main.<br><sub><a href="plugins/tone-of-voice-skills/evals/RESULTATS.md">Résultats des évaluations</a></sub></td>
 </tr>
@@ -67,7 +71,8 @@ Chaque pack marche seul. Aucun n'a besoin d'un autre pour fonctionner.
 
 La Fondation rejoindra le marketplace quand ses trois Skills seront prêts ;
 d'ici là, copie `plugins/fondation-skills/skills/fondation-entreprise/` dans
-`~/.claude/skills/`.
+`~/.claude/skills/`. Même chose pour Founder (neuf Skills prévus) : copie
+`plugins/founder-skills/skills/founder-grill/`.
 
 ### claude.ai, ChatGPT, Gemini, Mistral
 
