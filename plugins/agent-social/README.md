@@ -7,8 +7,10 @@ chaque semaine : il trouve les sujets dont on parle, propose des idées avec
 leurs preuves, rédige avec les Skills Join Médicis, et programme dans Buffer
 **après ta validation**. Rien n'est publié sans toi.
 
-> Statut : en développement (décembre 2026). Seul `/social-veille` est
-> écrit et testé. Le reste suit le plan de `recherche/agent-social/MATRICES.md`
+> Statut : en développement (décembre 2026). Décision du 2 décembre 2026 :
+> la veille passera par [last30days](https://github.com/mvanhorn/last30days-skill)
+> (MIT), pas par `/social-veille`, retiré du plan ; sa file d'idées sera
+> reprise dans l'agent. Le reste suit `recherche/agent-social/MATRICES.md`
 > à la racine du dépôt.
 
 ## Ce qui est prêt

@@ -28,6 +28,35 @@
 | Visuels voulus | carrousel aux couleurs de la marque, images de post, schémas, vidéo courte : chantiers à part, chacun avec collecte et validation ; la vidéo est le « Skill vidéo » (priorité 2 du dépôt) |
 | Non tranché | où mettre accroches et variantes X (Skill `/social-idees` séparé, dans `/social-veille`, ou à la rédaction) ; option de lecture de X et Reddit (API officielles payantes, scraping tiers non sûr, ou rien) |
 
+### Décision du 2 décembre 2026 (fin de journée) : la veille passe par last30days
+
+- **Veille** : last30days (mvanhorn/last30days-skill, MIT) remplace
+  `/social-veille`, à la demande de l'utilisateur (« last30days permet de
+  connecter les outils qu'on veut et d'ajouter des sources »). Installé tel
+  quel, version figée, réglé pour l'agent : `LAST30DAYS_ENGINE=python` (pas
+  de binaire téléchargé), `LAST30DAYS_REASONING_PROVIDER=local` (aucun
+  extrait envoyé à une IA tierce), `LAST30DAYS_NATIVE_SEARCH=1` (Claude fait
+  la recherche web et écrit le plan, comme le prévoit le Skill).
+- Constats à garder en tête, vérifiés dans le code le même jour :
+  - last30days n'ingère pas de flux RSS (`lib/feed.py` ne fait qu'exporter
+    sa bibliothèque en Atom) : la presse française passe par la recherche
+    web de Claude, avec la liste de `sources-veille.md` en requêtes `site:` ;
+  - il n'utilise pas l'API YouTube Data (YouTube passe par `yt-dlp`, puis
+    ScrapeCreators) : la clé YouTube choisie par l'utilisateur demande un
+    petit adaptateur, ou un essai de `yt-dlp` d'abord ;
+  - testé seul, sans clé et sans recherche de l'hôte, depuis le cloud (2
+    décembre 2026) : GitHub, guides web intemporels et Hacker News
+    seulement. En usage réel, Claude lui fournit la recherche web : à
+    mesurer sur une vraie semaine.
+- **Clés** : YouTube Data API seulement (gratuite). Pas de xAI, pas de
+  ScrapeCreators pour l'instant.
+- **Idées** : l'agent lit la sortie de last30days, puis génère 10 idées
+  LinkedIn (via le pack LinkedIn), 10 idées X (via le pack X), et 10 idées
+  par réseau ajouté plus tard, avec ses Skills.
+- `/social-veille` est retiré ; sa file d'idées (états d'une idée jusqu'à
+  la publication) sera reprise dans l'agent. Le code reste dans l'historique
+  Git (commits 54bcf43 et 4a59935).
+
 Constat du test Buffer (lecture seule, 2 décembre 2026) : seul le profil
 LinkedIn est connecté (X à connecter) ; Buffer renvoie les posts de
 l'utilisateur, y compris ceux publiés directement sur LinkedIn, avec leur
