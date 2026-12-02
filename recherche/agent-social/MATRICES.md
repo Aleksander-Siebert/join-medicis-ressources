@@ -18,6 +18,23 @@
 | 8. Essai Buffer | **Accepté** : un brouillon d'essai sur le compte de l'utilisateur, supprimé ensuite. |
 | 9. Skill modèle | **`/social-veille` d'abord**, puis `/x-post`, `/social-buffer` et l'agent. |
 
+### Ajouts du 2 décembre 2026 (après l'écriture de `/social-veille`)
+
+| Sujet | Décision |
+|---|---|
+| Exemples | Join Médicis ou Aleksander, données réelles (règle du `CLAUDE.md` mise à jour) |
+| Briques ajoutées à la v1 | bilan des performances (statistiques Buffer de ses posts), recyclage de ses contenus (articles, newsletters, nouveaux Skills, événements de Join Médicis), interview hebdomadaire de 5 minutes |
+| Brique non retenue | réponses suggérées aux commentaires |
+| Visuels voulus | carrousel aux couleurs de la marque, images de post, schémas, vidéo courte : chantiers à part, chacun avec collecte et validation ; la vidéo est le « Skill vidéo » (priorité 2 du dépôt) |
+| Non tranché | où mettre accroches et variantes X (Skill `/social-idees` séparé, dans `/social-veille`, ou à la rédaction) ; option de lecture de X et Reddit (API officielles payantes, scraping tiers non sûr, ou rien) |
+
+Constat du test Buffer (lecture seule, 2 décembre 2026) : seul le profil
+LinkedIn est connecté (X à connecter) ; Buffer renvoie les posts de
+l'utilisateur, y compris ceux publiés directement sur LinkedIn, avec leur
+texte et leurs statistiques (réactions, commentaires, impressions, portée,
+taux d'engagement, vues vidéo) ; rien sur les posts des autres, le fil, les
+tendances ni le texte des commentaires.
+
 Piste ajoutée le 2 décembre 2026 par l'utilisateur : un générateur de
 carrousel aux couleurs de la personne (artefact). À cadrer avec lui : il
 génère les visuels, mais il ne règle pas l'hébergement public qu'exige
