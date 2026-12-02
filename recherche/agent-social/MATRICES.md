@@ -57,6 +57,24 @@
   la publication) sera reprise dans l'agent. Le code reste dans l'historique
   Git (commits 54bcf43 et 4a59935).
 
+### Décisions du 2 décembre 2026 (soir)
+
+- **Ordre** : LinkedIn et X ensemble ; la première semaine réelle attend
+  `/x-post`.
+- **last30days dans le modèle public** : installé depuis son dépôt officiel
+  au premier lancement (version notée dans `VERSIONS.md`), pas redistribué
+  par Join Médicis.
+- **Treg** (treg.to, Superdesign Dev Pty Ltd, Apache 2.0 avec conditions) :
+  étudié le 2 décembre 2026 à la demande de l'utilisateur, décision en
+  attente. Passerelle d'API pour agents (4 292 endpoints, 145 fournisseurs,
+  serveur MCP, plugin Claude Code), prépayé par appel, 1 $ offert. Pour X :
+  endpoint officiel à 0,005 $ par résultat, ou fournisseurs tiers dès
+  0,00075 $ par recherche ; Reddit et LinkedIn par fournisseurs tiers
+  seulement (ScrapeCreators, Crawl4AI, TikHub, AnyAPI, HarvestAPI) ; données
+  traitées aux États-Unis, service en accès anticipé, sans engagement de
+  service. Branchement possible : Claude appelle Treg, puis passe les posts à
+  last30days par ses enveloppes (`--x-posts`, `--reddit-threads`).
+
 Constat du test Buffer (lecture seule, 2 décembre 2026) : seul le profil
 LinkedIn est connecté (X à connecter) ; Buffer renvoie les posts de
 l'utilisateur, y compris ceux publiés directement sur LinkedIn, avec leur
