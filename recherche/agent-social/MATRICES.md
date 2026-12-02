@@ -74,6 +74,8 @@
   traitées aux États-Unis, service en accès anticipé, sans engagement de
   service. Branchement possible : Claude appelle Treg, puis passe les posts à
   last30days par ses enveloppes (`--x-posts`, `--reddit-threads`).
+  **Décision : pas maintenant** ; on commence avec last30days et la
+  recherche web, et on revoit après 2 ou 3 semaines d'usage.
 
 Constat du test Buffer (lecture seule, 2 décembre 2026) : seul le profil
 LinkedIn est connecté (X à connecter) ; Buffer renvoie les posts de
