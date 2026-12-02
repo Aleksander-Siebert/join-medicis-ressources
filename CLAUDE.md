@@ -89,8 +89,12 @@ sessions par pack, c'est normal.
 - **Sortie par défaut** : texte simple dans la conversation, sans créer de
   document, pour économiser les tokens. Markdown si nécessaire.
 - **Nommage** : préfixe par pack (`/linkedin-*`, `/seo-*`, `/geo-*`).
-- **Exemples** : anonymisés. L'exemple d'entreprise est « Assurly »
-  (assurly.example), jamais un vrai client.
+- **Exemples** : Join Médicis ou Aleksander (règle du 2 décembre 2026, à la
+  place d'Assurly), avec des données réelles et datées ; ce qu'on ne sait
+  pas d'eux reste `{{à compléter}}`. Jamais un client ni un particulier.
+  Les jeux de test qui tournent sans réseau utilisent des sources fictives
+  en `.example`. Les packs publiés avant cette règle gardent Assurly
+  jusqu'à leur prochain chantier.
 - **Crédits** : une liste sobre dans CREDITS.md. Mentions de licence MIT dans
   LICENSE. Un dépôt sans licence n'est pas copié : on s'en inspire et on
   réécrit.
@@ -157,7 +161,7 @@ sessions par pack, c'est normal.
      Sources à collecter : brag et brag-slim, Skills Hyperframes (Apache
      2.0), méthode Taste Skill, Skills Remotion (pas de licence détectée :
      inspiration seulement), corpus de vidéos choisi avec l'utilisateur.
-     Commencer par un prototype : 3 styles, l'inspecteur, 5 vidéos Assurly,
+     Commencer par un prototype : 3 styles, l'inspecteur, 5 vidéos Join Médicis,
      éval à l'aveugle contre brag-slim.
   3. **ChatGPT Ads** : attendre les documents de l'utilisateur (modèle Excel
      aux bonnes colonnes, consignes OpenAI à réécrire en .md, rédaction des
