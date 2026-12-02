@@ -13,9 +13,12 @@ leurs preuves, rédige avec les Skills Join Médicis, et programme dans Buffer
 > reprise dans l'agent. Le reste suit `recherche/agent-social/MATRICES.md`
 > à la racine du dépôt.
 
-## Ce qui est prêt
+## Écrit puis retiré du plan
 
 ### `/social-veille` : de quoi parler cette semaine
+
+Retiré le 2 décembre 2026 au profit de last30days. Le code reste dans le
+dossier jusqu'à ce que sa file d'idées soit reprise par l'agent.
 
 - Lit les flux RSS des médias que tu choisis (13 flux français et
   anglophones testés le 2 décembre 2026), Hacker News, et ce que la
