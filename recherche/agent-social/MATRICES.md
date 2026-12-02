@@ -77,6 +77,38 @@
   **Décision : pas maintenant** ; on commence avec last30days et la
   recherche web, et on revoit après 2 ou 3 semaines d'usage.
 
+### Décisions du 2 décembre 2026 (nuit) : les Skills de l'agent
+
+- **Rédaction** : les packs de Serge Bulaev (MIT), installés depuis leurs
+  dépôts officiels (version notée dans `VERSIONS.md`), à la place du pack
+  LinkedIn de Join Médicis, que l'utilisateur retravaillera à part. Vérifié le
+  2 décembre 2026 (commits du 1er décembre, tests lancés) :
+
+  | Pack | Version | Skills | Tests |
+  |---|---|---|---|
+  | linkedin-skills | 1.1.31 | 12 | 238 passés, 2 ignorés |
+  | x-skills | 1.0.39 | 9 | 32 passés, 2 ignorés |
+  | instagram-skills | 1.0.35 | 9 | 32 passés, 2 ignorés |
+  | youtube-skills | 1.0.36 | 9 | 36 passés, 2 ignorés |
+  | threads-skills | 1.0.36 | 8 | 32 passés, 2 ignorés |
+  | tiktok-skills | 1.0.36 | 8 | 32 passés, 2 ignorés |
+  | facebook-skills | 1.0.34 | 8 | 32 passés, 2 ignorés |
+
+  v1 : LinkedIn et X ; les autres réseaux plus tard (« 10 idées par réseau
+  ajouté »). L'agent garde la main sur ce que ces packs ne font pas pour un
+  francophone : typographie française, « oui » en français, mémoire dans
+  `memoire.md`, publication par Buffer seulement (leurs Skills orientent vers
+  Publora, leur outil payant ; Apify et Pixfaro restent coupés).
+- **Humaniseur** : celui de chaque pack de Serge Bulaev, plus
+  blader/humanizer (MIT) à la demande de l'utilisateur, plus les marqueurs
+  français de `/linkedin-human`, en **une seule passe** avec les listes
+  réunies (plusieurs passes à la suite aplatissent le texte, constat de Serge
+  Bulaev et de samber). blader/humanizer v4.0 autorise l'ajout de faits : le
+  contrôle de fidélité de `/linkedin-human` (`fidelite.py`) bloque tout fait
+  ajouté.
+- **Tâches** : une seule tâche planifiée, le lundi (bilan, veille, 10 + 10
+  idées, lot, brouillons Buffer).
+
 Constat du test Buffer (lecture seule, 2 décembre 2026) : seul le profil
 LinkedIn est connecté (X à connecter) ; Buffer renvoie les posts de
 l'utilisateur, y compris ceux publiés directement sur LinkedIn, avec leur

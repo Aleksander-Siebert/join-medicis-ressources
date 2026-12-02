@@ -23,7 +23,10 @@ agent-social/                  dépôt privé de l'utilisateur, copié du modèl
 ├── semaines/
 │   └── AAAA-Sxx.md            veille, 10 + 10 idées, lot avec l'état de chaque post, bilan
 └── .claude/                   caché, livré prêt, rien à toucher
-    ├── skills/                last30days (MIT), tone-of-voice, linkedin-*, x-post, social-buffer
+    ├── skills/                installés depuis leurs dépôts officiels : last30days (MIT),
+    │                          packs LinkedIn et X de Serge Bulaev (MIT), blader/humanizer (MIT) ;
+    │                          Join Médicis : tone-of-voice, linkedin-human (marqueurs français,
+    │                          contrôle de fidélité), social-buffer
     │   └── VERSIONS.md        version et date de copie de chaque Skill
     └── agents/relecteur.md    sous-agent qui juge chaque brouillon à froid
 ```
