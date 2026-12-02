@@ -1,0 +1,5 @@
+[
+ {"plateforme": "linkedin", "source": "LinkedIn (post collé)", "texte": "Trois semaines sans lien dans mes posts : voilà ce qui a changé pour ma portée, chiffres à l'appui.", "url": "https://www.linkedin.com/posts/exemple-fictif-1", "date": "2026-12-04", "likes": 240, "commentaires": 85, "partages": 12, "origine": "collé"},
+ {"plateforme": "x", "source": "X (post collé)", "texte": "Personal branding : la moitié des profils de dirigeants que je relis n'ont pas de titre clair.", "url": "https://x.com/exemple_fictif/status/1", "date": "2026-12-05", "likes": 30, "reposts": 4, "commentaires": 6, "origine": "collé"},
+ {"plateforme": "reddit", "source": "Reddit (fil trouvé par la recherche web)", "titre": "Vos posts LinkedIn avec un lien ont-ils perdu de la portée ?", "url": "https://www.reddit.com/r/exemple/comments/fictif", "date": "2026-12-03", "points": 45, "commentaires": 38, "origine": "recherche web"}
+]

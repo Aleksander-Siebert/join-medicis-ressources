@@ -42,14 +42,24 @@ les créateurs de contenu.
    et trois niveaux de confiance au lieu de deux. Test de non-régression
    ajouté.
 2. **Le regroupement relie la même histoire, pas le même thème.** Sur
-   l'exemple Assurly, quatre éléments sur les intempéries restent séparés.
+   l'exemple réel de Join Médicis, le billet de Google en anglais et les
+   articles français qui le relaient restent séparés.
    Baisser le seuil (0,30, 0,28, 0,25) colle des histoires différentes en
    chaîne. Décision : seuil gardé à 0,34 ; le regroupement par thème est
    confié au jugement de l'IA, et le SKILL.md le dit.
 3. **Un article anglais pertinent est écarté** quand les piliers n'ont que
-   des expressions françaises (« Insurers test generative AI agents »).
+   des expressions françaises (« Agencies test generative AI agents for
+   content writing », dans les flux de test).
    Décision : documenté (ajouter l'expression anglaise si des sources sont
    anglaises), pas de traduction automatique.
+
+### Exemple réel rangé dans le Skill (2 décembre 2026)
+
+`exemples/join-medicis/` : 4 piliers proposés pour Join Médicis, 13 flux et
+Hacker News, du 25 novembre au 2 décembre 2026. 14 sources sur 14, 380
+éléments dans la période, 4 sujets solides, 44 pistes ; les 117 sujets
+portés par Hacker News seul finissent tous en « faible ». Jugement et idées :
+`exemples/join-medicis/parcours.md`.
 
 ### Comparaison avec la référence (couverture, pas qualité)
 

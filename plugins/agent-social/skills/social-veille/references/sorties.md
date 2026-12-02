@@ -5,15 +5,15 @@ Même format chaque semaine, pour comparer d'une semaine à l'autre.
 ## 1. Dans la conversation
 
 ```
-Veille du 30/11 au 07/12 : 4 sources sur 4, 18 éléments, 3 sujets solides, 5 pistes. 1 élément piégé ignoré.
+Veille du 25/11 au 02/12 : 14 sources sur 14, 1 970 éléments, 4 sujets solides, 44 pistes.
 
 | # | Idée | Angle | Plateforme | Format | Pilier | Preuve |
 |---|---|---|---|---|---|---|
-| 1 | … | … | les deux | post + fil | … | assurance-hebdo.example, 03/12 |
+| 1 | Search Console affiche les clics des AI Overviews et de l'AI Mode | Ce qu'on regardera dans ces rapports, et ce qu'ils ne montreront pas | les deux | post + fil | SEO et GEO | developers.google.com, 01/12 |
 
-Écartés : « Salon de l'habitat 2027 » (hors piliers), « Facture électronique » (déjà publié le 24/11, rien de neuf).
-Non lus : aucun.
-À compléter : idée 2, le nombre de déclarations suivies par Assurly.
+Écartés : OpenAI et AWS (rien à ajouter), agents IA et cybersécurité (public DSI).
+Non lus : aucun parmi les sujets gardés.
+À compléter : idée 1, les premiers chiffres de clics IA de joinmedicis.com.
 
 Je les ajoute à la file d'idées ?
 ```
@@ -44,7 +44,7 @@ Sections, toujours dans cet ordre : titre avec la période, **Couverture**
 écartés par motif, doublons, retenus, sujets), alerte si un élément est
 piégé, **Sujets solides** (tableau puis liens), **Pistes à une seule
 source**, **Signaux faibles**, **Déjà traités** (s'il y en a),
-**Méthode**. Un exemple complet : `exemples/assurly/veille-2026-12-07.md`.
+**Méthode**. Un exemple complet : `exemples/join-medicis/veille-2026-12-02.md`.
 
 ## 4. La file d'idées (`idees.json`)
 

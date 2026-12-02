@@ -113,32 +113,40 @@ def _():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-@test("modèle de configuration : JSON valide, à compléter, sans Assurly ; exemple rempli valide")
+@test("modèle de configuration : JSON valide, à compléter ; exemple rempli valide et du même format")
 def _():
     s = PACK / "skills" / "social-veille"
     modele = (s / "modeles" / "veille.json").read_text(encoding="utf-8")
     m = json.loads(modele)
-    assert "{{à compléter" in modele and "Assurly" not in modele
+    assert "{{à compléter" in modele
     assert all(src["url"].startswith("https://") for src in m["sources"])
-    ex = json.loads((s / "exemples" / "assurly" / "veille.json").read_text(encoding="utf-8"))
+    ex = json.loads((s / "exemples" / "join-medicis" / "veille.json").read_text(encoding="utf-8"))
     assert "{{" not in json.dumps(ex, ensure_ascii=False)
     assert set(ex) - {"_note"} <= set(m) - {"_note"}, "l'exemple a des champs inconnus du modèle"
     json.loads((s / "modeles" / "colles.json").read_text(encoding="utf-8"))
 
 
-@test("exemples et fixtures : fictifs seulement (domaines .example), marqués comme tels")
+@test("exemples : Join Médicis, données réelles marquées comme telles ; aucune trace de l'ancien exemple fictif dans le pack")
 def _():
     s = PACK / "skills" / "social-veille"
-    fichiers = list((s / "exemples").rglob("*.*")) + list((PACK / "evals" / "fixtures").rglob("*.*"))
+    parcours = (s / "exemples" / "join-medicis" / "parcours.md").read_text(encoding="utf-8")
+    assert "Exemple réel" in parcours and "{{à compléter}}" in parcours
+    ancien = "assur" + "ly"   # écrit en deux morceaux pour que ce fichier ne se trouve pas lui-même
+    traces = [str(f.relative_to(PACK)) for f in PACK.rglob("*") if f.is_file() and "__pycache__" not in f.parts
+              and f.suffix in {".md", ".py", ".json", ".xml"} and ancien in f.read_text(encoding="utf-8").lower()]
+    assert not traces, traces
+
+
+@test("jeux de test : médias fictifs seulement (domaines .example), marqués comme tels")
+def _():
     autorises = {"linkedin.com", "x.com", "reddit.com", "www.linkedin.com", "www.reddit.com",
                  "www.w3.org", "purl.org"}  # espaces de noms XML des flux
-    for f in fichiers:
+    for f in (PACK / "evals" / "fixtures").rglob("*.*"):
         t = f.read_text(encoding="utf-8")
         for hote in re.findall(r"https?://([\w.-]+)", t):
             assert hote.endswith(".example") or hote in autorises, f"{f.relative_to(PACK)} : domaine réel {hote}"
         for u in re.findall(r"https?://(?:www\.)?(?:linkedin\.com|x\.com|reddit\.com)/\S+", t):
             assert "exemple" in u or "fictif" in u, f"{f.relative_to(PACK)} : lien réel {u}"
-    assert "Exemple fictif" in (s / "exemples" / "assurly" / "parcours.md").read_text(encoding="utf-8")
     for f in (PACK / "evals" / "fixtures" / "flux").glob("*.xml"):
         assert "fictif" in f.read_text(encoding="utf-8"), f.name
 

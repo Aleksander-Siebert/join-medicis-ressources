@@ -187,6 +187,9 @@ def filtrer(collecte, cfg, maintenant=None):
     exclus_dom = [d.lower().lstrip(".") for d in cfg.get("exclure", {}).get("domaines", []) if d.strip()]
     seuil = float(cfg.get("seuils", {}).get("pertinence", SEUIL_PERTINENCE))
     ecartes = Counter()
+    hors = sum(s.get("hors_fenetre", 0) for s in collecte.get("sources", []))
+    if hors:
+        ecartes["hors fenêtre"] = hors      # retirés dès la collecte, comptés par source
     gardes = []
     for el in collecte["elements"]:
         d = lire_date(el.get("date"))
@@ -346,7 +349,7 @@ def analyser(collecte, cfg, idees=None):
         "fenetre": f,
         "sources": collecte.get("sources", []),
         "compteurs": {
-            "collectes": len(collecte["elements"]),
+            "collectes": len(collecte["elements"]) + sum(s.get("hors_fenetre", 0) for s in collecte.get("sources", [])),
             "ecartes": dict(ecartes),
             "doublons": doublons,
             "retenus": len(uniques),

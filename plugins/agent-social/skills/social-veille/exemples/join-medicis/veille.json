@@ -1,0 +1,131 @@
+{
+ "_note": "Exemple réel : la veille de Join Médicis, lancée le 2 décembre 2026 depuis une session cloud. Piliers proposés par Claude pour l'exemple, à valider par Aleksander.",
+ "personne": "Aleksander Siebert, fondateur de Join Médicis (Skills et ressources IA pour les marketeurs francophones)",
+ "langue": "fr",
+ "fenetre_jours": 7,
+ "piliers": [
+  {
+   "nom": "IA et marketing",
+   "expressions": [
+    "IA générative",
+    "agent IA",
+    "ChatGPT",
+    "Claude",
+    "Mistral",
+    "Gemini",
+    "OpenAI",
+    "Anthropic"
+   ]
+  },
+  {
+   "nom": "Réseaux sociaux",
+   "expressions": [
+    "algorithme LinkedIn",
+    "LinkedIn",
+    "Instagram",
+    "TikTok",
+    "créateurs de contenu",
+    "personal branding"
+   ]
+  },
+  {
+   "nom": "SEO et GEO",
+   "expressions": [
+    "SEO",
+    "référencement naturel",
+    "AI Overviews",
+    "AI Mode",
+    "Search Console",
+    "GEO"
+   ]
+  },
+  {
+   "nom": "Règles du numérique",
+   "expressions": [
+    "AI Act",
+    "RGPD",
+    "CNIL",
+    "marquage des contenus"
+   ]
+  }
+ ],
+ "exclure": {
+  "mots": [],
+  "domaines": []
+ },
+ "sources": [
+  {
+   "nom": "Blog du Modérateur",
+   "url": "https://www.blogdumoderateur.com/feed/",
+   "theme": "réseaux sociaux, outils, IA"
+  },
+  {
+   "nom": "Journal du CM",
+   "url": "https://www.journalducm.com/feed/",
+   "theme": "réseaux sociaux"
+  },
+  {
+   "nom": "Webmarketing & co'm",
+   "url": "https://www.webmarketing-com.com/feed",
+   "theme": "marketing digital"
+  },
+  {
+   "nom": "Journal du Net",
+   "url": "https://www.journaldunet.com/rss/",
+   "theme": "marketing, e-business, tech"
+  },
+  {
+   "nom": "CB News",
+   "url": "https://www.cbnews.fr/rss.xml",
+   "theme": "communication, publicité"
+  },
+  {
+   "nom": "L'ADN",
+   "url": "https://www.ladn.eu/feed/",
+   "theme": "innovation, médias, marques"
+  },
+  {
+   "nom": "Siècle Digital",
+   "url": "https://siecledigital.fr/feed/",
+   "theme": "IA, tech, marketing"
+  },
+  {
+   "nom": "ActuIA",
+   "url": "https://www.actuia.com/feed/",
+   "theme": "IA"
+  },
+  {
+   "nom": "Abondance",
+   "url": "https://www.abondance.com/feed",
+   "theme": "SEO, GEO"
+  },
+  {
+   "nom": "Frenchweb",
+   "url": "https://www.frenchweb.fr/feed",
+   "theme": "startups, tech"
+  },
+  {
+   "nom": "Maddyness",
+   "url": "https://www.maddyness.com/feed/",
+   "theme": "startups"
+  },
+  {
+   "nom": "OpenAI News",
+   "url": "https://openai.com/news/rss.xml",
+   "theme": "annonces IA (anglais)",
+   "primaire": true
+  },
+  {
+   "nom": "Google Search Central",
+   "url": "https://developers.google.com/search/blog/feed.xml",
+   "theme": "annonces SEO (anglais)",
+   "primaire": true
+  }
+ ],
+ "hacker_news": true,
+ "references_engagement": {},
+ "seuils": {
+  "pertinence": 0.5,
+  "solide_pertinence": 0.7
+ }
+}

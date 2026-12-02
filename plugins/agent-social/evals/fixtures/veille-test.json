@@ -1,0 +1,20 @@
+{
+ "_note": "Configuration des tests : piliers proches de ceux de Join Médicis, trois flux fictifs (.example), lus par file:// pendant les tests.",
+ "personne": "Join Médicis (tests)",
+ "langue": "fr",
+ "fenetre_jours": 7,
+ "piliers": [
+  {"nom": "Réseaux sociaux", "expressions": ["algorithme LinkedIn", "portée", "carrousel LinkedIn", "lien externe"]},
+  {"nom": "Personal branding", "expressions": ["personal branding", "marque personnelle"]},
+  {"nom": "IA et contenu", "expressions": ["agent IA", "rédaction assistée", "IA générative"]},
+  {"nom": "Contenu", "expressions": ["newsletter", "stratégie de contenu"]}
+ ],
+ "exclure": {"mots": ["publicité télévisée"], "domaines": []},
+ "sources": [
+  {"nom": "Le Journal du Marketing (fictif)", "url": "https://journal-marketing.example/feed/"},
+  {"nom": "IA Hebdo (fictif)", "url": "https://ia-hebdo.example/feed.atom"},
+  {"nom": "Tech PME (fictif)", "url": "https://techpme.example/rss"}
+ ],
+ "hacker_news": false,
+ "seuils": {"pertinence": 0.5, "solide_pertinence": 0.7}
+}

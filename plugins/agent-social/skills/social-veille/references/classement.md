@@ -66,11 +66,13 @@ Pour regrouper, les termes sont comparés sur leurs 7 premières lettres
 (« cryptanalysis » et « cryptanalytic »).
 
 **Limite assumée.** Le seuil de 0,34 a été choisi sur une semaine réelle
-(1 980 éléments, 14 sources, 2 décembre 2026) et sur l'exemple Assurly. À
+(1 980 éléments, 14 sources, 2 décembre 2026) et sur les flux de test. À
 0,30, des histoires différentes commencent à se coller en chaîne. Le script
-regroupe donc **la même histoire**, pas **le même thème** : quatre articles
-sur les intempéries écrits différemment restent séparés. Le regroupement
-par thème est un jugement, fait par l'IA (`references/jugement.md`).
+regroupe donc **la même histoire écrite avec les mêmes mots**, pas **le même
+thème** : dans l'exemple de Join Médicis, le billet de Google en anglais sur
+la Search Console et les deux articles français qui le relaient restent
+séparés. Le regroupement par thème est un jugement, fait par l'IA
+(`references/jugement.md`).
 
 ## 6. Score d'un sujet (0 à 100)
 

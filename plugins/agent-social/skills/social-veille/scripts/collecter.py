@@ -51,7 +51,7 @@ TAILLE_MAX = 5_000_000    # octets lus par flux
 PAUSE = 0.5               # secondes entre deux requêtes
 HN_API = "https://hn.algolia.com/api/v1/search"
 HN_MAX_REQUETES = 8       # expressions interrogées au plus sur Hacker News
-RESUME_MAX = 600          # caractères gardés du résumé
+RESUME_MAX = 300          # caractères gardés du résumé (assez pour la pertinence, pas une copie de l'article)
 
 TYPES_COLLES = {"linkedin", "x", "reddit", "article", "newsletter", "youtube", "autre"}
 CHAMPS_ENGAGEMENT = ("points", "likes", "commentaires", "partages", "reposts", "citations", "vues", "signets")  # ordre d'affichage
@@ -267,6 +267,24 @@ def collecter_hn(expressions, debut):
     return etat, elements
 
 
+def garder_fenetre(etat, elements, debut, fin):
+    """Retire les éléments datés hors de la fenêtre et les compte dans l'état de la source.
+
+    Un élément sans date est gardé : veille.py le compte et décide. Un jour de
+    marge après la fin, pour les fuseaux horaires.
+    """
+    gardes, hors = [], 0
+    for e in elements:
+        d = lire_date(e.get("date"))
+        if d is not None and (d < debut or d > fin + dt.timedelta(days=1)):
+            hors += 1
+        else:
+            gardes.append(e)
+    etat["hors_fenetre"] = hors
+    etat["elements"] = len(gardes)
+    return gardes
+
+
 # --------------------------------------------------------------------------
 # Éléments collés
 
@@ -367,25 +385,27 @@ def main(argv=None):
             if s.get("type", "rss") == "rss":
                 etat, els = collecter_flux(s)
                 etats.append(etat)
-                elements += els
+                elements += garder_fenetre(etat, els, debut, fin)
                 time.sleep(PAUSE)
         if cfg.get("hacker_news", True):
             etat, els = collecter_hn(expressions(cfg), debut)
             etats.append(etat)
-            elements += els
+            elements += garder_fenetre(etat, els, debut, fin)
     for chemin in a.colles:
         try:
             els, erreurs = lire_colles(chemin)
         except (OSError, ValueError) as e:
             etats.append({"nom": f"collés ({Path(chemin).name})", "url": str(chemin), "statut": "erreur", "code": None, "elements": 0, "message": str(e)})
             continue
-        etats.append({"nom": f"collés ({Path(chemin).name})", "url": str(chemin), "statut": "ok" if els else "vide",
-                      "code": None, "elements": len(els), "message": " ; ".join(erreurs)[:500]})
-        elements += els
+        etat = {"nom": f"collés ({Path(chemin).name})", "url": str(chemin), "statut": "ok" if els else "vide",
+                "code": None, "elements": len(els), "message": " ; ".join(erreurs)[:500]}
+        etats.append(etat)
+        elements += garder_fenetre(etat, els, debut, fin)
 
     if a.verifier:
         for e in etats:
-            print(f"{e['statut']:<14} {e['elements']:>4}  {e['nom']}" + (f"  ({e['message']})" if e["message"] else ""))
+            hors = f", {e['hors_fenetre']} hors période" if e.get("hors_fenetre") else ""
+            print(f"{e['statut']:<14} {e['elements']:>4}  {e['nom']}{hors}" + (f"  ({e['message']})" if e["message"] else ""))
         ok = sum(e["statut"] == "ok" for e in etats)
         print(f"\n{ok}/{len(etats)} sources répondent.")
         return 0
@@ -402,7 +422,8 @@ def main(argv=None):
         Path(a.sortie).write_text(texte + "\n", encoding="utf-8")
         ok = sum(e["statut"] == "ok" for e in etats)
         suspects = sum(1 for e in elements if e.get("suspect"))
-        print(f"{len(elements)} éléments, {ok}/{len(etats)} sources répondent → {a.sortie}")
+        hors = sum(e.get("hors_fenetre", 0) for e in etats)
+        print(f"{len(elements)} éléments dans la période ({hors} hors période écartés), {ok}/{len(etats)} sources répondent → {a.sortie}")
         for e in etats:
             if e["statut"] not in ("ok", "vide"):
                 print(f"  · {e['nom']} : {e['statut']} ({e['message']})")

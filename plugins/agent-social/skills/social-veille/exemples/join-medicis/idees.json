@@ -1,0 +1,88 @@
+{
+ "version": 1,
+ "_note": "Exemple réel : la file d'idées de Join Médicis après la veille du 2 décembre 2026 et le « oui » de l'utilisateur. Les angles sont des propositions ; les faits propres à Join Médicis restent {{à compléter}}.",
+ "idees": [
+  {
+   "id": "I001",
+   "cree_le": "2026-12-02",
+   "maj_le": "2026-12-02",
+   "titre": "Search Console affiche les clics des AI Overviews et de l'AI Mode",
+   "angle": "Ce qu'on regardera dans ces rapports, et ce qu'ils ne montreront pas : Google ne donne pas les requêtes IA une par une",
+   "pilier": "SEO et GEO",
+   "plateforme": "les-deux",
+   "format": "post + fil",
+   "preuves": [
+    {"url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights", "vue_le": "2026-12-02"},
+    {"url": "https://www.abondance.com/20261201-3125053-annonce-clics-ctr-ai-discover-search-console.html", "vue_le": "2026-12-02"}
+   ],
+   "statut": "proposee",
+   "vu": 1,
+   "historique": [{"date": "2026-12-02", "statut": "proposee", "note": "à compléter : premiers chiffres de clics IA de joinmedicis.com dans la Search Console"}]
+  },
+  {
+   "id": "I002",
+   "cree_le": "2026-12-02",
+   "maj_le": "2026-12-02",
+   "titre": "AI Act : le marquage des contenus générés par IA, depuis le 2 décembre",
+   "angle": "Qui doit marquer quoi (les éditeurs d'outils, filigrane ou métadonnées), et la question qui reste pour un marketeur qui publie avec l'IA",
+   "pilier": "Règles du numérique",
+   "plateforme": "linkedin",
+   "format": "carrousel",
+   "preuves": [
+    {"url": "https://www.blogdumoderateur.com/ai-act-change-2-decembre-2026-marquage-contenus-generes-ia/", "vue_le": "2026-12-02"}
+   ],
+   "statut": "proposee",
+   "vu": 1,
+   "historique": [{"date": "2026-12-02", "statut": "proposee", "note": "à vérifier : obligations des déployeurs, article 50 du règlement, texte officiel"}]
+  },
+  {
+   "id": "I003",
+   "cree_le": "2026-12-02",
+   "maj_le": "2026-12-02",
+   "titre": "Agents IA : comment Google conseille de préparer son site",
+   "angle": "Les trois façons dont un agent lit une page (captures, HTML, arbre d'accessibilité), et ce qu'un audit GEO doit en tirer",
+   "pilier": "SEO et GEO",
+   "plateforme": "linkedin",
+   "format": "carrousel",
+   "preuves": [
+    {"url": "https://www.abondance.com/20261201-3118836-agents-ia-lecture-site-web.html", "vue_le": "2026-12-02"}
+   ],
+   "statut": "proposee",
+   "vu": 1,
+   "historique": [{"date": "2026-12-02", "statut": "proposee", "note": "source primaire de Google à retrouver avant d'écrire"}]
+  },
+  {
+   "id": "I004",
+   "cree_le": "2026-12-02",
+   "maj_le": "2026-12-02",
+   "titre": "Les artefacts de Claude deviennent des applications Mac et Windows",
+   "angle": "Ce que ça change pour un marketeur qui fabrique ses propres outils sans coder, avec un exemple vécu",
+   "pilier": "IA et marketing",
+   "plateforme": "les-deux",
+   "format": "post + tweet",
+   "preuves": [
+    {"url": "https://www.blogdumoderateur.com/claude-permet-transformer-artefact-application-mac-windows/", "vue_le": "2026-12-02"},
+    {"url": "https://www.abondance.com/20261127-3112991-creer-logiciel-artefacts-claude-applications.html", "vue_le": "2026-12-02"}
+   ],
+   "statut": "proposee",
+   "vu": 1,
+   "historique": [{"date": "2026-12-02", "statut": "proposee", "note": "à compléter : l'outil qu'Aleksander a construit ou veut construire"}]
+  },
+  {
+   "id": "I005",
+   "cree_le": "2026-12-02",
+   "maj_le": "2026-12-02",
+   "titre": "Les prochaines grandes entreprises seront lancées par des créateurs de contenu",
+   "angle": "Réponse courte à la tribune : la confiance ne se délègue pas à un agent, et c'est pour ça qu'on garde la validation humaine",
+   "pilier": "Réseaux sociaux",
+   "plateforme": "x",
+   "format": "tweet",
+   "preuves": [
+    {"url": "https://www.maddyness.com/2026/12/01/createurs-contenu-entrepreneuriat-communaute-entreprise/", "vue_le": "2026-12-02"}
+   ],
+   "statut": "proposee",
+   "vu": 1,
+   "historique": [{"date": "2026-12-02", "statut": "proposee", "note": "ne pas reprendre le chiffre Gartner de la tribune sans sa source"}]
+  }
+ ]
+}

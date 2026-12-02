@@ -7,11 +7,17 @@ premiers sujets du rapport (solides, puis pistes).
 ## 1. Regrouper par thème
 
 Le script ne relie que des titres proches. Relis la liste et regroupe ce
-qui raconte la même chose avec d'autres mots : « Intempéries : chantiers à
-l'arrêt », « Déclarations de sinistre en hausse après les intempéries », un
-post LinkedIn d'artisan sur son expert qui ne vient pas, un fil Reddit
-« votre assureur a-t-il suivi ? » forment **un thème**, porté par 4
-sources. Le thème hérite du meilleur score et de toutes les preuves.
+qui raconte la même chose avec d'autres mots ou dans une autre langue.
+Semaine du 2 décembre 2026 (`exemples/join-medicis/parcours.md`) : « Combien
+de clics vous rapportent AI Overviews et AI Mode ? » (Abondance), « Search
+Console : Google s'apprête à afficher les clics… » (Blog du Modérateur) et
+« Deeper insights into your Search generative AI… » (Google Search Central)
+forment **un thème**, porté par 3 sources dont la primaire. Le thème
+hérite du meilleur score et de toutes les preuves.
+
+Remets les sources dans l'ordre : une rumeur (source anonyme, le
+30 novembre) puis une annonce officielle (le 1er décembre). L'idée cite
+l'annonce, jamais la rumeur.
 
 Ne regroupe pas deux histoires parce qu'elles partagent un mot
 (« Google » ou « IA ») : un thème a un fait commun.

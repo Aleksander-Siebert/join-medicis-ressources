@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flux fictif (Atom) pour les tests de /social-veille : média, articles et dates inventés. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>IA Hebdo (fictif)</title>
+<id>https://ia-hebdo.example/</id>
+<updated>2026-12-05T18:00:00Z</updated>
+<entry>
+<title>LinkedIn : les publications avec un lien externe reculent dans le fil</title>
+<link rel="alternate" href="https://ia-hebdo.example/linkedin-lien-externe"/>
+<id>tag:ia-hebdo.example,2026:1</id>
+<published>2026-12-03T06:00:00Z</published>
+<summary>Des créateurs comparent leurs posts avec et sans lien depuis un mois.</summary>
+</entry>
+<entry>
+<title>Agents IA : les agences testent la rédaction assistée</title>
+<link rel="alternate" href="https://ia-hebdo.example/agents-ia-redaction"/>
+<id>tag:ia-hebdo.example,2026:2</id>
+<published>2026-12-02T08:00:00Z</published>
+<summary>Briefs, premiers jets, relecture : premiers retours d'agences sur les agents IA dans la rédaction assistée.</summary>
+</entry>
+<entry>
+<title>Personal branding : les erreurs les plus fréquentes des dirigeants sur LinkedIn</title>
+<link rel="alternate" href="https://ia-hebdo.example/personal-branding-erreurs"/>
+<id>tag:ia-hebdo.example,2026:3</id>
+<updated>2026-12-05T09:00:00Z</updated>
+<summary>Profil incomplet, publication irrégulière : ce que les accompagnants voient le plus souvent.</summary>
+</entry>
+<entry>
+<title>Publicité télévisée : le bilan du trimestre</title>
+<link rel="alternate" href="https://ia-hebdo.example/publicite-televisee-bilan"/>
+<id>tag:ia-hebdo.example,2026:4</id>
+<published>2026-12-01T08:00:00Z</published>
+<summary>Le marché de la publicité télévisée au troisième trimestre.</summary>
+</entry>
+</feed>

@@ -143,7 +143,8 @@ Un agent et trois nouveaux Skills. Le reste réutilise nos packs.
 | `/linkedin-post`, `/linkedin-carrousel`, `/linkedin-human`, `/linkedin-interview`, `/linkedin-plan`, `/linkedin-audit`, `/linkedin-repurpose`, `/linkedin-strategie` | Rédaction et contrôle LinkedIn | réutilisés, ⬆ sur quelques points |
 
 Noms à valider (question 2). Chaque Skill est livré complet : SKILL.md,
-références, modèles, exemples Assurly, scripts Python sans dépendance, tests.
+références, modèles, exemples sur Join Médicis ou Aleksander (décision du
+2 décembre 2026, à la place d'Assurly), scripts Python sans dépendance, tests.
 
 ---
 

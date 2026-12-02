@@ -41,8 +41,10 @@ Aucun chiffre, date, citation, nombre de j'aime, d'abonnés ou de vues,
 - Un fait sur une plateforme (algorithme, limites, offres) n'est affirmé
   qu'avec sa source et sa date (`commun/preuves.md`) ; sinon il porte
   **[à vérifier]**.
-- Un exemple de démonstration utilise l'entreprise fictive Assurly
-  (assurly.example), jamais un vrai client.
+- Les exemples parlent de Join Médicis ou d'Aleksander, avec des données
+  réelles et datées ; ce qu'on ne sait pas d'eux reste `{{à compléter}}`.
+  Jamais de client ni de particulier. Les jeux de test qui tournent sans
+  réseau utilisent des médias fictifs en `.example`.
 
 ## 4. Pas de collecte par compte ni par extraction
 

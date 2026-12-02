@@ -96,8 +96,8 @@ le rapport le dit, et toi aussi. Formules : `references/classement.md`.
 `references/jugement.md` :
 
 - **Regroupe par thème** ce que le script a laissé séparé (il ne relie que
-  des titres proches : quatre articles sur les intempéries formulés
-  différemment restent quatre lignes).
+  des titres proches : l'annonce de Google en anglais et les deux articles
+  français qui la relaient restent deux lignes).
 - **Ouvre la source** de chaque sujet gardé : date, fait principal,
   chiffres. Ce que tu n'as pas pu ouvrir est dit « non lu ».
 - **Garde** un sujet s'il coche au moins 2 signaux sur 4 (attention, débat,
@@ -186,7 +186,7 @@ Tableau complet : `references/cas-limites.md`. Les plus fréquents :
 - `scripts/idees.py` : file d'idées (ajouter, statut, lister, déjà vu, purger).
 - `commun/texte_fr.py` : texte français (accents, pluriels, mots vides).
 - `modeles/veille.json`, `modeles/colles.json` : fichiers à remplir.
-- `exemples/assurly/` : une semaine complète d'Assurly, entreprise fictive
-  (`exemples/assurly/parcours.md`).
+- `exemples/join-medicis/` : une vraie semaine de veille pour Join Médicis,
+  du 25 novembre au 2 décembre 2026 (`exemples/join-medicis/parcours.md`).
 - `references/` : configurer, sources, classement, jugement, sorties, cas
   limites.

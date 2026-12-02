@@ -1,7 +1,7 @@
 # Configurer la veille
 
 Un fichier, `veille.json`, relu à chaque veille. Modèle : `modeles/veille.json`.
-Exemple rempli : `exemples/assurly/veille.json`.
+Exemple rempli : `exemples/join-medicis/veille.json`.
 
 ## Où il vit
 
@@ -37,11 +37,11 @@ titre et chaque résumé à ces expressions.
 **Bonnes expressions**
 
 - 1 à 4 mots, au vocabulaire des sources : « facture électronique »,
-  « assurance décennale », « algorithme LinkedIn », « AI Overviews ».
+  « algorithme LinkedIn », « AI Overviews », « personal branding ».
 - Un nom propre précis vaut une expression : « Search Console »,
   « Mistral », « TikTok Shop ».
 - Si des sources sont anglaises, l'expression anglaise en plus :
-  « IA générative assurance » et « generative AI insurance ».
+  « IA générative marketing » et « generative AI marketing ».
 - 3 à 8 expressions par pilier. Au-delà, le pilier devient un fourre-tout.
 
 **Mauvaises expressions, et pourquoi**
@@ -56,8 +56,8 @@ titre et chaque résumé à ces expressions.
 **Comment le script compte** : tous les mots de l'expression dans le titre
 = 1 ; dans le titre et le résumé = 0,8 ; un mot seul dans le titre = 0,7,
 dans le résumé seulement = 0,45 ; au moins 2 mots sur 3 = 0,5. Pluriels,
-accents et familles de mots sont rapprochés (« assureurs » et « assurance »
-ont la même racine). Le seuil est 0,5 : un mot seul cité au détour d'un
+accents et familles de mots sont rapprochés (« créateurs » et « créateur »,
+« algorithme » et « algorithmes » ont la même racine ; « créatrice » non). Le seuil est 0,5 : un mot seul cité au détour d'un
 résumé ne suffit pas.
 
 ## Les sources
@@ -87,7 +87,8 @@ fichier si la personne y tient : elle passera par la recherche web.
 ## Exclusions
 
 - Mots : un concurrent dont la personne ne parle jamais, un sujet hors ligne
-  éditoriale (« assurance auto » pour Assurly, qui n'en vend pas).
+  éditoriale (pour Join Médicis, un sujet de cybersécurité qui parle aux DSI
+  et pas aux marketeurs).
 - Domaines : un site qui republie sans valeur, un média que la personne ne
   veut pas citer.
 
