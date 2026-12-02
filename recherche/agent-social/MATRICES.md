@@ -1,7 +1,27 @@
 # Agent social v1 : matrices de capacités
 
-État : **à valider par Aleksander** avant toute rédaction (étape 5 du processus,
-voir `CLAUDE.md`). Rédigé le 2 décembre 2026.
+État : **arbitrages tranchés par Aleksander le 2 décembre 2026** (voir
+« Décisions » ci-dessous) ; rédaction ouverte, en commençant par
+`/social-veille`. Rédigé le 2 décembre 2026.
+
+## Décisions du 2 décembre 2026 (réponses aux questions de fin de document)
+
+| Question | Décision |
+|---|---|
+| 1. Plateforme | **Claude Code d'abord** (dépôt privé + tâche planifiée sur claude.ai/code, comme l'Agent SEO). La version projet Cowork vient ensuite. |
+| 2. Rangement | `plugins/agent-social/` (agent, `/social-veille`, `/social-buffer`) et un nouveau pack `plugins/x-skills/` qui commence par `/x-post`. |
+| 3. Sources de veille | Liste proposée par Claude, validée ligne par ligne par l'utilisateur (`sources-veille.md`). |
+| 4. Canaux Buffer | LinkedIn perso + X (2 canaux sur 3). |
+| 5. Typographie sur X | Non tranchée : proposition U+00A0, à revoir avec `/x-post`. |
+| 6. Mémoire | **Conversation seulement** : l'agent propose, n'écrit qu'après « oui » ; pas d'édition à la main. |
+| 7. Mention IA sur X | Option, **désactivée par défaut** ; obligation à vérifier aux sources primaires avant publication du pack. |
+| 8. Essai Buffer | **Accepté** : un brouillon d'essai sur le compte de l'utilisateur, supprimé ensuite. |
+| 9. Skill modèle | **`/social-veille` d'abord**, puis `/x-post`, `/social-buffer` et l'agent. |
+
+Piste ajoutée le 2 décembre 2026 par l'utilisateur : un générateur de
+carrousel aux couleurs de la personne (artefact). À cadrer avec lui : il
+génère les visuels, mais il ne règle pas l'hébergement public qu'exige
+Buffer pour un PDF (un artefact est privé par défaut, [à vérifier]).
 
 ## Cadrage validé le 2 décembre 2026
 

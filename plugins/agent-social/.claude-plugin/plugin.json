@@ -1,0 +1,13 @@
+{
+  "name": "agent-social",
+  "description": "Agent social Join Médicis, en construction : une veille de la semaine en français (flux RSS, Hacker News, recherche web, posts collés) classée par script, des idées de posts LinkedIn et X avec leurs preuves, une file d'idées qui retient le déjà vu. Ne lit aucun réseau avec ton compte et ne publie rien.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Aleksander Siebert",
+    "url": "https://joinmedicis.com/auteurs/aleksander-siebert"
+  },
+  "homepage": "https://joinmedicis.com",
+  "repository": "https://github.com/Aleksander-Siebert/join-medicis-ressources",
+  "license": "MIT",
+  "keywords": ["veille", "LinkedIn", "X", "réseaux sociaux", "idées de posts", "français"]
+}

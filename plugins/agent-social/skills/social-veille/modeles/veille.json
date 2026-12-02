@@ -1,0 +1,29 @@
+{
+ "_note": "Configuration de /social-veille. Remplace chaque {{à compléter}} ; le reste a une valeur par défaut. Règles : references/sources.md et references/classement.md.",
+ "personne": "{{à compléter : prénom, métier, pour qui tu écris}}",
+ "langue": "fr",
+ "fenetre_jours": 7,
+ "piliers": [
+  {"nom": "{{à compléter : pilier 1}}", "expressions": ["{{à compléter : 3 à 8 expressions de 1 à 4 mots, celles que tes sources écrivent}}"]},
+  {"nom": "{{à compléter : pilier 2}}", "expressions": ["{{à compléter}}"]}
+ ],
+ "exclure": {"mots": [], "domaines": []},
+ "sources": [
+  {"nom": "Blog du Modérateur", "url": "https://www.blogdumoderateur.com/feed/", "theme": "réseaux sociaux, outils, IA"},
+  {"nom": "Journal du CM", "url": "https://www.journalducm.com/feed/", "theme": "réseaux sociaux"},
+  {"nom": "Webmarketing & co'm", "url": "https://www.webmarketing-com.com/feed", "theme": "marketing digital"},
+  {"nom": "Journal du Net", "url": "https://www.journaldunet.com/rss/", "theme": "marketing, e-business, tech"},
+  {"nom": "CB News", "url": "https://www.cbnews.fr/rss.xml", "theme": "communication, publicité"},
+  {"nom": "L'ADN", "url": "https://www.ladn.eu/feed/", "theme": "innovation, médias, marques"},
+  {"nom": "Siècle Digital", "url": "https://siecledigital.fr/feed/", "theme": "IA, tech, marketing"},
+  {"nom": "ActuIA", "url": "https://www.actuia.com/feed/", "theme": "IA"},
+  {"nom": "Abondance", "url": "https://www.abondance.com/feed", "theme": "SEO, GEO"},
+  {"nom": "Frenchweb", "url": "https://www.frenchweb.fr/feed", "theme": "startups, tech"},
+  {"nom": "Maddyness", "url": "https://www.maddyness.com/feed/", "theme": "startups"},
+  {"nom": "OpenAI News", "url": "https://openai.com/news/rss.xml", "theme": "annonces IA (anglais)", "primaire": true},
+  {"nom": "Google Search Central", "url": "https://developers.google.com/search/blog/feed.xml", "theme": "annonces SEO (anglais)", "primaire": true}
+ ],
+ "hacker_news": true,
+ "references_engagement": {},
+ "seuils": {"pertinence": 0.5, "solide_pertinence": 0.7}
+}

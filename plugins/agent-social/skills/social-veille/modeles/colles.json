@@ -1,0 +1,24 @@
+[
+ {
+  "_note": "Un objet par élément collé ou trouvé par la recherche web. Champs obligatoires : plateforme (linkedin, x, reddit, article, newsletter, youtube, autre) et titre ou texte. Les compteurs ne s'écrivent que s'ils sont lus sur la page : jamais estimés.",
+  "plateforme": "linkedin",
+  "source": "LinkedIn (post collé)",
+  "texte": "{{texte du post, ou ses 2 premières lignes}}",
+  "url": "{{adresse du post}}",
+  "date": "{{AAAA-MM-JJ}}",
+  "likes": 0,
+  "commentaires": 0,
+  "partages": 0,
+  "origine": "collé"
+ },
+ {
+  "plateforme": "reddit",
+  "source": "Reddit (fil trouvé par la recherche web)",
+  "titre": "{{titre du fil}}",
+  "url": "{{adresse du fil}}",
+  "date": "{{AAAA-MM-JJ}}",
+  "points": 0,
+  "commentaires": 0,
+  "origine": "recherche web"
+ }
+]

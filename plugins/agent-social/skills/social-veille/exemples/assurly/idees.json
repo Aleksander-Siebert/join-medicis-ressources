@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "_note": "Exemple fictif : la file d'idées d'Assurly avant la veille du 7 décembre 2026.",
+ "idees": [
+  {
+   "id": "I001",
+   "cree_le": "2026-11-16",
+   "maj_le": "2026-11-24",
+   "titre": "Facture électronique : le calendrier pour les TPE",
+   "angle": "Ce qu'on a changé chez Assurly pour recevoir nos premières factures électroniques",
+   "pilier": "Vie d'entrepreneur",
+   "plateforme": "linkedin",
+   "format": "post",
+   "preuves": [{"url": "https://techpme.example/facture-electronique-premiers-pas", "vue_le": "2026-11-16"}],
+   "statut": "publiee",
+   "vu": 2,
+   "publie_le": "2026-11-24",
+   "lien_publie": "https://www.linkedin.com/posts/exemple-fictif-0",
+   "historique": [
+    {"date": "2026-11-16", "statut": "proposee", "note": ""},
+    {"date": "2026-11-17", "statut": "retenue", "note": ""},
+    {"date": "2026-11-20", "statut": "ecrite", "note": ""},
+    {"date": "2026-11-21", "statut": "programmee", "note": ""},
+    {"date": "2026-11-24", "statut": "publiee", "note": "https://www.linkedin.com/posts/exemple-fictif-0"}
+   ]
+  }
+ ]
+}

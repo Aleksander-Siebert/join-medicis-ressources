@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux fictif (RSS 1.0 / RDF) pour les tests de /social-veille : média, articles et dates inventés. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel rdf:about="https://techpme.example/"><title>Tech PME (fictif)</title><link>https://techpme.example/</link></channel>
+<item rdf:about="https://techpme.example/assureurs-ia-generative-sinistre">
+<title>IA générative : les assureurs automatisent la déclaration de sinistre</title>
+<link>https://techpme.example/assureurs-ia-generative-sinistre</link>
+<dc:date>2026-12-04T10:00:00+01:00</dc:date>
+<description>Plusieurs assureurs annoncent des déclarations de sinistre assistées par IA générative.</description>
+</item>
+<item rdf:about="https://assurance-hebdo.example/ia-generative-sinistres?utm_source=techpme&amp;utm_medium=rss">
+<title>À lire ailleurs : l'IA générative dans la déclaration de sinistre</title>
+<link>https://assurance-hebdo.example/ia-generative-sinistres?utm_source=techpme&amp;utm_medium=rss</link>
+<dc:date>2026-12-04T12:00:00+01:00</dc:date>
+<description>Notre sélection de la semaine.</description>
+</item>
+<item rdf:about="https://techpme.example/facture-electronique-calendrier">
+<title>Facture électronique : le calendrier pour les TPE</title>
+<link>https://techpme.example/facture-electronique-calendrier</link>
+<dc:date>2026-12-02T09:00:00+01:00</dc:date>
+<description>Réception, émission : ce que chaque TPE doit préparer.</description>
+</item>
+<item rdf:about="https://techpme.example/en/insurers-generative-ai-claims">
+<title>Insurers test generative AI agents for claims handling</title>
+<link>https://techpme.example/en/insurers-generative-ai-claims</link>
+<dc:date>2026-12-03T15:00:00+00:00</dc:date>
+<description>Several insurers are testing AI agents to handle claims for small businesses.</description>
+</item>
+</rdf:RDF>
