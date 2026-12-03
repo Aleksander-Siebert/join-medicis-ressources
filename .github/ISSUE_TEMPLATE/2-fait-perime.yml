@@ -1,0 +1,41 @@
+name: Un fait périmé ou une source cassée
+description: Une règle, un chiffre, une étape ou un lien qui n'est plus à jour.
+title: "[Source] "
+labels: ["source"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les Skills Join Médicis citent des sources primaires et datées. Si l'une d'elles a changé, dis-nous où.
+  - type: input
+    id: fichier
+    attributes:
+      label: Le fichier concerné
+      description: Son chemin, par exemple plugins/seo-skills/skills/seo-local/SKILL.md, ou le nom du Skill.
+    validations:
+      required: true
+  - type: textarea
+    id: fait
+    attributes:
+      label: Ce qui est écrit aujourd'hui
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Ce qui est vrai maintenant
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: La source à jour
+      description: Le lien vers la page officielle, de préférence (loi, autorité, aide de la plateforme).
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date où tu l'as lue
+      placeholder: 3 décembre 2026

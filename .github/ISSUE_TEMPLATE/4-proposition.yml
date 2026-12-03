@@ -1,0 +1,37 @@
+name: Proposer un Skill ou un agent
+description: Une tâche marketing qui mériterait son Skill ou son agent, ou une ressource que tu as créée.
+title: "[Proposition] "
+labels: ["proposition"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les meilleurs Skills partent d'une vraie tâche, faite souvent. Décris-la comme tu la fais aujourd'hui.
+  - type: textarea
+    id: tache
+    attributes:
+      label: La tâche
+      description: Ce que tu fais, à quelle fréquence, avec quels outils, et ce qui te prend du temps.
+    validations:
+      required: true
+  - type: input
+    id: pour-qui
+    attributes:
+      label: Pour qui ?
+      placeholder: responsables marketing de PME, freelances SEO, agences…
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Ce qui existe déjà
+      description: Skills, dépôts GitHub ou méthodes que tu connais sur le sujet, avec leurs liens et leurs licences.
+  - type: dropdown
+    id: auteur
+    attributes:
+      label: Tu proposes…
+      options:
+        - Une idée, que Join Médicis construit
+        - Une ressource que j'ai créée et que je veux publier sous mon nom
+    validations:
+      required: true
