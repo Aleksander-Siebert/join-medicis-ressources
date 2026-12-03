@@ -1,0 +1,31 @@
+name: Une amélioration
+description: Une étape à ajouter, un cas oublié, une consigne plus claire.
+title: "[Amélioration] "
+labels: ["amélioration"]
+body:
+  - type: input
+    id: ressource
+    attributes:
+      label: Quel Skill ou quel agent ?
+      placeholder: /linkedin-post
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ce que tu proposes
+      description: Ce qui manque aujourd'hui, et ce que ça changerait pour toi.
+    validations:
+      required: true
+  - type: textarea
+    id: exemple
+    attributes:
+      label: Un exemple réel
+      description: Une tâche où le Skill t'a manqué, anonymisée si besoin.
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Veux-tu proposer la correction toi-même ?
+      options:
+        - Oui, j'ouvre une pull request
+        - Non, je laisse faire

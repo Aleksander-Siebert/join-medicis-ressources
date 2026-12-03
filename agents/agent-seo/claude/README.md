@@ -138,9 +138,11 @@ agent-seo/
 ├── memoire/               ce qui a été proposé, écrit, abandonné
 ├── scripts/               sujets.py, verite.py, exporter.py (Python sans dépendance)
 ├── .claude/skills/        les Skills du pack SEO Join Médicis
-├── dust/                  la version Dust, en plusieurs agents
 └── tests/                 tests automatiques
 ```
+
+La version Dust, en cinq agents, est dans le dossier voisin
+[`../dust/`](../dust/).
 
 ## Limites
 

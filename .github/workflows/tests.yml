@@ -1,0 +1,43 @@
+# Vérifie tout le dépôt sur chaque pull request : les tests de chaque pack,
+# le catalogue et les outils. L'agent SEO a son propre contrôle
+# (tests-agent-seo.yml, sur Linux, macOS et Windows).
+name: Tests des packs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tests de chaque pack
+        shell: bash
+        run: |
+          echec=0
+          for testeur in plugins/*/evals/tout_tester.py; do
+            pack="$(dirname "$(dirname "$testeur")")"
+            [ -f "$pack/.claude-plugin/plugin.json" ] || continue
+            echo "::group::$pack"
+            if (cd "$pack" && python3 evals/tout_tester.py); then
+              echo "::endgroup::"
+            else
+              echo "::endgroup::"
+              echo "::error::$pack : des tests échouent"
+              echec=1
+            fi
+          done
+          exit $echec
+      - name: Catalogue et outils du dépôt
+        run: |
+          python3 outils/catalogue.py --verifier
+          python3 -m unittest outils/test_catalogue.py outils/visuels/test_visuels.py -v

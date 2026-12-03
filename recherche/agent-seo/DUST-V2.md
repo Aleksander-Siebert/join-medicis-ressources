@@ -1,6 +1,6 @@
 # Agent SEO sur Dust, v2 : conception à valider
 
-Statut : **proposition, rien n'est écrit dans `plugins/agent-seo/dust/`**
+Statut : **proposition, rien n'est écrit dans `plugins/agent-seo/dust/`** (dossier déplacé depuis dans `agents/agent-seo/dust/`)
 tant que l'utilisateur n'a pas validé (16 novembre 2026).
 
 Sources : Dust, « AI agents SEO workflow » (Davis Christenhuis, 17 juin 2026) ;

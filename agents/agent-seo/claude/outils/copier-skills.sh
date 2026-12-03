@@ -7,7 +7,7 @@
 # pack puis relance ce script. Les tests vérifient que les copies sont à jour.
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")/.." && pwd)"
-PACK="$ICI/../seo-skills/skills"
+PACK="$ICI/../../../plugins/seo-skills/skills"
 DEST="$ICI/.claude/skills"
 SKILLS=(seo-article seo-keywords seo-serp seo-brief seo-write seo-human seo-maillage seo-context seo-refresh)
 [ -d "$PACK" ] || { echo "Pack SEO introuvable : $PACK" >&2; exit 1; }

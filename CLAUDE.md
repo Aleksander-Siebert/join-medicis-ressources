@@ -109,7 +109,24 @@ sessions par pack, c'est normal.
   - `templates/` ;
   - `evals/` ;
   - `README.md`, `CREDITS.md`, `LICENSE` ;
-  - plus tard, les agents IA du pack dans `plugins/<pack>/agents/`.
+  - `plugins/<pack>/agents/` est réservé aux sous-agents Claude Code du pack
+    (Claude Code charge ce dossier comme sous-agents : n'y mets jamais
+    d'agent Dust, Grok ou autre).
+- **Deux rayons** (décision du 3 décembre 2026) : les packs de Skills dans
+  `plugins/`, les agents IA dans **`agents/<agent>/<plateforme>/`** (ex.
+  `agents/agent-seo/claude/`, `agents/agent-seo/dust/`,
+  `agents/grok/agent-google-ads/`). Chaque agent a son README (ce qu'il fait,
+  installation, limites, sources) et figure dans `agents/README.md` et le
+  tableau des agents du README racine.
+- **Catalogue** : `CATALOGUE.md` est écrit par `outils/catalogue.py` (packs,
+  Skills, agents). Relance-le après chaque ajout, renommage ou suppression ;
+  `outils/test_catalogue.py` vérifie qu'il est à jour, que les noms de Skills
+  sont uniques et que les liens marchent.
+- **Contributions ouvertes** : `CONTRIBUTING.md`, formulaires d'issue
+  (`.github/ISSUE_TEMPLATE/`), modèle de PR, et `.github/workflows/tests.yml`
+  qui lance `evals/tout_tester.py` de chaque pack et les tests du catalogue
+  sur chaque PR. Une PR externe se relit comme un Skill : sources datées,
+  zéro invention, typographie ; l'utilisateur fusionne.
 - Un nom de Skill est **unique dans tout le dépôt** : `gh skill install`
   le cherche par son nom.
 - Ne pas renommer `plugins/` (en `skills/` par exemple) : testé le 29 octobre

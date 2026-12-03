@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Proposer une ressource sur le site
+    url: https://joinmedicis.com/contribuer
+    about: Le formulaire de Join Médicis, si tu préfères ne pas passer par GitHub.
+  - name: Le catalogue de tous les Skills et agents
+    url: https://github.com/Aleksander-Siebert/join-medicis-ressources/blob/main/CATALOGUE.md
+    about: Pour retrouver le nom et le dossier exacts du Skill ou de l'agent concerné.
