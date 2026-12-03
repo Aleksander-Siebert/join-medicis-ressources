@@ -89,8 +89,11 @@ sessions par pack, c'est normal.
 - **Sortie par défaut** : texte simple dans la conversation, sans créer de
   document, pour économiser les tokens. Markdown si nécessaire.
 - **Nommage** : préfixe par pack (`/linkedin-*`, `/seo-*`, `/geo-*`).
-- **Exemples** : anonymisés. L'exemple d'entreprise est « Assurly »
-  (assurly.example), jamais un vrai client.
+- **Exemples** : Join Médicis partout (décision du 30 novembre 2026), jamais
+  un vrai client. Ce qui est vrai de Join Médicis est sourcé ; une idée ou une
+  offre testée est marquée « hypothèse de démonstration », jamais présentée
+  comme annoncée. Les packs déjà publiés gardent Assurly jusqu'à leur
+  prochaine version.
 - **Crédits** : une liste sobre dans CREDITS.md. Mentions de licence MIT dans
   LICENSE. Un dépôt sans licence n'est pas copié : on s'en inspire et on
   réécrit.
@@ -106,7 +109,24 @@ sessions par pack, c'est normal.
   - `templates/` ;
   - `evals/` ;
   - `README.md`, `CREDITS.md`, `LICENSE` ;
-  - plus tard, les agents IA du pack dans `plugins/<pack>/agents/`.
+  - `plugins/<pack>/agents/` est réservé aux sous-agents Claude Code du pack
+    (Claude Code charge ce dossier comme sous-agents : n'y mets jamais
+    d'agent Dust, Grok ou autre).
+- **Deux rayons** (décision du 3 décembre 2026) : les packs de Skills dans
+  `plugins/`, les agents IA dans **`agents/<agent>/<plateforme>/`** (ex.
+  `agents/agent-seo/claude/`, `agents/agent-seo/dust/`,
+  `agents/grok/agent-google-ads/`). Chaque agent a son README (ce qu'il fait,
+  installation, limites, sources) et figure dans `agents/README.md` et le
+  tableau des agents du README racine.
+- **Catalogue** : `CATALOGUE.md` est écrit par `outils/catalogue.py` (packs,
+  Skills, agents). Relance-le après chaque ajout, renommage ou suppression ;
+  `outils/test_catalogue.py` vérifie qu'il est à jour, que les noms de Skills
+  sont uniques et que les liens marchent.
+- **Contributions ouvertes** : `CONTRIBUTING.md`, formulaires d'issue
+  (`.github/ISSUE_TEMPLATE/`), modèle de PR, et `.github/workflows/tests.yml`
+  qui lance `evals/tout_tester.py` de chaque pack et les tests du catalogue
+  sur chaque PR. Une PR externe se relit comme un Skill : sources datées,
+  zéro invention, typographie ; l'utilisateur fusionne.
 - Un nom de Skill est **unique dans tout le dépôt** : `gh skill install`
   le cherche par son nom.
 - Ne pas renommer `plugins/` (en `skills/` par exemple) : testé le 29 octobre

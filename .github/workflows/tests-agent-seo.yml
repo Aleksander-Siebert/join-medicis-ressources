@@ -3,9 +3,9 @@ name: Tests de l'agent SEO
 
 on:
   push:
-    paths: ["plugins/agent-seo/**", "plugins/seo-skills/skills/**", ".github/workflows/tests-agent-seo.yml"]
+    paths: ["agents/agent-seo/**", "plugins/seo-skills/skills/**", ".github/workflows/tests-agent-seo.yml"]
   pull_request:
-    paths: ["plugins/agent-seo/**", "plugins/seo-skills/skills/**"]
+    paths: ["agents/agent-seo/**", "plugins/seo-skills/skills/**"]
   workflow_dispatch: {}
 
 permissions:
@@ -25,4 +25,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-        working-directory: plugins/agent-seo
+        working-directory: agents/agent-seo/claude

@@ -4,22 +4,48 @@
 
 <br>
 
-**Des Skills en français pour les marketeurs et non-techniciens, compatibles avec Claude, ChatGPT, Gemini, Mistral et pleins d'autres IA !**<br>
-Retrouve des skills autour de LinkedIn, du SEO/GEO et prochainement : Paids, UX/UI, etc...
+**Des Skills en français pour les marketeurs et non-techniciens, compatibles avec Claude, ChatGPT, Gemini, Mistral et plein d'autres IA !**<br>
+Des Skills autour de LinkedIn, du SEO/GEO, des Ads, et des agents IA qui travaillent pour toi chaque semaine. Prochainement : Paids, UX/UI, etc.
 
 <!-- github-seulement -->
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-B89253)](#licence)
-[![Skills](https://img.shields.io/badge/Skills-41-0E3F2D)](#les-packs)
+[![Skills](https://img.shields.io/badge/Skills-44-0E3F2D)](CATALOGUE.md)
+[![Agents IA](https://img.shields.io/badge/agents%20IA-4-2D7259)](#les-agents-ia)
 [![Python](https://img.shields.io/badge/Python%203-sans%20d%C3%A9pendance-34495E?logo=python&logoColor=white)](#comment-ils-sont-construits)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-marketplace-D97757?logo=claude&logoColor=white)](#installer)
 [![Étoiles GitHub](https://img.shields.io/github/stars/Aleksander-Siebert/join-medicis-ressources?style=social)](https://github.com/Aleksander-Siebert/join-medicis-ressources)
 
-[**Les packs**](#les-packs) · [Installer](#installer) · [Comment ils sont construits](#comment-ils-sont-construits) · [joinmedicis.com](https://joinmedicis.com/ressources/skills)
+[**Explorer**](#explorer-le-dépôt) · [Les packs](#les-packs) · [Les agents IA](#les-agents-ia) · [Le catalogue](CATALOGUE.md) · [Installer](#installer) · [Contribuer](#contribuer) · [joinmedicis.com](https://joinmedicis.com/ressources/skills)
 <!-- /github-seulement -->
 
 </div>
 
 ---
+
+## Explorer le dépôt
+
+Deux rayons, et un catalogue qui liste tout :
+
+```
+join-medicis-ressources/
+├── CATALOGUE.md     tous les Skills et tous les agents, en un coup d'œil
+├── plugins/         les packs de Skills
+│   └── seo-skills/
+│       ├── skills/          un dossier par Skill : SKILL.md, références, scripts
+│       ├── README.md        présentation, installation, preuves
+│       └── evals/           les tests et les résultats des évaluations
+├── agents/          les agents IA, un dossier par agent
+│   ├── agent-seo/
+│   │   ├── claude/          version Claude Code
+│   │   └── dust/            version Dust, 5 agents
+│   └── grok/                agents Google Ads et Google Analytics
+├── recherche/       les matrices et l'analyse des Skills de référence
+├── outils/          les outils du dépôt (catalogue, visuels)
+└── CONTRIBUTING.md  signaler une erreur, proposer une correction
+```
+
+Chaque pack et chaque agent a son README : ce qu'il fait, comment
+l'installer, ses limites et ses sources.
 
 ## Les packs
 
@@ -51,6 +77,24 @@ Retrouve des skills autour de LinkedIn, du SEO/GEO et prochainement : Paids, UX/
 </table>
 
 Chaque pack marche seul. Aucun n'a besoin d'un autre pour fonctionner.
+La liste de tous les Skills, avec leur dossier, est dans le
+[catalogue](CATALOGUE.md).
+
+## Les agents IA
+
+Un agent travaille pour toi sur une tâche qui revient : il lit tes données,
+propose, et n'agit qu'avec ton accord. Tous sont rangés dans
+[`agents/`](agents/).
+
+| Agent | Ce qu'il fait | Plateforme |
+|---|---|---|
+| [**Agent IA SEO**](agents/agent-seo/claude/) | Trouve dans ta Search Console les articles qui manquent à ton site, en écrit un et vérifie chaque chiffre. | Claude Code |
+| [**Agent IA SEO, version Dust**](agents/agent-seo/dust/) | Le même travail réparti entre 5 agents : veille, rédacteur, vérification, suivi, chef. | Dust |
+| [**Agent Google Ads Grok Bot**](agents/grok/agent-google-ads/) | Chaque lundi, le bilan de ton compte Google Ads, les mots-clés négatifs et de meilleures annonces. | Grok Bot |
+| [**Agent Google Analytics Grok Bot**](agents/grok/agent-google-analytics/) | Chaque lundi, ce qui a changé dans ton GA4 et quoi faire, y compris le trafic venu des IA. | Grok Bot |
+
+Tous sont en test. Leur page d'installation pas à pas est sur
+[joinmedicis.com/ressources/agents](https://joinmedicis.com/ressources/agents).
 
 ## Installer
 
@@ -74,6 +118,19 @@ d'ici là, copie `plugins/fondation-skills/skills/fondation-entreprise/` dans
 Chaque pack a sa fiche sur [joinmedicis.com](https://joinmedicis.com/ressources/skills)
 avec un ZIP prêt à importer sur claude.ai, et son README explique comment
 l'utiliser dans les autres IA.
+
+### Les agents
+
+Chaque agent explique son installation dans son README, dans
+[`agents/`](agents/).
+
+## Contribuer
+
+Tu as repéré une erreur, une source périmée, une idée de Skill ?
+[Ouvre une issue](https://github.com/Aleksander-Siebert/join-medicis-ressources/issues/new/choose) :
+un formulaire te guide, sans avoir besoin de coder. Tu préfères corriger
+toi-même : ouvre une pull request, les tests de tous les packs tournent
+automatiquement. Tout est expliqué dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Comment ils sont construits
 
@@ -101,14 +158,14 @@ produits par [`outils/visuels/`](outils/visuels/).
 - **Rien n'est publié ni envoyé à ta place** : les Skills écrivent, comptent
   et vérifient ; tu publies.
 - **Le français et le marché français** : typographie française, CNIL,
-  registres publics, jours fériés, exemples anonymisés (l'entreprise fictive
-  Assurly).
+  registres publics, jours fériés. Les exemples portent sur Join Médicis ;
+  les packs plus anciens utilisent encore l'entreprise fictive Assurly.
 
 ## Licence
 
-MIT, sauf mention contraire dans un pack. Chaque pack crédite les projets
-open-source dont il s'inspire dans son `CREDITS.md` et reproduit leurs
-mentions de licence dans son `LICENSE`.
+[MIT](LICENSE), sauf mention contraire dans un pack ou un agent. Chacun
+crédite les projets open-source dont il s'inspire dans son `CREDITS.md` et
+reproduit leurs mentions de licence dans son `LICENSE`.
 
 <div align="center">
 <br>
