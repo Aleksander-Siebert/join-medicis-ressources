@@ -96,6 +96,15 @@ propose, et n'agit qu'avec ton accord. Tous sont rangés dans
 Tous sont en test. Leur page d'installation pas à pas est sur
 [joinmedicis.com/ressources/agents](https://joinmedicis.com/ressources/agents).
 
+## Les agents
+
+- **[Agent de veille concurrentielle](plugins/agent-veille/)** · v0.1, en test.
+  - Surveille tes concurrents : actualités, blogs, pages tarifs.
+  - Garde seulement le récent et le jamais envoyé, regroupe les doublons.
+  - Envoie chaque semaine un mail où chaque info renvoie à sa source.
+  - Fonctionne dans Claude (tâche planifiée) ou dans le cloud avec GitHub Actions.
+  - Se configure en 10 minutes avec `CONFIGURE-MOI.md`.
+
 ## Installer
 
 ### Claude Code
