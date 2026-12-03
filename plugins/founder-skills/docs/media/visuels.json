@@ -3,7 +3,7 @@
   "pack": "Founder",
   "surtitre": "Join Médicis · pack de Skills",
   "accroche": ["Tester un projet avant de dépenser :", "des décisions, des preuves, rien d'inventé."],
-  "puces": ["1 Skill sur 9", "46 tests", "MIT", "v0.1"],
+  "puces": ["1 Skill sur 9", "48 tests", "MIT", "v0.1"],
   "colonnes": 3,
   "familles": {"Interroger": "#2D7259", "Comprendre": "#1E4E8C", "Construire": "#B5552B", "Lancer": "#6B3F7E"},
   "icones": [

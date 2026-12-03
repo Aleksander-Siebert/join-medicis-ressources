@@ -39,7 +39,7 @@ python3 commun/etat.py founder/
 
 | Situation | Mode |
 |---|---|
-| Pas de `founder/projet.md` | **Entretien complet** (§2 à §5) |
+| Pas de `founder/projet.md` (premier passage, c'est normal) | **Entretien complet** (§2 à §5). Ne demande aucun fichier : dis en une phrase que le grill le crée. |
 | « Grill-moi sur mon prix », « sur ma cible » : une seule décision | **Grill ciblé** : l'arbre de cette décision seulement (§3), puis mise à jour de `projet.md` |
 | « Je suis pressé », « fais court » | **Version courte** : une vague (personne précise, preuve de demande, statu quo), le reste en `{{à compléter}}` |
 | `projet.md` existe, verdict `À REVOIR` ou relecture dépassée | **Mise à jour** : seulement les faits à revoir et les questions ouvertes |
@@ -145,9 +145,12 @@ par de la publicité) et **un** Skill suivant dans `projet.md` §12.
 1. **Montre le fichier entier**, rempli selon `commun/modeles/projet.md`
    (exemple : `commun/modeles/exemple-projet.md`). Les `À CONFIRMER` et les
    `{{à compléter}}` restent visibles, jamais maquillés.
-2. **Attends « oui »**, puis écris `founder/projet.md` (claude.ai, ChatGPT,
-   Gemini, Mistral : donne le fichier à mettre dans les connaissances du
-   Projet). Ajoute une ligne au journal (§13).
+2. **Attends « oui »**, puis écris `founder/projet.md` et ajoute une ligne
+   au journal (§13). Sans accès aux fichiers (claude.ai, ChatGPT, Gemini,
+   Mistral) : donne le fichier complet, puis la marche à suivre en une
+   ligne, « enregistre ce texte sous `projet.md` et ajoute-le aux
+   connaissances de ton Projet (crées-en un pour ce projet si besoin) : les
+   prochains Skills Founder partiront de là ».
 3. **Contrôle** :
 
    ```bash

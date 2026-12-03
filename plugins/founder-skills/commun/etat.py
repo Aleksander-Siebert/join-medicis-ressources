@@ -15,7 +15,8 @@ Options : --aujourdhui AAAA-MM-JJ (date de référence, pour les tests),
 --jours N (âge maximal d'un fait LIVE, 90 par défaut), --json.
 
 Codes de sortie : 0 rien à revoir · 2 à revoir · 3 vide ou absent ·
-1 erreur d'usage.
+1 erreur d'usage. Un dossier absent n'est pas une erreur : c'est le premier
+passage, et la sortie dit quel Skill le crée.
 
 Exemples :
   python3 commun/etat.py founder/
@@ -236,6 +237,21 @@ def etat_dossier(dossier, aujourdhui, jours):
             "verdict": {0: "à jour", 2: "à revoir", 3: "vide"}[code]}, code
 
 
+def absent(chemin):
+    """Un chemin qui n'existe pas : premier passage, fichier pas encore écrit, ou chemin mal tapé."""
+    nom = Path(chemin).name
+    if nom in SKILL_DE:
+        skill = SKILL_DE[nom]
+        return {"fichier": chemin, "verdict": "absent", "message": f"pas encore écrit, {skill} le crée",
+                "suivant": skill, "raison": f"{nom} n'existe pas encore"}
+    if Path(chemin).suffix:
+        return {"fichier": chemin, "verdict": "absent", "suivant": None,
+                "message": "introuvable. Vérifie le chemin (le dossier du projet s'appelle founder/)"}
+    return {"fichier": chemin, "verdict": "absent", "suivant": "/founder-grill", "raison": "premier passage",
+            "message": ("pas encore de projet. Normal au premier passage : /founder-grill pose les "
+                        "questions et crée founder/projet.md après ton « oui »")}
+
+
 def prochain(fichiers, perimes):
     """Le Skill à lancer ensuite, et pourquoi."""
     projet = fichiers.get("projet.md")
@@ -305,7 +321,7 @@ def main(argv=None):
             sorties.append(r)
             code = max(code, c)
         else:
-            sorties.append({"fichier": chemin, "verdict": "absent"})
+            sorties.append(absent(chemin))
             code = max(code, 3)
 
     if a.json:
@@ -324,7 +340,9 @@ def main(argv=None):
                       f"({_jj(p['date_dep'])}) : à refaire avec {p['skill']}")
             print(f"Suivant : {r['suivant']} ({r['raison']})")
         elif r["verdict"] == "absent":
-            print(f"{r['fichier']} : ABSENT")
+            print(f"{r['fichier']} : {r['message']}")
+            if r["suivant"]:
+                print(f"Suivant : {r['suivant']} ({r['raison']})")
         else:
             print("\n".join(afficher_fichier(r["fichier"], r)))
     return code

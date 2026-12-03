@@ -154,10 +154,27 @@ class Lecture(unittest.TestCase):
         _, out, _ = lancer(self.ecrire(texte), "--aujourdhui", "2026-12-02", "--json")
         self.assertEqual(json.loads(out)[0]["questions_ouvertes"], 1)
 
+    def test_premier_passage_sans_dossier(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        code, out, _ = lancer(str(Path(tmp.name) / "founder"))
+        self.assertEqual(code, 3)
+        self.assertIn("pas encore de projet", out)
+        self.assertIn("Suivant : /founder-grill (premier passage)", out)
+        self.assertNotIn("ABSENT", out)
+        _, out, _ = lancer(str(Path(tmp.name) / "founder"), "--json")
+        self.assertEqual(json.loads(out)[0]["suivant"], "/founder-grill")
+
+    def test_fichier_du_parcours_pas_encore_ecrit(self):
+        code, out, _ = lancer("/pas/de/founder/finances.md")
+        self.assertEqual(code, 3)
+        self.assertIn("pas encore écrit, /founder-finances le crée", out)
+
     def test_absent_et_mauvaise_date(self):
         code, out, _ = lancer("/chemin/qui/n/existe/pas.md")
         self.assertEqual(code, 3)
-        self.assertIn("ABSENT", out)
+        self.assertIn("introuvable", out)
+        self.assertNotIn("Suivant", out)
         code, _, err = lancer(MODELE, "--aujourdhui", "demain")
         self.assertEqual(code, 1)
 

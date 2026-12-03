@@ -9,7 +9,7 @@ Un entretien sans complaisance qui transforme une idée en décisions, puis les 
 
 <!-- github-seulement -->
 [![Version](https://img.shields.io/badge/version-0.1.0-0E3F2D)](#versions)
-[![Tests](https://img.shields.io/badge/tests-46%20au%20vert-2D7259)](#preuves)
+[![Tests](https://img.shields.io/badge/tests-48%20au%20vert-2D7259)](#preuves)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-B89253)](LICENSE)
 [![Python](https://img.shields.io/badge/Python%203-sans%20d%C3%A9pendance-34495E?logo=python&logoColor=white)](#les-scripts)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757?logo=claude&logoColor=white)](#claude-code)
@@ -17,7 +17,7 @@ Un entretien sans complaisance qui transforme une idée en décisions, puis les 
 [![Autres IA](https://img.shields.io/badge/ChatGPT%20%C2%B7%20Gemini%20%C2%B7%20Mistral-compatibles-525049)](#chatgpt-gemini-mistral)
 [![Étoiles GitHub](https://img.shields.io/github/stars/Aleksander-Siebert/join-medicis-ressources?style=social)](https://github.com/Aleksander-Siebert/join-medicis-ressources)
 
-[**Installer**](#installer) · [Les Skills](#les-skills) · [En images](#en-images) · [Crédits](CREDITS.md)
+[**Installer**](#installer) · [Premier passage](#premier-passage) · [Les Skills](#les-skills) · [En images](#en-images) · [Crédits](CREDITS.md)
 <!-- /github-seulement -->
 
 <img src="docs/media/capture-etat.svg" width="760" alt="Sortie réelle de etat.py sur l'exemple : 16 faits utilisables sur 36, chaque fait à revoir avec sa raison">
@@ -62,6 +62,34 @@ sépare ce qui est prouvé de ce qui est espéré. Chaque fait porte une
 Chaque Skill marche seul et lit ce que les autres ont écrit dans le dossier
 `founder/` du projet. Si le pack Fondation est installé, Founder lit aussi
 `entreprise.md` et ne repose pas les questions déjà répondues.
+
+## Premier passage
+
+Rien à préparer : aucun fichier à créer ni à remplir avant de commencer. Au
+premier passage, `/founder-grill` constate qu'il n'y a pas encore de dossier
+`founder/`, pose ses questions par vagues, puis écrit `founder/projet.md`
+après ton « oui ». Les Skills suivants lisent ce fichier et le complètent.
+
+Le prompt à copier pour démarrer :
+
+```text
+/founder-grill
+Mon projet en une phrase : {{à compléter}}
+Où j'en suis : idée, premiers utilisateurs ou clients payants
+Mon profil : porteur de projet, entreprise existante, accompagnateur ou indépendant
+À la fin, montre-moi founder/projet.md en entier pour que je le garde.
+```
+
+Où garder `projet.md` ensuite :
+
+| Outil | Ce que tu fais |
+|---|---|
+| Claude Code | Rien : le Skill écrit `founder/projet.md` dans ton dossier de travail après ton « oui ». |
+| claude.ai | Lance le grill dans un Projet dédié à ton idée. À la fin, enregistre le fichier montré sous `projet.md` et ajoute-le aux connaissances du Projet : chaque conversation du Projet le lit. |
+| ChatGPT, Gemini, Mistral | Enregistre le fichier, puis ajoute-le aux fichiers d'un projet si ton IA en propose, sinon joins-le au début de la conversation suivante. |
+
+Un projet = un dossier `founder/` (ou un Projet). Un accompagnateur qui suit
+plusieurs créateurs en garde un par créateur.
 
 ## En images
 
@@ -138,7 +166,7 @@ propose le Skill suivant.
 python3 evals/tout_tester.py
 ```
 
-**46 tests** : le script d'état, le Skill modèle et l'intégrité du pack.
+**48 tests** : le script d'état, le Skill modèle et l'intégrité du pack.
 L'éval à l'aveugle contre `founder-skill` (Jake Schincariol) portera sur des
 idées autour de Join Médicis, testées comme hypothèses ; ses résultats
 seront publiés dans [`evals/RESULTATS.md`](evals/RESULTATS.md), défaites
