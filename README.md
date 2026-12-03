@@ -9,7 +9,7 @@ Des Skills autour de LinkedIn, du SEO/GEO, des Ads, et des agents IA qui travail
 
 <!-- github-seulement -->
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-B89253)](#licence)
-[![Skills](https://img.shields.io/badge/Skills-44-0E3F2D)](CATALOGUE.md)
+[![Skills](https://img.shields.io/badge/Skills-45-0E3F2D)](CATALOGUE.md)
 [![Agents IA](https://img.shields.io/badge/agents%20IA-4-2D7259)](#les-agents-ia)
 [![Python](https://img.shields.io/badge/Python%203-sans%20d%C3%A9pendance-34495E?logo=python&logoColor=white)](#comment-ils-sont-construits)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-marketplace-D97757?logo=claude&logoColor=white)](#installer)

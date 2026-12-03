@@ -3,7 +3,7 @@
 Tous les Skills et tous les agents IA du dépôt, en un coup d'œil. Ce fichier est
 écrit par `outils/catalogue.py` : ne le modifie pas à la main, relance le script.
 
-**6 packs · 44 Skills · 4 agents**
+**7 packs · 45 Skills · 4 agents**
 
 - [Les packs de Skills](#les-packs-de-skills)
 - [Les agents IA](#les-agents-ia)
@@ -34,6 +34,16 @@ Le contexte de ton entreprise que toute IA lit avant d'écrire pour toi, en fran
 | Skill | Ce qu'il fait |
 |---|---|
 | [`/fondation-entreprise`](plugins/fondation-skills/skills/fondation-entreprise/SKILL.md) | Construit et tient à jour entreprise.md, la fiche que toute IA lit avant d'écrire pour une entreprise |
+
+### [Founder](plugins/founder-skills/) · v0.1.0
+
+Tester un projet avant de dépenser, en français.
+
+1 Skill · en construction, hors marketplace
+
+| Skill | Ce qu'il fait |
+|---|---|
+| [`/founder-grill`](plugins/founder-skills/skills/founder-grill/SKILL.md) | Étape 0 du pack Founder : un entretien serré qui transforme une idée de projet, d'offre ou d'activité en décisions claires, avant de dépenser |
 
 ### [GEO Skills](plugins/geo-skills/) · v2.0.0
 
