@@ -231,7 +231,7 @@ _DEBUT_META = re.compile(r"^\s*(?:[-*]\s*)?(?:#+\s*)?(?:BLOC M[ÉE]TA|Bloc m[ée
 
 def _entete(texte):
     """En-tête YAML en tête de fichier (« --- … --- ») : (en-tête, reste)."""
-    m = re.match(r"\A﻿?---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", texte, re.S)
+    m = re.match(r"\A\ufeff?---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", texte, re.S)
     if m:
         return m.group(1), texte[m.end():]
     return "", texte
