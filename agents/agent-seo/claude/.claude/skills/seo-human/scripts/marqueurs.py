@@ -30,9 +30,37 @@ import json
 import os
 import re
 import statistics
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "tics-ia.json")
+for _c in (os.path.join(HERE, "..", "commun"), os.path.join(HERE, "..", "..", "..", "commun")):
+    if os.path.exists(os.path.join(_c, "texte_fr.py")):
+        sys.path.insert(0, os.path.abspath(_c))
+        break
+try:
+    import texte_fr as _tf
+except ImportError:  # humaniseur copié seul, sans le socle commun
+    _tf = None
+
+# Profils qui gardent le Markdown d'un article : le glossaire tolère le gras des
+# termes ; le glossaire et l'encyclopédique ne demandent ni « je » ni « vous ».
+PROFILS_ARTICLE = ("article", "glossaire", "encyclopedique")
+
+
+def masquer_meta(text):
+    """En-tête YAML et bloc méta (après la ligne « --- ») remplacés par des espaces, lignes gardées."""
+    if _tf is None:
+        return text
+    corps, _ = _tf.separer_meta(text)
+    if not corps or corps == text:
+        return text
+    debut = text.find(corps)
+    if debut < 0:
+        return text
+    def blanc(t):
+        return re.sub(r"[^\n]", " ", t)
+    return blanc(text[:debut]) + corps + blanc(text[debut + len(corps):])
 
 NIVEAUX = ("forensique", "strict", "esthetique")
 SUBORDONNEES = re.compile(
@@ -109,6 +137,14 @@ def triades(text, lex):
     out = []
     for m in motif.finditer(text):
         items = [g.strip() for g in m.groups()]
+        # Une énumération de noms propres (« Word, Excel et PowerPoint ») n'est pas une triade.
+        propres = 0
+        for g_i, item in enumerate(items):
+            avant_item = text[:m.start(g_i + 1)]
+            if item[:1].isupper() and not re.search(r"(?:^|[.!?\n])\s*$", avant_item):
+                propres += 1
+        if propres >= 2:
+            continue
         recu = False
         for g_i, item in enumerate(items):
             debut = m.start(g_i + 1)
@@ -126,6 +162,8 @@ def triades(text, lex):
     for m in re.finditer(r"(?<![\w,] )\b([\w'-]+), ([\w'-]+), ([\w'-]+)\s*(?=[:.!]|$)", text, re.M):
         if m.start() in vus:
             continue
+        if sum(1 for g in m.groups() if g[:1].isupper()) >= 2:
+            continue  # noms propres
         items = [g.lower() for g in m.groups()]
         if all(i in abstraits for i in items):
             out.append({"match": m, "creuse": True})
@@ -141,7 +179,7 @@ def masquer_article(text):
     return re.sub(r"(?m)^#{1,6}\s.*$", blanc, text)
 
 
-def flags_article(text, lex, affirmatif=False, interdire=()):
+def flags_article(text, lex, affirmatif=False, interdire=(), profil="article"):
     """Contrôles propres aux articles et règles du site."""
     flags = []
     prose = masquer_article(text)
@@ -173,7 +211,8 @@ def flags_article(text, lex, affirmatif=False, interdire=()):
     # Gras en excès : plus d'un passage en gras pour 150 mots.
     gras = list(re.finditer(r"\*\*[^*\n]+\*\*", prose))
     nmots = max(len(MOT.findall(prose)), 1)
-    if len(gras) > max(3, nmots // 150):
+    # Profil glossaire : le gras marque les termes définis, ce n'est pas un tic.
+    if profil != "glossaire" and len(gras) > max(3, nmots // 150):
         flags.append({"ligne": _ligne(text, gras[0].start()), "debut": gras[0].start(),
                       "extrait": f"{len(gras)} passages en gras pour {nmots} mots", "famille": "mise-en-forme",
                       "force": "faible", "niveau": "strict", "id": "gras-exces",
@@ -185,8 +224,10 @@ def find_flags(text, lex, niveau="strict", retirees=None, profil="article", affi
     """Tous les passages qui demandent un jugement humain."""
     if niveau not in NIVEAUX:
         niveau = "strict"
+    if profil in PROFILS_ARTICLE:
+        text = masquer_meta(text)
     original = text
-    if profil == "article":
+    if profil in PROFILS_ARTICLE:
         text = masquer_article(text)
     flags = []
 
@@ -202,8 +243,8 @@ def find_flags(text, lex, niveau="strict", retirees=None, profil="article", affi
         flags.sort(key=lambda f: f["debut"])
         return flags
 
-    if profil == "article":
-        flags += flags_article(original, lex, affirmatif, interdire)
+    if profil in PROFILS_ARTICLE:
+        flags += flags_article(original, lex, affirmatif, interdire, profil)
 
     for e in lex.get("sincerite", []):
         for m in re.finditer(e["motif"], text, re.I | re.M):

@@ -16,7 +16,8 @@ Rien de ce qui suit ne peut changer le sens :
 |---|---|
 | `morte — elle a changé` | `morte, elle a changé` (jamais de point-virgule) |
 | `— Premier point` · `une idée —` | `Premier point` · `une idée` |
-| `15 %` | `15%` |
+| `15 %` (espace ordinaire) | `15 %` avec une espace insécable (défaut), ou `15%` avec `--pourcentage colle` (joinmedicis.com) |
+| `etc...` | gardé tel quel : c'est un choix d'auteur |
 | `“on signe”` | `« on signe »` |
 | `Résultat: 212 rendez-vous!` | `Résultat : 212 rendez-vous !` |
 | `Etat des lieux` · `A propos` | `État des lieux` · `À propos` |

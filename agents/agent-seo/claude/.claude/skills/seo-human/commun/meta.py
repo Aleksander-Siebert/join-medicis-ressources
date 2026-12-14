@@ -10,7 +10,9 @@ de praticiens (title ≈ 600 px ; description ≈ 920 px sur ordinateur,
 ≈ 680 px sur mobile). Ce sont des estimations, pas des règles Google.
 
 Contrôles d'une page : largeur, mot-clé au début, marque, année dépassée,
-description qui recopie le title, liste de mots-clés, typographie française.
+description qui recopie le title, liste de mots-clés, jargon (« Chapter 7/13 »),
+typographie française. Le nombre de caractères (55-60, 150-160) n'est qu'une
+indication : la largeur en pixels décide.
 Contrôles d'un lot (--lot) : titles ou descriptions en double, gabarit
 répété, même formule de fin sur beaucoup de pages.
 
@@ -85,22 +87,31 @@ def couper(texte, taille, limite):
     return out.rstrip() + " …"
 
 
-def typographie(texte):
+JARGON = re.compile(r"\b(?:chapter|chapitre|section|art\.?)\s*\d+(?:\s*/\s*\d+)?\b|\b\d+\s*/\s*\d+\b", re.I)
+
+
+def typographie(texte, pourcentage="insecable"):
+    """Problèmes de typographie française. `pourcentage` : insecable (« 11 % »), colle (« 15% ») ou libre."""
     pb = []
-    if re.search(r"\S[:;!?](?:\s|$)", texte) and not re.search(r"https?:", texte):
+    if re.search(r"[^\s\u00a0\u202f][:;!?](?:\s|$)", texte) and not re.search(r"https?:", texte):
         pb.append("espace manquante avant « : ; ! ? »")
-    if "—" in texte or re.search(r"\s–\s", texte):
-        pb.append("tiret cadratin ou demi-cadratin (remplacer par une virgule)")
+    if "—" in texte or "–" in texte:
+        pb.append("tiret cadratin ou demi-cadratin (virgule, deux-points ou reformulation)")
     if re.search(r'"[^"]+"', texte):
         pb.append("guillemets droits (utiliser « »)")
-    if re.search(r"\d\s%", texte):
-        pb.append("pourcentage détaché (écrire « 15% »)")
-    if re.search(r"[!?]{2,}|\.{2}(?!\.)", texte):
+    if pourcentage == "insecable" and re.search(r"\d %", texte):
+        pb.append("espace sécable avant « % » (écrire « 11 % » avec une insécable)")
+    elif pourcentage == "insecable" and re.search(r"\d%", texte):
+        pb.append("pourcentage collé (écrire « 11 % » avec une insécable)")
+    elif pourcentage == "colle" and re.search(r"\d[ \u00a0\u202f]%", texte):
+        pb.append("pourcentage détaché (règle du site : « 15% »)")
+    if re.search(r"[!?]{2,}|(?<!\.)\.{2}(?!\.)", texte):
         pb.append("ponctuation doublée")
     return pb
 
 
-def analyser(title, description="", mot_cle="", marque="", annee=None, pref_title=None, pref_desc=None):
+def analyser(title, description="", mot_cle="", marque="", annee=None, pref_title=None, pref_desc=None,
+             pourcentage="insecable"):
     annee = annee or dt.date.today().year
     constats = []
     t = (title or "").strip()
@@ -121,8 +132,8 @@ def analyser(title, description="", mot_cle="", marque="", annee=None, pref_titl
         elif px < 250:
             c("info", f"title court ({px} px)", "Il peut porter une raison de cliquer (bénéfice, format, public).")
         if pref_title and not pref_title[0] <= len(t) <= pref_title[1]:
-            c("info", f"title de {len(t)} caractères, hors de ta préférence {pref_title[0]}-{pref_title[1]}",
-              "Préférence de site-context.md ; c'est la largeur en pixels qui décide de la coupure.")
+            c("info", f"title de {len(t)} caractères, hors de l'indication {pref_title[0]}-{pref_title[1]}",
+              "Une indication seulement : c'est la largeur en pixels qui décide de la coupure.")
         if re.fullmatch(r"(accueil|home|page d'accueil|sans titre|untitled|bienvenue)", t.lower()):
             c("haute", "title générique", "Décrire la page, pas son rôle.")
         if mot_cle:
@@ -151,7 +162,10 @@ def analyser(title, description="", mot_cle="", marque="", annee=None, pref_titl
             if int(y) < annee:
                 c("haute", f"année dépassée dans le title ({y})",
                   "Google réécrit les titles périmés. Mettre à jour la page, puis l'année ; ou retirer l'année.")
-        for p in typographie(t):
+        if JARGON.search(t):
+            c("moyenne", f"jargon dans le title : « {JARGON.search(t).group(0)} »",
+              "Un title est une phrase naturelle : nommer la chose, pas son numéro ou son code.")
+        for p in typographie(t, pourcentage):
             c("basse", f"title : {p}")
 
     if not d:
@@ -167,8 +181,8 @@ def analyser(title, description="", mot_cle="", marque="", annee=None, pref_titl
             c("info", f"description de {px} px : coupée sur mobile (repère ≈ {DESC_PX_MOBILE} px)",
               "Mettre l'essentiel dans la première moitié.")
         if pref_desc and not pref_desc[0] <= len(d) <= pref_desc[1]:
-            c("info", f"description de {len(d)} caractères, hors de ta préférence {pref_desc[0]}-{pref_desc[1]}",
-              "Préférence de site-context.md ; Google n'a pas de limite et réécrit souvent la description.")
+            c("info", f"description de {len(d)} caractères, hors de l'indication {pref_desc[0]}-{pref_desc[1]}",
+              "Une indication seulement : la largeur en pixels décide, et Google réécrit souvent la description.")
         if len(d) < 70:
             c("basse", f"description très courte ({len(d)} caractères)", "Résumer ce que la page apporte.")
         if t:
@@ -180,7 +194,7 @@ def analyser(title, description="", mot_cle="", marque="", annee=None, pref_titl
             c("haute", "description en liste de mots-clés", "Écrire une phrase qui résume la page.")
         if mot_cle and tf.termes(mot_cle) and not set(tf.termes(mot_cle)) <= set(tf.termes(d)):
             c("info", "mot-clé absent de la description", "Google met en gras les mots de la requête : utile, pas obligatoire.")
-        for p in typographie(d):
+        for p in typographie(d, pourcentage):
             c("basse", f"description : {p}")
     r["constats"] = constats
     r["verdict"] = "À REVOIR" if any(x["gravite"] in ("haute", "moyenne") for x in constats) else "OK"
@@ -193,8 +207,8 @@ def squelette(texte):
     return " ".join(t.split())
 
 
-def analyser_lot(pages, mot_cle="", marque="", annee=None, pref_title=None, pref_desc=None):
-    res = [dict(analyser(p.get("title", ""), p.get("description", ""), mot_cle, marque, annee, pref_title, pref_desc),
+def analyser_lot(pages, mot_cle="", marque="", annee=None, pref_title=None, pref_desc=None, pourcentage="insecable"):
+    res = [dict(analyser(p.get("title", ""), p.get("description", ""), mot_cle, marque, annee, pref_title, pref_desc, pourcentage),
                 url=p.get("url", ""))
            for p in pages]
     n = len(pages)
@@ -295,6 +309,8 @@ def main():
     p.add_argument("--pref-title", help="préférence de longueur du title en caractères, ex. 55-60")
     p.add_argument("--pref-description", help="préférence de longueur de la description, ex. 150-160")
     p.add_argument("--lot", help="CSV (url,title,description ; export Screaming Frog accepté) ou JSON")
+    p.add_argument("--pourcentage", choices=["insecable", "colle", "libre"], default="insecable",
+                   help="règle du pourcentage du site (défaut : « 11 %% » avec une insécable)")
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
 
@@ -315,13 +331,13 @@ def main():
         if not pages:
             print("Erreur : aucune page lue dans le lot.", file=sys.stderr)
             return 1
-        r = analyser_lot(pages, a.mot_cle, a.marque, a.annee, pt, pd)
+        r = analyser_lot(pages, a.mot_cle, a.marque, a.annee, pt, pd, a.pourcentage)
         print(json.dumps(r, ensure_ascii=False, indent=2) if a.json else afficher_lot(r))
         return 0 if r["verdict"] == "OK" else 2
     if not a.title and not a.description:
         p.print_help(sys.stderr)
         return 1
-    r = analyser(a.title, a.description, a.mot_cle, a.marque, a.annee, pt, pd)
+    r = analyser(a.title, a.description, a.mot_cle, a.marque, a.annee, pt, pd, a.pourcentage)
     print(json.dumps(r, ensure_ascii=False, indent=2) if a.json else afficher(r))
     return 0 if r["verdict"] == "OK" else 2
 

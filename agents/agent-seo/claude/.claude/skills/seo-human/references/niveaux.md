@@ -17,7 +17,7 @@ auteurs pour des machines.
 
 ## Conflit entre la voix et une règle
 
-Ordre : forensique > règles de l'utilisateur (tiret cadratin, « 15% ») >
+Ordre : forensique > règles de l'utilisateur et du fichier de site (tiret cadratin, pourcentage) >
 `apprentissages.md` et posts de référence de l'auteur > strict > esthétique.
 
 - L'auteur écrit « du coup » dans tous ses posts : garde-le (note-le dans

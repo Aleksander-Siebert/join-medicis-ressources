@@ -7,8 +7,9 @@ description: >-
   erreur, cannibalisation, ancres répétées (une même ancre sur plus de 40%
   des liens vers une page), puis liens proposés avec ancre et phrase
   d'insertion, liens déjà présents exclus, pondérés par le trafic Search
-  Console, à valider un par un. Trouve aussi les pages hôtes d'un nouvel
-  article. Utilise-le pour « maillage interne », « topic cluster », « pages
+  Console, à valider un par un. Ancre tirée du H1 réel de la cible, lien
+  intégré dans une phrase, jamais annoncé ; contrôle des liens d'un article
+  (liens.py). Trouve aussi les pages hôtes d'un nouvel article. Utilise-le pour « maillage interne », « topic cluster », « pages
   orphelines », « analyse mon sitemap », « où mettre des liens vers cet
   article ». Pas pour choisir les mots-clés (/seo-keywords) ni auditer une
   page (/seo-audit). Ne modifie rien sur le site.
@@ -80,8 +81,42 @@ Le script propose, **tu relis** :
 4. **Pages orphelines et isolées** : rattache-les à un cluster ou assume
    qu'elles vivent seules (pages légales).
 5. **Liens** : écarte ceux qui n'ont pas de sens réel pour le lecteur. Pour
-   chaque lien gardé : l'**ancre** (2 à 6 mots, descriptive, variée, jamais
-   « cliquez ici ») et la **phrase réécrite** de la page hôte qui l'accueille.
+   chaque lien gardé : l'**ancre**, tirée du **H1 réel de la page cible** et
+   adaptée à la phrase (variée, jamais « cliquez ici »), et la **phrase
+   réécrite** de la page hôte qui l'accueille. Règles ci-dessous.
+
+## Les règles d'un lien
+
+Elles viennent des corrections de l'utilisateur (`commun/regles.md` §7 ter)
+et se mesurent avec `commun/liens.py` :
+
+1. **L'ancre reprend le H1 de la cible.** Lis-le en ligne avant de livrer
+   (`--verifier-h1`, ou la colonne H1 de l'export de crawl). Un mot-clé seul
+   quand le H1 est plus précis est un défaut. H1 illisible : « H1 non
+   vérifié », jamais deviné.
+2. **Le lien entre dans une phrase existante**, au début, au milieu ou à la
+   fin. Plus de la moitié des liens en fin de paragraphe est un défaut.
+3. **Jamais annoncé** : « la page X détaille / présente / explique »,
+   « notre article », « notre guide », « retrouvez plus d'informations »,
+   « pour en savoir plus » sont interdits. Deux liens ne partagent pas la
+   même tournure.
+4. **5 à 9 liens internes** par article (réglage du site), un au plus par
+   réponse de FAQ, aucune URL en double, aucun lien vers la page elle-même.
+5. **Refonte** : toutes les URL de l'ancien article restent (`--ancien`),
+   leurs ancres s'améliorent. Deux liens vers la même URL fusionnent ; un
+   lien sans URL est retiré et signalé ; une URL inconnue devient « (lien) »
+   et se signale.
+6. **Domaines** : un fichier de site peut limiter les liens à ses domaines
+   (`domaines_liens`) et interdire les liens externes (`liens_externes : non`).
+
+```bash
+python3 commun/liens.py article.md --site joinmedicis.com --verifier-h1
+python3 commun/liens.py article.md --domaine assurly.example --ancien ancien.md --url /blog/mon-article/
+```
+
+Le modèle réel `modules/seo-write/references/modele-glossaire.md` (sur
+Claude Code : `skills/seo-write/references/`) montre ces règles sur une page
+publiée : une URL en double et une ancre d'un seul mot, corrigées.
 
 ## Les règles d'un cluster sain
 
@@ -117,6 +152,10 @@ CLUSTER « Assurance santé expatrié » · pilier /assurance-sante-expatrie/
 CANNIBALISATION : /assurance-sante-expatrie/ et /blog/assurance-sante-expatrie-prix/ → garder, angles différents (offre / prix)
 ```
 
+Le **rapport de liens d'un article** (sortie de `liens.py`, ou à la main)
+liste chaque lien sur une ligne : ancre · URL · H1 de la cible (ou « non
+vérifié ») · phrase d'insertion, puis les constats.
+
 Valide les liens avec l'utilisateur ; rien n'est modifié sur le site.
 
 ## Erreurs et cas limites
@@ -129,10 +168,12 @@ Valide les liens avec l'utilisateur ; rien n'est modifié sur le site.
 | Pas de `--lire` (export de crawl seul) | Ni orphelines, ni liens existants, ni ancres : le dire ; les liens proposés peuvent déjà exister. |
 | Similarité élevée entre deux pages | Cannibalisation probable, à confirmer dans la SERP ou avec `/seo-keywords` (export requête × page). |
 | Pages légales ou de compte au « lointain » | Normal : à assumer, pas à mailler. |
+| H1 d'une cible illisible (403, hors ligne, page en JavaScript) | « H1 non vérifié » dans le rapport ; demander le H1 ou l'export de crawl. |
 
 ## Ressources
 
 - `scripts/maillage.py` : clusters, classes, orphelines, cannibalisation, ancres, liens proposés.
+- `commun/liens.py` : liens d'un article (nombre, H1 des cibles, insertion, formules, doublons, refonte).
 
 ## Règles du pack
 

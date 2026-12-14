@@ -55,7 +55,7 @@
 - **Remplacements obligatoires :** « mutuelle santé » plutôt que « complémentaire santé » dans les titres (mot du lecteur).
 - **Mots interdits en plus de la liste anti-IA :** « cash », « pas de panique », « sans engagement » (faux pour certains contrats).
 - **Références à éviter :** ne pas présenter les règles des salariés comme celles des indépendants.
-- **Longueur par défaut d'un article :** 1 000 à 1 500 mots.
+- **Longueur par défaut d'un article :** 800 à 1 500 mots selon le besoin.
 - **Résumé en tête d'article :** oui, 3 lignes maximum.
 - **Cadre par défaut si le type de page est clair :** MECE pour les guides, PAS pour les pages d'offre.
 - **Title et description :** title de 55 à 60 caractères, description de 150 à 160.
@@ -91,3 +91,17 @@
 ## 11. Les outils connectés
 
 - Search Console (export CSV), pas d'outil payant
+
+## 12. Réglages des contrôles
+
+```reglages
+domaine : assurly.example
+marques : Assurly
+pourcentage : insecable
+modaux : interdits
+longueur : 800-1500
+liens_internes : 5-9
+resume : oui
+etapes : non
+interdits : cash | pas de panique | sans engagement
+```

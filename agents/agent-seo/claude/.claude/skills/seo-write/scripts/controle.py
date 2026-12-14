@@ -9,18 +9,26 @@ Markdown rédigé par /seo-write :
               « Conclusion », « En conclusion », « Défis », « Perspectives » ;
               chaque H2 s'ouvre sur une réponse, pas sur une annonce
   style       voix passive avec complément d'agent ; verbes modaux
-              d'hésitation (--affirmatif) ; verbes d'état gonflés
-              (« se positionne comme », « sert de ») ; participes présents
-              déductifs en fin de phrase (« …, renforçant ainsi … ») ;
-              annonces (« Dans cet article, nous allons voir »)
-  maison      règles d'entité et remplacements (--remplacer « chez X=à X ») ;
-              mots interdits (--interdire)
-  forme       gras réservé aux notions (pas de phrase entière en gras) ;
-              liens annoncés ou ancres vides (« cliquez ici ») ; nombre de liens
-              internes ; longueur face à la préférence (--longueur 1000-1500)
-  typographie tiret cadratin, espace avant « : ; ! ? », guillemets, « 15% »
-  bloc méta   title et description (via commun/meta.py, en pixels)
+              (par défaut, sauf « modaux : autorises » dans le fichier de site) ;
+              lexique IA et transitions (commun/texte_fr.py) ; participes
+              présents déductifs ; annonces (« Dans cet article, nous allons voir »)
+  maison      « à Marque », jamais « chez Marque » ; anglicismes d'assurance ;
+              formulations et entreprises interdites ; prix de la marque
+              (fichier de site, --site) ; --remplacer « avant=après », --interdire
+  forme       gras réservé aux notions ; structure en étapes ou checklist
+              (sauf --etapes) ; encadré « L'essentiel en 5 points » et CTA de fin
+              si le site les demande ; longueur (défaut 800 à 1 500 mots, texte
+              visible seulement : sans URL ni bloc méta)
+  liens       commun/liens.py : 5 à 9 liens internes, FAQ, doublons, ancres
+              face au H1 (--verifier-h1), fin de paragraphe, formules interdites
+  typographie point-virgule, tirets cadratin et demi-cadratin (titres compris),
+              pourcentage selon le site, espace avant « : ! ? », guillemets
+  bloc méta   title et description (via commun/meta.py, en pixels) ; libellés
+              « Title : », « Title tag : », « Meta description : », « Méta
+              description : » ; tout ce qui suit la ligne « --- » du bloc méta
   trous       chaque {{à compléter}} est compté et listé
+
+Un H2 « Questions fréquentes » suivi directement de H3 n'est pas un défaut.
 
 Les tics d'écriture IA (lexique, triades, rythme) relèvent de /seo-human :
 ce script ne les double pas.
@@ -28,9 +36,10 @@ ce script ne les double pas.
 Codes de sortie : 0 PRÊT · 2 À REVOIR · 1 erreur d'utilisation.
 
 Exemples :
-  python3 controle.py article.md
-  python3 controle.py article.md --affirmatif --remplacer "chez Assurly=à Assurly" \\
-          --interdire cash --longueur 1000-1500 --mot-cle "mutuelle indépendant" --marque Assurly
+  python3 controle.py article.md --site joinmedicis.com
+  python3 controle.py page.md --site joinmedicis.com --profil glossaire --verifier-h1
+  python3 controle.py correction.md --origine avant.md --ancien avant.md    (correction, refonte)
+  python3 controle.py article.md --remplacer "chez Assurly=à Assurly" --interdire cash --longueur 1000-1500
 """
 
 import argparse
@@ -44,7 +53,9 @@ for _c in (ICI.parent / "commun", ICI.parents[2] / "commun"):
     if (_c / "texte_fr.py").exists():
         sys.path.insert(0, str(_c))
         break
+import liens as liens_mod  # noqa: E402
 import meta  # noqa: E402
+import profils  # noqa: E402
 import texte_fr as tf  # noqa: E402
 
 SECTIONS_INTERDITES = re.compile(r"^(?:en )?conclusions?\b|^pour conclure|^le mot de la fin|^d[ée]fis\b|^les d[ée]fis"
@@ -73,26 +84,12 @@ LIEN = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 TROU = re.compile(r"\{\{[^}]*\}\}")
 
 
-def separer_meta(texte):
-    """(corps, bloc méta) : le bloc commence à « BLOC MÉTA » ou à une ligne « Title : »."""
-    m = re.search(r"^\s*(?:#+\s*)?(?:BLOC M[ÉE]TA|Bloc m[ée]ta)\b.*$", texte, re.M)
-    if not m:
-        m = re.search(r"^\s*(?:Title|Balise title)\s*:", texte, re.M | re.I)
-    if not m:
-        return texte, ""
-    return texte[:m.start()], texte[m.start():]
-
-
-def lire_meta(bloc):
-    def champ(*noms):
-        for n in noms:
-            m = re.search(r"^\s*[-*]?\s*" + n + r"\s*(?:\(.*?\))?\s*:\s*(.+)$", bloc, re.M | re.I)
-            if m:
-                return m.group(1).strip().strip("«»\" ")
-        return ""
-    return {"title": champ("title", "balise title"), "description": champ("meta description", "description"),
-            "mot_cle": champ("mot-cl[ée] principal", "mot-cl[ée]"), "slug": champ("slug")}
-
+separer_meta = tf.separer_meta
+lire_meta = tf.lire_meta
+FAQ = re.compile(r"^(?:questions? (?:fr[ée]quentes?|courantes?)|faq|vos questions)\b", re.I)
+ETAPE = re.compile(r"^(?:[ée]tape|step)\s*\d+|^\d+\s*[.)\-:]\s", re.I)
+CTA_PROMESSE = re.compile(r"\b(?:gratuit\w*|offert\w*|sans frais|sans engagement|imm[ée]diat\w*|en \d+\s*(?:min|minutes?|h|heures?|jours?)|"
+                          r"sous \d+|tarifs?|prix|€|euros?)\b", re.I)
 
 def blocs(corps):
     """Paragraphes avec leur numéro de ligne, titres à part."""
@@ -115,18 +112,42 @@ def ligne_de(corps, idx):
     return corps.count("\n", 0, idx) + 1
 
 
-def controler(texte, affirmatif=False, remplacer=None, interdire=None, longueur=None, mot_cle="", marque="",
-              domaine="", pref_title=None, pref_desc=None, resume=True, h1_gabarit=False):
+def controler(texte, affirmatif=None, remplacer=None, interdire=None, longueur=None, mot_cle="", marque="",
+              domaine="", pref_title=None, pref_desc=None, resume=None, h1_gabarit=None, reglages=None, origine=None,
+              ancien=None, h1=None, verifier_h1=False, url_page="", etapes=None):
+    """Contrôle d'un article. `reglages` vient du fichier de site (commun/profils.py) ;
+    les arguments explicites passent devant lui."""
+    h1_cibles = h1  # {url: H1} des pages liées ; « h1 » désigne ensuite le H1 de l'article
+    r = profils.defauts()
+    r.update(reglages or {})
+    if affirmatif is not None:
+        r["modaux"] = "interdits" if affirmatif else "autorises"
+    if marque and marque not in r["marques"]:
+        r["marques"] = list(r["marques"]) + [marque]
+    if resume is None:
+        resume = r["resume"] != "non" and not r["encadre_essentiel"]
+    if h1_gabarit is None:
+        h1_gabarit = r["h1_attendu"] == "non"
+    if etapes is None:
+        etapes = r["etapes"] == "oui"
+    longueur = longueur or r["longueur"]
+    domaine = domaine or r["domaine"]
     corps, bloc_meta = separer_meta(texte)
     constats = []
+    decal = tf.decalage(texte)  # lignes de l'en-tête YAML : les numéros renvoient au fichier
 
     def c(gravite, famille, quoi, ligne=None, conseil=""):
-        constats.append({"gravite": gravite, "famille": famille, "constat": quoi, "ligne": ligne, "conseil": conseil})
+        constats.append({"gravite": gravite, "famille": famille, "constat": quoi,
+                         "ligne": ligne + decal if ligne else ligne, "conseil": conseil})
 
     b = blocs(corps)
     titres = [x for x in b if "titre" in x]
     h1 = [x for x in titres if re.match(r"^#\s", x["titre"])]
-    if h1_gabarit:
+    h1_entete = tf.titre_entete(texte)
+    if h1_entete and not h1:
+        # Fichier de blog (.md, .mdx) : le H1 est le champ title de l'en-tête, pas une ligne « # ».
+        h1 = [{"ligne": 1, "titre": "# " + h1_entete}]
+    elif h1_gabarit:
         # Texte placé dans une page dont le gabarit porte déjà le H1 (catégorie, fiche produit).
         if h1:
             c("haute", "structure", f"{len(h1)} H1 dans un texte de gabarit (le H1 est déjà dans la page)", h1[0]["ligne"])
@@ -141,23 +162,43 @@ def controler(texte, affirmatif=False, remplacer=None, interdire=None, longueur=
         if not resumes:
             c("haute", "structure", "résumé en tête absent (citation « > » de 3 lignes juste après l'introduction)")
         else:
-            r = re.sub(r"^\s*>\s?", "", resumes[0]["texte"], flags=re.M)
-            nph, nmo = len(tf.phrases(r)), tf.mots(r)
+            txt_resume = re.sub(r"^\s*>\s?", "", resumes[0]["texte"], flags=re.M)
+            nph, nmo = len(tf.phrases(txt_resume)), tf.mots(txt_resume)
             if nph > 3 or nmo > 60:
                 c("moyenne", "structure", f"résumé trop long ({nph} phrases, {nmo} mots ; 3 lignes maximum)",
                   resumes[0]["ligne"], "Une phrase par idée : de quoi parle l'article, ce que le lecteur en retire.")
             if re.search(r"^\s*>\s*[-*]\s", resumes[0]["texte"], re.M):
                 c("basse", "structure", "résumé en liste à puces", resumes[0]["ligne"], "Des phrases simples, pas une liste.")
 
+    # Encadré « L'essentiel en 5 points » juste après l'introduction (si le site le demande).
+    if r["encadre_essentiel"]:
+        cle = tf.fold(r["encadre_essentiel"])
+        trouve = next((i for i, x in enumerate(b[:premier_h2 + 2])
+                       if cle in tf.fold(x.get("titre", "") or x.get("texte", "").split("\n")[0])), None)
+        if trouve is None:
+            c("haute", "structure", f"encadré « {r['encadre_essentiel']} » absent juste après l'introduction")
+        else:
+            bloc_e = b[trouve] if "texte" in b[trouve] else (b[trouve + 1] if trouve + 1 < len(b) else {"texte": ""})
+            points = re.findall(r"^\s*(?:>\s*)?(?:[-*•]|\d+[.)])\s+\S", bloc_e.get("texte", ""), re.M)
+            m_nb = re.search(r"(\d+)", r["encadre_essentiel"])
+            if m_nb and len(points) != int(m_nb.group(1)):
+                c("moyenne", "structure", f"encadré « {r['encadre_essentiel']} » : {len(points)} point(s)", b[trouve]["ligne"])
+
+    etapes_vues = []
     for i, x in enumerate(b):
         if "titre" not in x:
             continue
         nom = re.sub(r"^#+\s*", "", x["titre"]).strip()
+        if re.match(r"^#{2,4}\s", x["titre"]) and ETAPE.search(nom):
+            etapes_vues.append(x["ligne"])
         if re.match(r"^#{2,3}\s", x["titre"]) and SECTIONS_INTERDITES.search(nom):
             c("haute", "structure", f"section interdite : « {nom} »", x["ligne"],
               "Finir sur une réponse utile ou une action concrète, sans section de clôture.")
         if re.match(r"^##\s", x["titre"]):
             suite = next((y for y in b[i + 1:] if "texte" in y or "titre" in y), None)
+            faq_h3 = FAQ.search(nom) and suite is not None and "titre" in suite and re.match(r"^###\s", suite["titre"])
+            if faq_h3 or FAQ.search(nom):
+                continue  # « Questions fréquentes » : ses questions (H3 ou gras) suivent, normal
             if suite is None or "titre" in suite:
                 c("moyenne", "structure", f"« {nom} » ne s'ouvre pas sur un paragraphe de réponse", x["ligne"])
             else:
@@ -166,23 +207,42 @@ def controler(texte, affirmatif=False, remplacer=None, interdire=None, longueur=
                     c("moyenne", "structure", f"« {nom} » s'ouvre sans réponse directe : « {premiere[:80]} »",
                       suite["ligne"], "Répondre en 1 à 2 phrases, puis détailler.")
 
+    if len(etapes_vues) >= 2 and not etapes:
+        c("moyenne", "structure", f"structure en étapes ({len(etapes_vues)} titres « Étape … »)", etapes_vues[0],
+          "Pas de méthode par étapes ni de checklist, sauf demande : des sections qui répondent.")
+    if re.search(r"^\s*[-*]\s+\[[ xX]\]\s", corps, re.M) and not etapes:
+        c("moyenne", "structure", "liste à cocher (checklist)", None, "Des phrases, pas une checklist, sauf demande.")
+
+    # CTA de fin : une question courte de doute, puis le bouton du site, sans promesse.
+    if r["cta_bouton"]:
+        fin = [x for x in b if "texte" in x][-3:]
+        bouton = next((x for x in reversed(fin) if tf.fold(r["cta_bouton"]) in tf.fold(x["texte"])), None)
+        question = next((x for x in reversed(fin) if x["texte"].strip().endswith("?")), None)
+        if not bouton or not question:
+            c("moyenne", "structure", f"CTA de fin absent : une question courte de doute, puis « {r['cta_bouton']} »")
+        else:
+            q = question["texte"].strip()
+            if len(q.split()) > 15:
+                c("moyenne", "structure", f"question du CTA trop longue ({len(q.split())} mots)", question["ligne"],
+                  "Une seule question courte de doute.")
+            for x in (question, bouton):
+                m = CTA_PROMESSE.search(re.sub(re.escape(r["cta_bouton"]), " ", x["texte"], flags=re.I))
+                if m:
+                    c("moyenne", "structure", f"le CTA promet : « {m.group(0)} »", x["ligne"], "Ni gratuité, ni délai, ni tarif.")
+
     lignes_corps = corps
     for rx, gravite, famille, quoi, conseil in (
         (ANNONCES, "moyenne", "style", "annonce de plan", "Entrer dans le sujet : la première phrase répond."),
         (PASSIF_AGENT, "basse", "style", "voix passive avec complément d'agent", "Le sujet fait l'action."),
-        (ETAT_GONFLE, "moyenne", "style", "verbe d'état gonflé", "Écrire « est » ou « sont »."),
         (PARTICIPE_DEDUCTIF, "moyenne", "style", "participe présent déductif en fin de phrase",
          "Couper : une phrase pour le fait, une pour sa conséquence si elle est prouvée."),
-        (TRANSITIONS, "moyenne", "style", "transition toute faite", "Supprimer : la phrase suivante suffit."),
-        (LIENS_ANNONCES, "moyenne", "forme", "lien annoncé", "Intégrer le lien dans la phrase, sans l'annoncer."),
-        (ANCRE_VIDE, "moyenne", "forme", "ancre vide", "L'ancre dit où mène le lien (2 à 6 mots descriptifs)."),
     ):
         for m in rx.finditer(lignes_corps):
             c(gravite, famille, f"{quoi} : « {m.group(0).strip()[:70]} »", ligne_de(lignes_corps, m.start()), conseil)
-    if affirmatif:
-        for m in MODAUX.finditer(lignes_corps):
-            c("moyenne", "style", f"verbe modal d'hésitation : « {m.group(0)} »", ligne_de(lignes_corps, m.start()),
-              "Style affirmatif : dire ce qui est, ou ce qui dépend du contrat.")
+
+    # Typographie, style et règles du site partagés (commun/texte_fr.py).
+    for x in tf.controles_texte(texte, r, origine):
+        constats.append(x)
     for regle in remplacer or []:
         if "=" not in regle:
             continue
@@ -193,35 +253,30 @@ def controler(texte, affirmatif=False, remplacer=None, interdire=None, longueur=
         for m in re.finditer(r"\b" + re.escape(mot) + r"\b", lignes_corps, re.I):
             c("haute", "maison", f"mot interdit : « {m.group(0)} »", ligne_de(lignes_corps, m.start()))
 
-    # gras
+    # gras (la phrase entière en gras est contrôlée par texte_fr)
     gras = re.findall(r"\*\*([^*]+)\*\*|__([^_]+)__", corps)
     gras = [g[0] or g[1] for g in gras]
-    nmots = tf.mots(corps)
-    for g in gras:
-        if len(g.split()) >= 8 or re.search(r"[.!?]\s*$", g):
-            c("moyenne", "forme", f"phrase entière en gras : « {g[:60]} »", conseil="Le gras marque une notion, pas une phrase.")
-    if nmots and len(gras) * 100 / nmots > 1.5:
+    nmots = tf.mots(texte)
+    if nmots and len(gras) * 100 / nmots > 1.5 and r["profil"] != "glossaire":
         c("basse", "forme", f"{len(gras)} passages en gras pour {nmots} mots", conseil="Garder le gras pour les notions clés.")
 
-    # liens internes
-    liens = LIEN.findall(corps)
-    internes = [u for _, u in liens if u.startswith("/") or (domaine and domaine in u)]
-    if not internes:
-        c("moyenne", "forme", "aucun lien interne", conseil="3 à 5 liens vers les pages à pousser, dans le texte.")
+    # liens internes (commun/liens.py)
+    lr = liens_mod.analyser(texte, r, ancien, h1_cibles, verifier_h1, url_page, domaine)
+    constats.extend(lr["constats"])
+    internes = [x for x in lr["liens"] if x["interne"]]
 
-    # longueur
+    # longueur : texte visible seulement, la cible précise vient du brief
     if longueur and nmots:
         lo, hi = longueur
-        if not lo * 0.85 <= nmots <= hi * 1.15:
-            c("info", "forme", f"{nmots} mots, hors de la préférence {lo}-{hi}",
-              conseil="Préférence de site-context.md, pas une règle de Google : couper le remplissage ou compléter un manque réel.")
+        if not lo <= nmots <= hi:
+            c("moyenne" if nmots < lo * 0.85 or nmots > hi * 1.15 else "info", "forme", f"{nmots} mots, hors de {lo}-{hi}",
+              conseil="Couper le remplissage, ou compléter un manque réel ; la cible précise vient du brief.")
 
-    # typographie (hors liens et code)
-    propre = re.sub(r"`[^`]*`|\]\([^)]*\)|https?://\S+", " ", corps)
-    for rx, quoi in ((re.compile(r"—|\s–\s"), "tiret cadratin ou demi-cadratin (virgule ou reformulation)"),
-                     (re.compile(r"[^\s(\[«|>*:]([:;!?])(?=\s|$)"), "espace manquante avant « : ; ! ? »"),
-                     (re.compile(r'"[^"\n]{2,}"'), "guillemets droits (« »)"),
-                     (re.compile(r"\d\s%"), "pourcentage détaché (« 15% »)")):
+    # typographie restante (hors liens et code) : espace avant « : ! ? », guillemets droits
+    # Le texte des liens est masqué : un titre de source en anglais (« Agent Skills in the Wild: … ») n'est pas une faute.
+    propre = tf.prose(re.sub(r"\[[^\]\n]*\](?=\()", lambda m: " " * len(m.group(0)), corps))
+    for rx, quoi in ((re.compile(r"[^\s\u00a0\u202f(\[«|>*:]([:!?])(?=\s|$)"), "espace manquante avant « : ! ? »"),
+                     (re.compile(r'"[^"\n]{2,}"'), "guillemets droits (« »)")):
         for m in rx.finditer(propre):
             c("basse", "typographie", quoi, ligne_de(propre, m.start()))
 
@@ -231,7 +286,7 @@ def controler(texte, affirmatif=False, remplacer=None, interdire=None, longueur=
     if bloc_meta:
         mm = lire_meta(bloc_meta)
         meta_r = meta.analyser(mm["title"], mm["description"], mot_cle or mm["mot_cle"], marque,
-                               pref_title=pref_title, pref_desc=pref_desc)
+                               pref_title=pref_title, pref_desc=pref_desc, pourcentage=r["pourcentage"])
         for x in meta_r["constats"]:
             if x["gravite"] in ("haute", "moyenne"):
                 c(x["gravite"], "bloc méta", x["constat"], conseil=x["conseil"])
@@ -247,7 +302,7 @@ def controler(texte, affirmatif=False, remplacer=None, interdire=None, longueur=
     ordre = {"haute": 0, "moyenne": 1, "basse": 2, "info": 3}
     constats.sort(key=lambda x: (ordre[x["gravite"]], x["ligne"] or 0))
     a_revoir = any(x["gravite"] in ("haute", "moyenne") for x in constats)
-    return {"mots": nmots, "liens_internes": len(internes), "gras": len(gras), "trous": trous,
+    return {"mots": nmots, "liens_internes": len(internes), "gras": len(gras), "trous": trous, "liens": lr["liens"],
             "constats": constats, "meta": meta_r, "verdict": "À REVOIR" if a_revoir else "PRÊT"}
 
 
@@ -265,6 +320,13 @@ def afficher(r):
             for x in lot:
                 ou = f"l.{x['ligne']} " if x["ligne"] else ""
                 out.append(f"  [{x['famille']}] {ou}{x['constat']}" + (f"\n      → {x['conseil']}" if x["conseil"] else ""))
+    internes = [x for x in r.get("liens", []) if x["interne"]]
+    if internes:
+        out += ["", "LIENS INTERNES (ancre · URL · H1 de la cible · phrase)"]
+        for x in internes:
+            h1 = f"« {x['h1']} »" if x["h1_verifie"] else "non vérifié"
+            out.append(f"  l.{x['ligne']:<4} « {x['ancre']} » → {x['url'] or '(sans URL)'} · H1 {h1}")
+            out.append(f"         {x['phrase'][:150]}")
     if r["trous"]:
         out += ["", "À COMPLÉTER PAR L'UTILISATEUR"] + [f"  {t}" for t in dict.fromkeys(r["trous"])]
     out += ["", f"VERDICT : {r['verdict']}"]
@@ -283,10 +345,19 @@ def bornes(x, p):
 def main():
     p = argparse.ArgumentParser(description="Contrôle avant livraison d'un article Markdown.")
     p.add_argument("fichier")
-    p.add_argument("--affirmatif", action="store_true", help="signaler les verbes modaux d'hésitation")
+    p.add_argument("--site", help="domaine ou fichier de site : ses réglages s'appliquent (commun/profils.py)")
+    p.add_argument("--profil", choices=["article", "glossaire", "encyclopedique"], help="remplace le profil du site")
+    p.add_argument("--affirmatif", action="store_true", help="(par défaut) signaler les verbes modaux")
+    p.add_argument("--modaux-autorises", action="store_true", help="ne pas signaler les verbes modaux")
+    p.add_argument("--origine", help="texte d'origine d'une correction : ses modaux sont listés à part")
+    p.add_argument("--ancien", help="ancien article (refonte) : toutes ses URL doivent rester")
+    p.add_argument("--h1", help="JSON {url: H1} déjà relevés")
+    p.add_argument("--verifier-h1", action="store_true", help="lire en ligne le H1 de chaque page liée")
+    p.add_argument("--url", default="", help="URL de l'article (un lien vers lui-même est signalé)")
+    p.add_argument("--etapes", action="store_true", help="structure en étapes demandée par l'utilisateur")
     p.add_argument("--remplacer", action="append", help="règle maison « avant=après » (répéter)")
     p.add_argument("--interdire", action="append", help="mot interdit (répéter)")
-    p.add_argument("--longueur", help="préférence de longueur, ex. 1000-1500")
+    p.add_argument("--longueur", help="longueur attendue, ex. 800-1000 (défaut : réglage du site, sinon 800-1500)")
     p.add_argument("--mot-cle", default="")
     p.add_argument("--marque", default="")
     p.add_argument("--domaine", default="", help="domaine du site, pour compter les liens internes absolus")
@@ -299,12 +370,20 @@ def main():
     a = p.parse_args()
     try:
         texte = Path(a.fichier).read_text(encoding="utf-8")
-    except OSError as e:
+        origine = Path(a.origine).read_text(encoding="utf-8") if a.origine else None
+        ancien = Path(a.ancien).read_text(encoding="utf-8") if a.ancien else None
+        h1 = json.loads(Path(a.h1).read_text(encoding="utf-8")) if a.h1 else None
+    except (OSError, json.JSONDecodeError) as e:
         print(f"Erreur : {e}", file=sys.stderr)
         return 1
-    r = controler(texte, a.affirmatif, a.remplacer, a.interdire, bornes(a.longueur, p), a.mot_cle, a.marque,
-                  a.domaine, bornes(a.pref_title, p), bornes(a.pref_description, p), not a.sans_resume,
-                  h1_gabarit=a.h1_gabarit)
+    reglages, _ = profils.charger(a.site)
+    if a.profil:
+        reglages = profils.appliquer_profil(reglages, a.profil)
+    r = controler(texte, False if a.modaux_autorises else None, a.remplacer, a.interdire, bornes(a.longueur, p),
+                  a.mot_cle, a.marque, a.domaine, bornes(a.pref_title, p), bornes(a.pref_description, p),
+                  False if a.sans_resume else None, h1_gabarit=True if a.h1_gabarit else None, reglages=reglages,
+                  origine=origine, ancien=ancien, h1=h1, verifier_h1=a.verifier_h1, url_page=a.url,
+                  etapes=True if a.etapes else None)
     print(json.dumps(r, ensure_ascii=False, indent=2) if a.json else afficher(r))
     return 0 if r["verdict"] == "PRÊT" else 2
 

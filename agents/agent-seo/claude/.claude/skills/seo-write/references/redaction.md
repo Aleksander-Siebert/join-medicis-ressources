@@ -3,7 +3,9 @@
 Règles tirées du workflow de rédaction de l'utilisateur (persona de
 rédacteur senior en secteur YMYL, éprouvé sur un vrai site), complétées par
 la liste Wikipédia « Signs of AI writing » et le guide Google « Créer des
-contenus utiles ». Les exemples utilisent Assurly, entreprise fictive.
+contenus utiles ». Les exemples utilisent Assurly, entreprise fictive ; les
+modèles réels sont des pages de Join Médicis (`modele-article-blog.md`,
+`modele-glossaire.md`).
 
 ## 1. Zéro invention (YMYL)
 
@@ -27,7 +29,8 @@ lien en trou.
 
 ## 3. Le résumé de 3 lignes
 
-Une citation `>` juste après l'introduction. Trois phrases au plus, une idée
+Une citation `>` juste après l'introduction (si le fichier de site le veut,
+`resume : oui`). Trois phrases au plus, une idée
 chacune : de quoi parle l'article, ce que le lecteur en retire, ce qu'il
 trouvera de particulier. Pas de puces, pas de jargon.
 
@@ -57,6 +60,12 @@ section n'est pas une réponse.
 | Votre dossier est étudié par nos conseillers. | Nos conseillers étudient votre dossier. |
 | Une mutuelle pourrait être utile pour les soins dentaires. | Une mutuelle rembourse une partie des soins dentaires, selon votre niveau de garanties. |
 | Il semblerait que les indépendants sous-estiment ce poste. | (affirmer avec la preuve, ou retirer) |
+| Les moteurs génératifs semblent citer en priorité des sources impartiales. | (dire ce que la source a observé, ou retirer) |
+
+Les verbes modaux sont signalés **par défaut** sur tout texte écrit par le
+pack (`--modaux-autorises` pour un site qui les accepte). Dans une
+correction, ceux du texte d'origine sont listés à part (`--origine`) : on ne
+réécrit pas ce que l'auteur n'a pas demandé de corriger.
 
 Affirmatif ne veut pas dire promettre : « remboursé à 100% », « sans aucun
 risque », « le moins cher du marché » restent interdits sans la preuve
@@ -81,6 +90,7 @@ contractuelle.
 - **Sections de clôture** : « Conclusion », « En conclusion », « Défis »,
   « Perspectives d'avenir ».
 - **Tiret cadratin** en incise : une virgule, ou une autre phrase.
+- **« chez Marque »** : « à Marque » (`marques` du fichier de site).
 
 `controle.py` repère la structure, les verbes d'état, les participes, les
 transitions et les liens annoncés ; `/seo-human` repère le lexique, les
@@ -94,10 +104,52 @@ triades et le rythme.
 
 ## 8. Liens internes
 
+Règles du pack (`commun/regles.md` §7 ter), mesurées par `commun/liens.py` :
+
+1. **5 à 9 liens internes** (réglage du site), un seul par réponse de FAQ,
+   aucune URL en double, aucun lien vers la page elle-même.
+2. **L'ancre reprend le H1 réel de la cible**, adapté à la phrase. Le H1 se
+   lit en ligne (`--verifier-h1`) ; s'il n'a pas pu être lu, le rapport dit
+   « H1 non vérifié ».
+3. **L'ancre entre dans une phrase qui sert le lecteur**, au début, au milieu
+   ou à la fin. Pas plus de la moitié des liens en fin de paragraphe.
+4. **Jamais annoncé** : ni « la page X détaille », ni « notre article »,
+   « notre guide », « pour en savoir plus », « retrouvez plus
+   d'informations ». Deux liens ne partagent pas la même tournure.
+
 | Avant | Après |
 |---|---|
 | Comme expliqué dans notre article sur la prévoyance, l'arrêt de travail n'est pas couvert. | La mutuelle ne verse rien en cas d'arrêt de travail : c'est le rôle de la [prévoyance indépendant](/prevoyance-independant/). |
 | Pour en savoir plus, [cliquez ici](/devis/). | Pour un prix exact, faites une [demande de devis](/devis/). |
+| La page [Les risques d'un Skill](…) détaille les failles connues. | Plus d'un Skill public sur quatre présente une faille : voyez [les risques d'un Skill, d'un agent ou d'un MCP](…) avant d'en installer un. |
+| Pour un Skill publié sur GitHub, notre guide montre comment [télécharger un Skill depuis GitHub](…) et le relire avant de l'importer. | Pour un Skill publié sur GitHub, [téléchargez-le depuis GitHub](…) et relisez-le avant de l'importer. |
+| L'[AEO](/glossaire/aeo-answer-engine-optimization) vise tous les moteurs de réponse. | L'[AEO (Answer Engine Optimization)](/glossaire/aeo-answer-engine-optimization) vise tous les moteurs de réponse. (Ancre d'un seul mot : le H1 complet est plus précis.) |
+
+Les deux derniers exemples viennent des pages réelles de Join Médicis
+(`modele-article-blog.md`, `modele-glossaire.md`), contrôlées le 14 décembre
+2026.
+
+## 8 bis. Typographie
+
+Contrôlée par `commun/texte_fr.py`, avec le réglage du fichier de site :
+
+| Avant | Après |
+|---|---|
+| Le contrat couvre la France ; il s'arrête à la frontière. | Le contrat couvre la France, il s'arrête à la frontière. (Ou deux phrases.) |
+| Verdict rapide – la formule Essentiel suffit. | Verdict rapide : la formule Essentiel suffit. |
+| de 30 à 40 % (site au réglage `colle`) | de 30 à 40% |
+| 11 % avec une espace ordinaire (réglage par défaut) | 11 % avec une espace insécable, qui ne se coupe pas en fin de ligne |
+| En Europe, en Asie, etc. (énumération de zones) | En Europe, en Asie et en Amérique du Nord. |
+
+« etc... » se garde tel quel quand le site l'écrit ainsi
+(`etc_suspension : oui`).
+
+## 8 ter. Longueur
+
+800 à 1 500 mots **selon le besoin** du lecteur : la cible vient du brief
+(`--longueur`), sinon du fichier de site. Un guide long se décide au brief,
+pas en rembourrant ; un sujet simple sort plus court. Au-delà de 15% d'écart
+avec la cible, `controle.py` le signale.
 
 ## 9. La fin
 

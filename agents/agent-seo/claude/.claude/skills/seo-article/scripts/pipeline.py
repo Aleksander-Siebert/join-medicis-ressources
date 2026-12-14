@@ -15,6 +15,10 @@ Deux rôles, sans dépendance :
    rend un verdict par portes, pas par moyenne : une affirmation sans source
    en YMYL bloque, quelle que soit la qualité du reste. Après N tours sans
    passer, le verdict devient RELECTURE HUMAINE au lieu de boucler.
+   Le verdict À CORRIGER liste chaque constat haut ou moyen, porte par porte.
+   --calibrage lance un tour qui ne compte pas (premier essai, réglages du
+   site à ajuster) ; --profil glossaire neutralise les faux positifs connus
+   d'une page de glossaire (gras des termes, pronoms, résumé, H1).
 
 Usage :
   pipeline.py init "mutuelle indépendant" --dossier art/ [--ymyl] [--autonome] [--max-tours 2]
@@ -24,7 +28,7 @@ Usage :
   pipeline.py refaire plan --dossier art/ --retour "ajouter une section prix"
   pipeline.py passer mots-cles --dossier art/ --raison "mot-clé donné par l'utilisateur"
   pipeline.py hypothese cadrage --dossier art/ "persona tiré de site-context.md"
-  pipeline.py controler art/article.md --dossier art/ [options des contrôles]
+  pipeline.py controler art/article.md --dossier art/ [--site joinmedicis.com] [--profil glossaire] [--calibrage]
   pipeline.py rapport --dossier art/
 
 Codes de sortie : 0 OK ou LIVRABLE · 2 À CORRIGER, CONTRÔLES INCOMPLETS ou
@@ -256,6 +260,12 @@ def portes(article: Path, opts: argparse.Namespace, ymyl: bool) -> list[dict]:
         args.append("--sans-resume")
     if getattr(opts, "h1_gabarit", False):
         args.append("--h1-gabarit")
+    for opt, val in (("--site", getattr(opts, "site", None)), ("--profil", getattr(opts, "profil", None)),
+                     ("--origine", getattr(opts, "origine", None)), ("--ancien", getattr(opts, "ancien", None))):
+        if val:
+            args += [opt, val]
+    if getattr(opts, "verifier_h1", False):
+        args.append("--verifier-h1")
     res.append(porte_redaction(s, args))
 
     # 2. affirmations : chaque fait vérifiable a sa source (bloquant en YMYL)
@@ -269,7 +279,8 @@ def portes(article: Path, opts: argparse.Namespace, ymyl: bool) -> list[dict]:
 
     # 3. humaniseur : tics d'écriture IA, profil article
     s = trouver_script(outils, "seo-human", "scripts/detect.py")
-    args = [str(article), "--profil", "article", "--niveau", opts.niveau]
+    profil_h = getattr(opts, "profil", None) or "article"
+    args = [str(article), "--profil", profil_h, "--niveau", opts.niveau]
     if opts.affirmatif:
         args.append("--affirmatif")
     for m in opts.interdire or []:
@@ -290,7 +301,8 @@ def porte_redaction(script: Path | None, args: list[str]) -> dict:
     if d is None:
         return non_lance(nom, err)
     meta = d.get("meta") or {}
-    hauts = [c for c in d.get("constats", []) if c.get("gravite") in {"haut", "moyen"}]
+    # controle.py écrit « haute » et « moyenne » : ce sont ces constats que le verdict doit lister.
+    hauts = [c for c in d.get("constats", []) if c.get("gravite") in {"haute", "moyenne"}]
     etat = "OK" if d.get("verdict") == "PRÊT" else "À CORRIGER"
     resume = f"{d.get('verdict')} · {d.get('mots')} mots · {d.get('liens_internes')} liens internes"
     if meta.get("title_px"):
@@ -299,7 +311,7 @@ def porte_redaction(script: Path | None, args: list[str]) -> dict:
         resume += f" · description {meta['description_px']} px"
     return {
         "porte": nom, "etat": etat, "resume": resume,
-        "a_corriger": [f"[{c.get('gravite')}] {c.get('constat')}" for c in hauts],
+        "a_corriger": [f"[{c.get('gravite')}] " + (f"l.{c['ligne']} " if c.get("ligne") else "") + f"{c.get('constat')}" for c in hauts],
     }
 
 
@@ -390,21 +402,23 @@ def controler(article: Path, opts: argparse.Namespace) -> dict:
         tour = sum(1 for t in etat["tours"] if t.get("cycle", 1) == cycle) + 1
     max_tours = max_tours or 2
     # BLOQUÉ reste BLOQUÉ : une affirmation sans source ne se « relit » pas, elle se source ou sort.
-    if verdict in {"À CORRIGER", "CONTRÔLES INCOMPLETS"} and tour >= max_tours:
+    calibrage = bool(getattr(opts, "calibrage", False))
+    if verdict in {"À CORRIGER", "CONTRÔLES INCOMPLETS"} and tour >= max_tours and not calibrage:
         verdict = "RELECTURE HUMAINE"
-    if etat is not None:
+    if etat is not None and not calibrage:
         etat["tours"].append({"cycle": cycle, "tour": tour, "date": aujourd_hui(), "verdict": verdict, "portes": {r["porte"]: r["etat"] for r in res}})
         e = etat["etapes"]["controles"]
         e["fichier"] = str(article)
         if not bloquantes_avant(etat, "controles"):
             e["statut"] = ("validé" if etat["autonome"] else "à valider") if verdict == "LIVRABLE" else "à refaire"
         sauver(opts.dossier, etat)
-    return {"article": str(article), "tour": tour, "max_tours": max_tours, "ymyl": ymyl,
+    return {"article": str(article), "tour": tour, "max_tours": max_tours, "ymyl": ymyl, "calibrage": calibrage,
             "verdict": verdict, "portes": res, "trous": trous, "avertissement": avertissement}
 
 
 def afficher_controle(r: dict) -> str:
-    lignes = [f"PORTAIL QUALITÉ · tour {r['tour']} sur {r['max_tours']} · {'YMYL' if r['ymyl'] else 'standard'}"]
+    tour = "tour de calibrage (non compté)" if r.get("calibrage") else f"tour {r['tour']} sur {r['max_tours']}"
+    lignes = [f"PORTAIL QUALITÉ · {tour} · {'YMYL' if r['ymyl'] else 'standard'}"]
     if r.get("avertissement"):
         lignes.append(f"ATTENTION · {r['avertissement']}")
     for p in r["portes"]:
@@ -537,6 +551,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--reserve", help="reserve.md")
     p.add_argument("--niveau", choices=["forensique", "strict", "esthetique"], default="strict")
     p.add_argument("--seuil-humain", type=float, default=70.0)
+    p.add_argument("--site", help="domaine ou fichier de site (réglages des contrôles)")
+    p.add_argument("--profil", choices=["article", "glossaire", "encyclopedique"], help="profil de la page")
+    p.add_argument("--origine", help="texte d'origine d'une correction (ses modaux listés à part)")
+    p.add_argument("--ancien", help="ancien article d'une refonte (toutes ses URL restent)")
+    p.add_argument("--verifier-h1", action="store_true", help="lire en ligne le H1 des pages liées")
+    p.add_argument("--calibrage", action="store_true", help="tour d'essai qui ne compte pas dans les tours")
     p.add_argument("--json", action="store_true")
 
     a = ap.parse_args(argv)

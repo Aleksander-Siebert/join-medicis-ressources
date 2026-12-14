@@ -6,6 +6,13 @@ l'article celui de l'exemple de `/seo-write` (son `references/exemple.md`). Les
 sorties ci-dessous sont celles du script, copiées telles quelles le
 16 octobre 2026. Les fichiers sont dans `evals/seo-article/` du dépôt.
 
+> **Version 2 du pack.** Depuis la version 3 (décembre 2026), les contrôles
+> lisent le fichier de site, comptent 5 à 9 liens internes, signalent les
+> verbes modaux par défaut et la typographie selon le site : relancées
+> aujourd'hui, ces sorties ne seraient pas identiques. La méthode, elle, ne
+> change pas. Modèles réels contrôlés en version 3 :
+> `seo-write/references/modele-article-blog.md` et `modele-glossaire.md`.
+
 ## 1. Ouvrir, et l'ordre qui tient
 
 ```
