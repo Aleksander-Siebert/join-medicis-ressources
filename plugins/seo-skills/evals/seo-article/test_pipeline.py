@@ -19,7 +19,7 @@ pl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pl)
 
 OPTS_SITE = ["--contexte", str(CONTEXTE), "--affirmatif", "--remplacer", "chez Assurly=à Assurly",
-             "--longueur", "1000-1500", "--mot-cle", "mutuelle indépendant", "--marque", "Assurly"]
+             "--longueur", "800-1500", "--mot-cle", "mutuelle indépendant", "--marque", "Assurly"]
 
 
 def lancer(*args):
@@ -215,7 +215,8 @@ class Portail(unittest.TestCase):
         code, r = self.controler(ICI / "article-tour1.md")
         self.assertEqual((code, r["verdict"], r["tour"]), (2, "À CORRIGER", 1))
         hum = next(p for p in r["portes"] if p["porte"] == "Humaniseur")
-        self.assertEqual(len(hum["a_corriger"]), 2)
+        # v3 : « Essentielle, Confort et Intégrale » (noms de formules) n'est plus une triade.
+        self.assertEqual(len(hum["a_corriger"]), 1)
         self.assertEqual(len(r["trous"]), 4)
         code, r = self.controler(ICI / "article-tour2.md")
         self.assertEqual((code, r["verdict"], r["tour"]), (0, "LIVRABLE", 2))

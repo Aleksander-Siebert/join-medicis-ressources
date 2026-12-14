@@ -154,7 +154,7 @@ par post, quand ils portent du sens.
 **5.5 Typographie française cassée.**
 - guillemets anglais “ ” au lieu de « » ;
 - espace manquante avant `; : ! ?` (« Résultat: ») ;
-- pourcentage : la règle du pack colle le `%` au nombre (« 15% », pas « 15 % » avec une espace) ;
+- pourcentage : « 11 % » avec une espace insécable par défaut ; « 15% » collé si le fichier de site le demande (`pourcentage : colle`, cas de joinmedicis.com) ; une espace ordinaire, qui se coupe en fin de ligne, est toujours un défaut ;
 - majuscules non accentuées (« Etat », « A propos ») ;
 - apostrophes droites et courbes mélangées dans le même texte ;
 - accents oubliés ou incohérents d'un paragraphe à l'autre.

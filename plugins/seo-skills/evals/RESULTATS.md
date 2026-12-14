@@ -1,5 +1,33 @@
 # Résultats des évaluations du pack SEO
 
+## v3 : contrôles sur les corrections réelles (14 décembre 2026)
+
+**Pas de nouvelle éval à l'aveugle pour la v3.** La v3 ne change pas la
+méthode de rédaction : elle fait respecter d'emblée les corrections que
+l'utilisateur faisait à la main, et retire des faux positifs. Ce qui se
+mesure est donc testé par script (`evals/tout_tester.py`, 296 tests) :
+
+| Cas | Attendu | Résultat |
+|---|---|---|
+| Article qui cumule les défauts corrigés à la main (`seo-write/article-defauts.md`, Assurly) : point-virgule, tiret, « chez Assurly », modal, « plan de santé », lien « la page X détaille », liens en fin de paragraphe, ancre générique, prix de la marque, entreprises privées, formulation interdite, « etc... » | tout signalé sauf « etc... » | conforme |
+| Article conforme (`seo-write/article-propre.md`) avec le même fichier de site | aucun constat haut ou moyen | PRÊT |
+| Page publiée du glossaire Join Médicis (GEO), profil `glossaire` | 6 vrais défauts, rien d'autre | 6 constats (modal, URL en double, 2 pourcentages, ancre d'un mot, voix passive) |
+| Article publié du blog Join Médicis (risques d'un Skill) | 6 vrais défauts, aucune fausse alerte sur l'en-tête, les sources ou les titres anglais | 6 constats ; 22 affirmations sur 22 sourcées |
+
+Le même test de défauts a tourné avec les fichiers de site privés de
+l'utilisateur (hors dépôt) : tous les défauts signalés, « etc... » gardé,
+article conforme livrable.
+
+**Défauts trouvés en chemin et corrigés** : `--h1` de `controle.py` était
+ignoré (variable écrasée par le H1 de l'article) ; les numéros de ligne
+ne tenaient pas compte de l'en-tête YAML ; le repère « (lien) » n'était pas
+lu ; une ancre qui reprend la tête d'un H1 (« Mutuelle expatrié : … »)
+passait pour générique.
+
+**Limite** : la règle « une phrase de pont jamais reprise dans un autre
+article du même cluster » n'a pas de script (il faudrait les autres
+articles) : elle reste à la relecture.
+
 ## Éval à l'aveugle de la v2 (16 octobre 2026)
 
 **Protocole.** Trois textes réels qui ont bien marché dans Google, écrits

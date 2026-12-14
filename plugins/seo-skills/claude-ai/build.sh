@@ -5,6 +5,10 @@
 # claude.ai refuse un ZIP avec plusieurs SKILL.md ou un manifeste de plugin.
 #
 # Usage : <pack>/claude-ai/build.sh <chemin du zip à écrire>
+#         SITES_PRIVES=<dossier> <pack>/claude-ai/build.sh <zip privé>
+# Les fichiers de site du pack (sites/*.md) vont dans sites/. SITES_PRIVES ajoute
+# des fichiers de site clients, qui ne sont jamais dans le dépôt : le ZIP obtenu
+# est privé et ne se publie pas.
 set -euo pipefail
 
 OUT="$(realpath -m "${1:?Chemin du ZIP à écrire}")"
@@ -18,6 +22,16 @@ mkdir -p "$ROOT/modules" "$ROOT/templates"
 cp "$PACK/claude-ai/SKILL.md" "$ROOT/SKILL.md"
 cp "$PACK/LICENSE" "$PACK/CREDITS.md" "$ROOT/"
 cp "$PACK"/templates/*.md "$ROOT/templates/"
+if compgen -G "$PACK/sites/*.md" >/dev/null; then
+  mkdir -p "$ROOT/sites"
+  cp "$PACK"/sites/*.md "$ROOT/sites/"
+fi
+if [ -n "${SITES_PRIVES:-}" ]; then
+  compgen -G "$SITES_PRIVES/*.md" >/dev/null || { echo "Erreur : aucun .md dans $SITES_PRIVES" >&2; exit 1; }
+  mkdir -p "$ROOT/sites"
+  cp "$SITES_PRIVES"/*.md "$ROOT/sites/"
+  echo "Fichiers de site privés ajoutés : ZIP à ne pas publier."
+fi
 for dir in "$PACK"/skills/*/; do
   name="$(basename "$dir")"
   cp -r "$dir" "$ROOT/modules/$name"

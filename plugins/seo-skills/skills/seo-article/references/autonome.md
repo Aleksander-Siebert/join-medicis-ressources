@@ -18,7 +18,7 @@ nette entre un choix et un fait.
 | Persona | `site-context.md`, puis la page à pousser | « persona : indépendant qui se lance, 25-40 ans (site-context.md §3, lecteur 1) » |
 | Intention | la SERP (`serp.py`) | « intention commerciale : comparatifs les plus fréquents (serp.py) » |
 | Type de page et cadre | le consensus de la SERP, `types-de-page.md` | « comparatif, consensus partagé à 40% (serp.py) » |
-| Longueur | préférence de `site-context.md`, sinon celle des concurrents lus | « 1 000 à 1 500 mots, préférence du site » |
+| Longueur | fichier de site ou `site-context.md`, sinon 800 à 1 500 mots selon le besoin et les concurrents lus | « 1 200 mots, besoin du lecteur (fourchette 800-1 500) » |
 | Liens internes | pages à pousser de `site-context.md` | « lien vers /devis/, page à pousser » |
 | Angle du gain d'information | `reserve.md` | « angle : la confusion mutuelle et prévoyance (site-context.md §9) » |
 | Title | le mot-clé, la règle d'entité | « title sans marque en tête, règle du site » |

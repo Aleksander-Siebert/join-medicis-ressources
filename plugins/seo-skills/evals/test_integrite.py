@@ -140,11 +140,28 @@ def _():
     assert "- rempli : non" in vide and "Assurly" not in vide
 
 
-@test("exemples : Assurly et assurly.example seulement, pas de nom de client réel")
+@test("exemples : Join Médicis ou Assurly seulement, pas de nom de client réel (fichiers de site clients hors dépôt)")
 def _():
-    interdits = re.compile(r"mondassur|monda'blog", re.I)
-    for f in list((PACK / "skills").rglob("*.md")) + list((PACK / "evals").rglob("*.md")) + list((PACK / "templates").glob("*.md")):
+    interdits = re.compile(r"mondassur|monda'blog|europusa", re.I)
+    fichiers = [f for motif in ("*.md", "*.py", "*.json", "*.txt", "*.csv") for d in ("skills", "evals", "commun", "templates", "sites")
+                for f in (PACK / d).rglob(motif) if (PACK / d).exists() and f.name != "test_integrite.py"]
+    for f in fichiers:
         assert not interdits.search(f.read_text(encoding="utf-8")), f"nom réel dans {f.relative_to(PACK)}"
+
+
+@test("fichiers de site du pack : bloc reglages lisible, domaine = nom du fichier, modèles cités présents")
+def _():
+    sys.path.insert(0, str(PACK / "commun"))
+    import profils
+    sites = sorted((PACK / "sites").glob("*.md"))
+    assert sites, "aucun fichier dans sites/"
+    for f in sites:
+        t = f.read_text(encoding="utf-8")
+        assert "```reglages" in t, f"{f.name} : bloc reglages absent"
+        r = profils.lire_reglages(t)
+        assert r["domaine"] == f.stem, f"{f.name} : domaine {r['domaine']!r}"
+        for cite in re.findall(r"`modules/([\w-]+)/(references/[\w.-]+)`", t):
+            assert (PACK / "skills" / cite[0] / cite[1]).exists(), f"{f.name} : {cite[1]} introuvable"
 
 
 @test("README : images, liens, version, icônes, captures et visuels conformes (outils/visuels/readme.py)")

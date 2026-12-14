@@ -86,11 +86,19 @@ validées. C'est voulu : pas de rédaction sans plan validé.
 python3 scripts/pipeline.py controler articles/mutuelle-independant/article.md \
   --dossier articles/mutuelle-independant/ \
   --contexte site-context.md --reserve reserve.md \
-  --affirmatif --remplacer "chez Assurly=à Assurly" --longueur 1000-1500 \
+  --remplacer "chez Assurly=à Assurly" --longueur 800-1200 \
   --mot-cle "mutuelle indépendant" --marque Assurly
+# avec un fichier de site : ses réglages remplacent les options
+python3 scripts/pipeline.py controler article.md --dossier … --site joinmedicis.com --verifier-h1
 ```
 
-Les options viennent de `site-context.md`, comme pour `/seo-write`. Le
+Les options viennent du fichier de site (`--site`, lu d'office quand la
+demande porte sur un domaine) ou de `site-context.md`, comme pour
+`/seo-write`. `--profil glossaire` pour une page de glossaire, `--origine`
+et `--ancien` pour une correction ou une refonte. **`--calibrage`** lance un
+tour d'essai (régler les options, tester un fichier de site) : il ne compte
+pas dans les tours, ne déclenche jamais « relecture humaine » et ne change
+pas l'état du pipeline. Le
 portail lance trois contrôles des Skills voisins et lit chacun pour ce qu'il
 est (`references/portail.md`) :
 
@@ -104,8 +112,9 @@ Verdicts : **LIVRABLE** (0), **À CORRIGER** (2), **CONTRÔLES INCOMPLETS** (2,
 un script n'a pas tourné), **RELECTURE HUMAINE** (2, tours épuisés),
 **BLOQUÉ** (3).
 
-- **À CORRIGER** : corrige seulement les passages listés, relance. Chaque
-  lancement compte un tour.
+- **À CORRIGER** : le portail liste chaque constat haut ou moyen avec sa
+  ligne ; corrige seulement ces passages, relance. Chaque lancement compte
+  un tour (sauf `--calibrage`).
 - **RELECTURE HUMAINE** : n'ajoute pas de tour. Livre l'article avec la liste
   de ce qui reste, l'utilisateur tranche.
 - **BLOQUÉ** ne devient jamais « relecture humaine » : une affirmation

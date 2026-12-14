@@ -108,7 +108,7 @@ class Meta(unittest.TestCase):
 
     def test_preferences(self):
         r = meta.analyser("Un title court", "", pref_title=(55, 60))
-        self.assertTrue(any("préférence" in c["constat"] for c in r["constats"]))
+        self.assertTrue(any("indication" in c["constat"] for c in r["constats"]))
 
     def test_lot(self):
         pages = [{"url": f"/p{i}", "title": f"Mutuelle {v} | Assurly",
@@ -154,7 +154,8 @@ class Affirmations(unittest.TestCase):
 
     def test_ce_qui_n_est_pas_une_affirmation(self):
         self.assertEqual(self.statut("Une étude de cas : la confusion entre mutuelle et prévoyance."), [])
-        self.assertEqual(self.statut("Depuis 2024, le sujet revient souvent."), [])
+        # Version 3 : une date seule est relevée (à vérifier), jamais bloquante.
+        self.assertEqual(self.statut("Depuis 2024, le sujet revient souvent."), [("sans source", "à vérifier")])
         self.assertEqual(self.statut("Vous choisissez votre formule en ligne."), [])
 
     def test_codes_de_sortie(self):

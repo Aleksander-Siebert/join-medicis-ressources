@@ -55,8 +55,12 @@ répondent, une par message, dans cet ordre :
 7. Les auteurs : nom, rôle, expérience vérifiable.
 8. 3 à 5 concurrents qui se classent vraiment sur les requêtes cibles.
 9. Les outils connectés (Search Console, Semrush, Ahrefs) et la préférence
-   de longueur (défaut 1 000 à 1 500 mots). C'est une préférence du site :
-   Google n'a pas de nombre de mots préféré.
+   de longueur (défaut 800 à 1 500 mots selon le besoin). C'est une
+   préférence du site : Google n'a pas de nombre de mots préféré.
+10. Les **réglages des contrôles** (§12 du modèle) : pourcentage, « etc... »,
+    verbes modaux, liens internes, domaines de liens, résumé ou encadré,
+    bouton de fin, interdits. Ils se déduisent souvent des réponses
+    précédentes : propose le bloc rempli et fais-le valider.
 
 « Fais au mieux » ou personne pour répondre : remplis ce qui est lu,
 marque le reste `{{à compléter}}`, et liste ce qui manque.

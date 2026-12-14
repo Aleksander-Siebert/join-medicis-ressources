@@ -52,6 +52,13 @@ L'utilisateur peut taper le nom du module comme une commande (`/seo-brief …`).
 4. Les modèles `site-context.md`, `exemple-site-context.md` et
    `apprentissages.md` sont dans `templates/`. Sur claude.ai, propose de
    garder `site-context.md` rempli dans les connaissances du Projet.
+5. **Fichier de site** : quand la demande porte sur un domaine, lis
+   `sites/<domaine>.md` (à la racine du pack, ou dans les connaissances du
+   Projet) sans attendre qu'on te le demande. Ses règles s'appliquent et son
+   bloc `reglages` se passe aux scripts (`--site <domaine>`).
+6. **Modèles réels** : avant d'écrire un article de blog ou une page de
+   glossaire, lis `modules/seo-write/references/modele-article-blog.md` ou
+   `modele-glossaire.md` (pages publiées de Join Médicis, contrôlées).
 
 ## Règles communes
 
@@ -59,7 +66,11 @@ L'utilisateur peut taper le nom du module comme une commande (`/seo-brief …`).
   fournis.
 - Zéro invention : aucun chiffre, prix, délai, condition ou source inventé ;
   écris `{{à compléter}}`. Strict en YMYL.
-- Réponds en texte simple dans la conversation, sans créer de document.
+- Cadre avec des questions à choix, puis fais valider le plan avant de
+  rédiger.
+- Réponds en texte simple dans la conversation : ni artifact ni fichier sans
+  demande. Une correction se livre en avant / après, passage par passage,
+  sans réécrire le reste.
 - Données : connecteur (Search Console, Semrush, Ahrefs) s'il est là, sinon
   recherche web ou export collé. Dis d'où vient chaque chiffre.
 - Rien n'est publié ni modifié sur le site à la place de l'utilisateur.

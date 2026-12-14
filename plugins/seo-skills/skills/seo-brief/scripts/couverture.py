@@ -21,12 +21,17 @@ Codes de sortie : 0 rien à corriger · 2 manques ou recouvrements à revoir ·
 1 erreur d'utilisation.
 
 La correspondance est lexicale (mots racinisés, mots vides et termes de tête
-retirés) : elle repère les manques évidents, elle ne comprend pas les
-synonymes. Le Skill relit chaque « non couverte » avant de créer une section.
+retirés) : elle repère les manques évidents. Elle ne devine pas les
+synonymes : donnez-les avec --synonymes (un fichier, une ligne par terme :
+« franchise = deductible, reste à charge »). Le Skill relit chaque « non
+couverte » avant de créer une section. La section FAQ (« Questions
+fréquentes ») reprend par nature les sujets des autres sections : ses
+recouvrements ne sont pas comptés.
 
 Exemples :
   python3 couverture.py couvrir plan.md requetes.txt
   python3 couverture.py couvrir plan.md export-gsc.csv --json
+  python3 couverture.py couvrir plan.md requetes.txt --synonymes synonymes.txt
   python3 couverture.py grille plan.md --concurrent a.md --concurrent b.html --concurrent c.md
 """
 
@@ -34,6 +39,7 @@ import argparse
 import csv
 import io
 import json
+import re
 import sys
 from collections import Counter
 from html.parser import HTMLParser
@@ -135,16 +141,42 @@ def sections_cibles(sections):
     return cibles
 
 
-def couvrir(sections, requetes):
+FAQ = re.compile(r"^(?:questions? (?:fr[ée]quentes?|courantes?)|faq|vos questions)\b", re.I)
+
+
+def lire_synonymes(chemin):
+    """{racine d'un synonyme : racine du terme} depuis « terme = syn1, syn2 » (une ligne par terme)."""
+    table = {}
+    for ligne in lire(chemin).splitlines():
+        if "=" not in ligne or ligne.lstrip().startswith("#"):
+            continue
+        terme, _, syns = ligne.partition("=")
+        cible = tf.termes(terme)
+        if not cible:
+            continue
+        for syn in syns.split(","):
+            for t in tf.termes(syn):
+                if t not in cible:
+                    table[t] = cible[0]
+    return table
+
+
+def _termes(texte, synonymes):
+    return [synonymes.get(t, t) for t in tf.termes(texte)]
+
+
+def couvrir(sections, requetes, synonymes=None):
+    synonymes = synonymes or {}
     titre_page = " ".join(s["titre"] for s in sections if s["niveau"] == 1)
     tete = termes_de_tete(requetes)
     if titre_page:  # le sujet de la page, c'est ce que dit son H1
         tete &= set(tf.termes(titre_page))
     cibles = sections_cibles(sections)
-    t_cibles = [[t for t in tf.termes(c["texte"]) if t not in tete] for c in cibles]
+    t_cibles = [[t for t in _termes(c["texte"], synonymes) if t not in tete] for c in cibles]
+    est_faq = {c["titre"] for c in cibles if FAQ.search(c["titre"])}
     resultats = []
     for q in requetes:
-        tq_all = tf.termes(q)
+        tq_all = _termes(q, synonymes)
         tq = [t for t in tq_all if t not in tete]
         if not tq:  # requête faite seulement des termes de tête : c'est le sujet de la page
             ok = tf.recouvrement(tq_all, tf.termes(titre_page)) >= SEUIL_COUVERTE if titre_page else True
@@ -155,6 +187,11 @@ def couvrir(sections, requetes):
         meilleur, i = scores[0] if scores else (0.0, None)
         statut = "couverte" if meilleur >= SEUIL_COUVERTE else ("partielle" if meilleur >= SEUIL_PARTIELLE else "non couverte")
         aussi = [cibles[j]["titre"] for sc, j in scores[1:] if sc >= SEUIL_COUVERTE]
+        if i is not None and cibles[i]["titre"] in est_faq and aussi:
+            # La FAQ reprend les sujets : la requête appartient à la section de fond.
+            i, meilleur = next(((j, sc) for sc, j in scores if cibles[j]["titre"] not in est_faq), (i, meilleur))
+            aussi = [t for t in aussi if t != cibles[i]["titre"]]
+        aussi = [t for t in aussi if t not in est_faq]
         resultats.append({"requete": q, "statut": statut, "score": round(meilleur, 2),
                           "section": cibles[i]["titre"] if i is not None and meilleur >= SEUIL_PARTIELLE else None,
                           "aussi": aussi})
@@ -168,11 +205,13 @@ def couvrir(sections, requetes):
     proches = []
     for a in range(len(cibles)):
         for b in range(a + 1, len(cibles)):
+            if cibles[a]["titre"] in est_faq or cibles[b]["titre"] in est_faq:
+                continue
             sim = tf.cosinus(vec[a], vec[b])
             if sim >= 0.5:
                 proches.append({"a": cibles[a]["titre"], "b": cibles[b]["titre"], "similarite": round(sim, 2)})
     sans_requete = [c["titre"] for c in cibles
-                    if not any(r["section"] == c["titre"] for r in resultats)]
+                    if c["titre"] not in est_faq and not any(r["section"] == c["titre"] for r in resultats)]
     compte = Counter(r["statut"] for r in resultats)
     return {
         "requetes": len(requetes),
@@ -301,6 +340,7 @@ def main():
     c = sub.add_parser("couvrir", help="rattacher les requêtes aux sections du plan")
     c.add_argument("plan")
     c.add_argument("requetes")
+    c.add_argument("--synonymes", help="fichier « terme = synonyme, synonyme » (une ligne par terme)")
     c.add_argument("--json", action="store_true")
     g = sub.add_parser("grille", help="sous-thèmes des concurrents : attendu, courant, distinctif")
     g.add_argument("plan")
@@ -326,7 +366,12 @@ def main():
         if not requetes:
             print("Erreur : aucune requête lue.", file=sys.stderr)
             return 1
-        r = couvrir(sections, requetes)
+        try:
+            synonymes = lire_synonymes(a.synonymes) if a.synonymes else {}
+        except OSError as e:
+            print(f"Erreur : {e}", file=sys.stderr)
+            return 1
+        r = couvrir(sections, requetes, synonymes)
         print(json.dumps(r, ensure_ascii=False, indent=2) if a.json else afficher_couvrir(r, Path(a.plan).name))
         return 0 if not r["non_couvertes"] and not r["recouvrements"] else 2
 

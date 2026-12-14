@@ -12,7 +12,9 @@ Quatre passes, dans cet ordre :
                   avant ; : ! ? reste.
   2. TYPOGRAPHIE  tiret cadratin supprimé (début ou fin de phrase) ou remplacé
                   par une virgule, jamais par un point-virgule ;
-                  « 15 % » -> « 15% » ; demi-cadratin en incise -> virgule ;
+                  pourcentage selon le site (« 11 % » insécable par défaut,
+                  « 15% » avec --pourcentage colle) ; « etc... » jamais touché ;
+                  demi-cadratin en incise -> virgule ;
                   guillemets anglais “ ” -> « » ; apostrophes harmonisées ;
                   espace ajoutée avant ; : ! ? quand elle manque ;
                   majuscules accentuées (Etat -> État, A propos -> À propos) ;
@@ -125,7 +127,7 @@ def pass_invisible(text, keep_nbsp=False):
 
 
 # ------------------------------------------------------------------ passe 2
-def pass_typography(text, lex, keep_nbsp=False, profil="article"):
+def pass_typography(text, lex, keep_nbsp=False, profil="article", pourcentage="insecable"):
     log = Counter()
     space = NBSP if keep_nbsp else " "
 
@@ -148,8 +150,12 @@ def pass_typography(text, lex, keep_nbsp=False, profil="article"):
     sub(r",\s*([,.;:!?)])", r"\1", "ponctuation doublée nettoyée")
     sub(r"\(\s*,\s*", "(", "ponctuation doublée nettoyée")
 
-    # Pourcentage collé au nombre : « 15 % » -> « 15% ».
-    sub(r"(?<=\d)[ \u00a0\u202f]+%", "%", "pourcentage collé au nombre (15%)")
+    # Pourcentage selon la règle du site : « 11 % » (insécable, défaut), « 15% » (collé) ou libre.
+    # « etc... » n'est jamais touché : c'est un choix d'auteur possible.
+    if pourcentage == "colle":
+        sub(r"(?<=\d)[ \u00a0\u202f]+%", "%", "pourcentage collé au nombre (15%)")
+    elif pourcentage == "insecable":
+        sub(r"(?<=\d)(?:[ \u202f]+|(?=%))%", "\u00a0%", "pourcentage : espace insécable (11 %)")
 
     # Guillemets anglais courbes -> guillemets français.
     sub(r"“\s*([^”\n]*?)\s*”", "«" + space + r"\1" + space + "»", "guillemets anglais -> « »")
@@ -248,11 +254,11 @@ def _proteger_code(text):
 
 
 def humanize(text, lex, keep_nbsp=False, niveau="strict", retirees=None, profil="article",
-             affirmatif=False, remplacer=(), interdire=()):
+             affirmatif=False, remplacer=(), interdire=(), pourcentage="insecable"):
     text, code = _proteger_code(text)
     text, urls = protect_urls(text)
     text, log1 = pass_invisible(text, keep_nbsp)
-    text, log2 = pass_typography(text, lex, keep_nbsp, profil)
+    text, log2 = pass_typography(text, lex, keep_nbsp, profil, pourcentage)
     text, log3 = pass_lexical(text, lex, remplacer)
     text = restore_urls(text, urls)
     text = re.sub(r"\x00CODE(\d+)\x00", lambda m: code[int(m.group(1))], text)
@@ -291,8 +297,10 @@ def main():
     ap.add_argument("--niveau", choices=["forensique", "strict", "esthetique"], default="strict",
                     help="forensique : fuites de modèle seulement ; strict (défaut) ; esthétique : tout")
     ap.add_argument("--contexte", help="fichier de contexte : signale les formulations retirées")
-    ap.add_argument("--profil", choices=["article", "court"], default="article",
-                    help="article (défaut) : Markdown gardé ; court : texte sans Markdown")
+    ap.add_argument("--profil", choices=["article", "glossaire", "encyclopedique", "court"], default="article",
+                    help="article (défaut), glossaire ou encyclopedique : Markdown gardé ; court : texte sans Markdown")
+    ap.add_argument("--pourcentage", choices=["insecable", "colle", "libre"], default="insecable",
+                    help="« 11 %% » avec une insécable (défaut), « 15%% » collé, ou ne pas toucher")
     ap.add_argument("--affirmatif", action="store_true", help="signale les verbes modaux (style affirmatif)")
     ap.add_argument("--remplacer", action="append", default=[], metavar="A=>B", help="remplacement obligatoire (répétable)")
     ap.add_argument("--interdire", action="append", default=[], metavar="MOT", help="mot interdit à signaler (répétable)")
@@ -301,7 +309,7 @@ def main():
     raw = sys.stdin.read() if args.fichier == "-" else open(args.fichier, encoding="utf-8").read()
     lex = load_lexicon(args.lexique)
     clean, logs, flags = humanize(raw, lex, args.insecables, args.niveau, formulations_retirees(args.contexte),
-                                  args.profil, args.affirmatif, args.remplacer, args.interdire)
+                                  args.profil, args.affirmatif, args.remplacer, args.interdire, args.pourcentage)
 
     if args.json:
         json.dump({"texte": clean, "corrections": {k: dict(v) for k, v in logs.items()}, "signalements": flags},

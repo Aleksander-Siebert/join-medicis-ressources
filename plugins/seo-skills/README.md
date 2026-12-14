@@ -8,7 +8,7 @@
 Du mot-clé à l'article publiable, de l'audit au maillage interne. **Aucun chiffre inventé** : ce qui manque devient `{{à compléter}}`.
 
 <!-- github-seulement -->
-[![Version](https://img.shields.io/badge/version-2.0.0-0E3F2D)](#versions)
+[![Version](https://img.shields.io/badge/version-3.0.0-0E3F2D)](#versions)
 [![Tests](https://img.shields.io/badge/tests-243%20au%20vert-2D7259)](#preuves)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-B89253)](LICENSE)
 [![Python](https://img.shields.io/badge/Python%203-sans%20d%C3%A9pendance-34495E?logo=python&logoColor=white)](#les-scripts)
@@ -58,7 +58,7 @@ votre IA, les Skills s'en servent.
 </tr>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-context.svg" width="44" alt=""></td>
-<td><b><code>/seo-context</code></b> <sup>v2</sup><br>Remplit <code>site-context.md</code> une question à la fois : secteur, lecteurs, pages à pousser, ton, règles maison, données produit étiquetées. Tous les autres le lisent.</td>
+<td><b><code>/seo-context</code></b> <sup>v3</sup><br>Remplit <code>site-context.md</code> une question à la fois : secteur, lecteurs, pages à pousser, ton, règles maison, données produit étiquetées. Tous les autres le lisent.</td>
 <td width="150"></td>
 </tr>
 <tr>
@@ -68,7 +68,7 @@ votre IA, les Skills s'en servent.
 </tr>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-serp.svg" width="44" alt=""></td>
-<td><b><code>/seo-serp</code></b> <sup>v2</sup><br>Lit la SERP : type de page qui gagne (consensus mesuré), difficulté lue dans les résultats, signaux « ne pas tenter », manques, gain d'information.</td>
+<td><b><code>/seo-serp</code></b> <sup>v3</sup><br>Lit la SERP : type de page qui gagne (consensus mesuré), difficulté lue dans les résultats, signaux « ne pas tenter », manques, gain d'information.</td>
 <td width="150"><code>serp.py</code></td>
 </tr>
 </table>
@@ -78,22 +78,22 @@ votre IA, les Skills s'en servent.
 <table>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-brief.svg" width="44" alt=""></td>
-<td><b><code>/seo-brief</code></b> <sup>v2</sup><br>Le plan validable avant toute rédaction : six questions une à une, cadre PAS, AIDA, MECE ou pyramide inversée, title et H1 à H3 commentés, couverture de 20 à 30 vraies requêtes mesurée par script, grille face aux concurrents.</td>
+<td><b><code>/seo-brief</code></b> <sup>v3</sup><br>Le plan validable avant toute rédaction : six questions de cadrage à choix, cadre PAS, AIDA, MECE ou pyramide inversée, title et H1 à H3 commentés, couverture de 20 à 30 vraies requêtes mesurée par script, grille face aux concurrents.</td>
 <td width="150"><code>couverture.py</code> <code>meta.py</code></td>
 </tr>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-write.svg" width="44" alt=""></td>
-<td><b><code>/seo-write</code></b> <sup>v2</sup><br>Rédige sur le plan validé : résumé de 3 lignes en tête, réponse directe sous chaque H2, voix active, chaque affirmation chiffrée vérifiée contre ses sources, bloc méta mesuré en pixels.</td>
+<td><b><code>/seo-write</code></b> <sup>v3</sup><br>Rédige sur le plan validé, selon le fichier du site lu d'office : résumé de 3 lignes en tête, réponse directe sous chaque H2, voix active, 5 à 9 liens internes ancrés sur le H1 de la cible, chaque affirmation chiffrée vérifiée contre ses sources, bloc méta mesuré en pixels. Modèles réels : un article et une page de glossaire de Join Médicis.</td>
 <td width="150"><code>controle.py</code> <code>affirmations.py</code></td>
 </tr>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-article.svg" width="44" alt=""></td>
-<td><b><code>/seo-article</code></b> <sup>v2</sup><br>Le chemin complet, du mot-clé à l'article, en étapes validées une à une et rejouables, puis un portail qualité qui bloque au lieu de faire une moyenne : une affirmation sans source en YMYL arrête la livraison. Mode autonome avec hypothèses écrites.</td>
+<td><b><code>/seo-article</code></b> <sup>v3</sup><br>Le chemin complet, du mot-clé à l'article, en étapes validées une à une et rejouables, puis un portail qualité qui bloque au lieu de faire une moyenne : une affirmation sans source en YMYL arrête la livraison. Mode autonome avec hypothèses écrites.</td>
 <td width="150"><code>pipeline.py</code></td>
 </tr>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-human.svg" width="44" alt=""></td>
-<td><b><code>/seo-human</code></b> <sup>v2</sup><br>Retire les marques d'écriture IA d'un article sans casser son Markdown ni la typographie française.</td>
+<td><b><code>/seo-human</code></b> <sup>v3</sup><br>Retire les marques d'écriture IA d'un article sans casser son Markdown ni la typographie française.</td>
 <td width="150"><code>humanize.py</code> <code>detect.py</code></td>
 </tr>
 </table>
@@ -108,7 +108,7 @@ votre IA, les Skills s'en servent.
 </tr>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-maillage.svg" width="44" alt=""></td>
-<td><b><code>/seo-maillage</code></b> <sup>v2</sup><br>Clusters depuis le sitemap, pages du cœur au lointain, orphelines, cannibalisation, ancres répétées, puis liens proposés un par un.</td>
+<td><b><code>/seo-maillage</code></b> <sup>v3</sup><br>Clusters depuis le sitemap, pages du cœur au lointain, orphelines, cannibalisation, ancres répétées, puis liens proposés un par un, ancrés sur le H1 réel de la cible et jamais annoncés.</td>
 <td width="150"><code>maillage.py</code></td>
 </tr>
 <tr>
@@ -123,7 +123,7 @@ votre IA, les Skills s'en servent.
 <table>
 <tr>
 <td width="64" align="center"><img src="docs/media/icones/seo-refresh.svg" width="44" alt=""></td>
-<td><b><code>/seo-refresh</code></b> <sup>v2</sup><br>Quelles pages mettre à jour d'abord (trois paniers Search Console, CTR comparé au site lui-même), le plus petit changement, puis le bilan à 21 jours.</td>
+<td><b><code>/seo-refresh</code></b> <sup>v3</sup><br>Quelles pages mettre à jour d'abord (trois paniers Search Console, CTR comparé au site lui-même), le plus petit changement, puis le bilan à 21 jours.</td>
 <td width="150"><code>positions.py</code></td>
 </tr>
 <tr>
@@ -138,7 +138,7 @@ votre IA, les Skills s'en servent.
 </tr>
 </table>
 
-<sup>v2</sup> : réécrits en octobre 2026 sur le socle commun (règles, preuves datées, scripts de contrôle).
+<sup>v2</sup> : réécrits en octobre 2026 sur le socle commun (règles, preuves datées, scripts de contrôle). <sup>v3</sup> : revus en décembre 2026 sur les corrections réelles de l'utilisateur (fichier de site, maillage, typographie, style).
 
 ## En images
 
@@ -222,7 +222,9 @@ python3 skills/seo-social/scripts/video.py --description description.txt --duree
 python3 skills/seo-plan/scripts/priorite.py idees idees.csv
 python3 skills/seo-article/scripts/pipeline.py etat --dossier articles/mon-article/
 python3 skills/seo-brief/scripts/couverture.py couvrir plan.md requetes.txt
-python3 skills/seo-write/scripts/controle.py article.md --affirmatif
+python3 skills/seo-write/scripts/controle.py article.md --site joinmedicis.com
+python3 commun/liens.py article.md --site joinmedicis.com --verifier-h1
+python3 commun/profils.py --site joinmedicis.com
 python3 commun/affirmations.py article.md --ymyl
 python3 commun/meta.py --title "…" --description "…"
 ```
@@ -262,8 +264,11 @@ clé gratuite dans Google Cloud et passez-la avec `--cle` ou `PSI_API_KEY`.
 python3 evals/tout_tester.py
 ```
 
-**243 tests** : les scripts, le socle commun et l'intégrité du pack (frontmatter,
-fichiers cités, socle synchronisé, typographie).
+**296 tests** : les scripts, le socle commun et l'intégrité du pack (frontmatter,
+fichiers cités, socle synchronisé, typographie). Depuis la v3, un article qui
+cumule les défauts corrigés à la main par l'utilisateur doit les voir tous
+signalés, et deux pages publiées de Join Médicis (un article, une page de
+glossaire) ne doivent rien signaler d'autre que leurs vrais défauts.
 
 **Éval à l'aveugle** (16 oct. 2026, trois textes réels qui ont bien marché
 dans Google, anonymisés ; un juge qui ne savait pas qui était qui) :
@@ -284,6 +289,35 @@ corrections : [`evals/RESULTATS.md`](evals/RESULTATS.md).
 ## Versions
 
 Chaque version garde ce qui marche et ajoute ce que l'usage a demandé.
+
+- **3.0.0** · 14 décembre 2026 · Les premiers jets respectent les corrections
+  que l'utilisateur faisait à la main, et les scripts ne crient plus pour
+  rien.
+  - **Fichiers de site** (`sites/<domaine>.md`) lus d'office : règles maison
+    et bloc `reglages` passé aux scripts (`--site`). Le pack fournit
+    `sites/joinmedicis.com.md` ; un fichier client reste privé.
+  - **Maillage** (`commun/liens.py`) : 5 à 9 liens, ancre tirée du H1 réel de
+    la cible (`--verifier-h1`), lien intégré dans une phrase, formules
+    « la page X détaille » et « notre guide » interdites, un lien par réponse
+    de FAQ, URL en double, refonte qui garde toutes les URL (`--ancien`).
+  - **Typographie et style** (`commun/texte_fr.py`) : point-virgule, tirets
+    dans les titres, pourcentage selon le site (« 11 % » insécable par
+    défaut, « 15% » collé sur joinmedicis.com), « etc... » d'auteur gardé,
+    verbes modaux signalés par défaut, lexique IA, « chez Marque »,
+    anglicismes d'assurance.
+  - **Moins de faux positifs** : bloc méta et en-tête YAML hors du compte de
+    mots, H1 lu dans l'en-tête des pages .mdx, question de FAQ en gras
+    permise, sources citées à chaque chiffre non comptées comme doublons,
+    noms propres hors des triades, profils `glossaire` et `encyclopedique`.
+  - **Affirmations** : une source citée en lien est reconnue, une source
+    nommée plus tôt dans le paragraphe vaut pour la suite, Wikipédia seule
+    ne suffit pas pour une date ou un montant.
+  - Le portail de `/seo-article` dit pourquoi un article est « à corriger »
+    (constats et lignes) et accepte un tour d'essai (`--calibrage`).
+  - Longueur par défaut : 800 à 1 500 mots selon le besoin. Corrections
+    livrées en avant / après, sans réécrire le reste.
+  - Deux modèles réels : un article et une page de glossaire de Join Médicis,
+    avec ce que les contrôles y relèvent. 296 tests.
 
 - **2.0.0** · 16 octobre 2026 · Les 14 Skills passent sur un socle commun :
   règles du pack, preuves datées, garde-fou, title et description mesurés en

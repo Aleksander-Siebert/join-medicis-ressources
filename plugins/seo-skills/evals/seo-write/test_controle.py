@@ -12,7 +12,7 @@ import controle  # noqa: E402
 
 IA = (ICI / "article-ia.md").read_text(encoding="utf-8")
 PROPRE = (ICI / "article-propre.md").read_text(encoding="utf-8")
-OPTIONS = dict(affirmatif=True, remplacer=["chez Assurly=à Assurly"], interdire=["cash"], longueur=(1000, 1500),
+OPTIONS = dict(affirmatif=True, remplacer=["chez Assurly=à Assurly"], interdire=["cash"], longueur=(800, 1500),
                mot_cle="mutuelle indépendant", marque="Assurly", pref_title=(55, 60), pref_desc=(150, 160))
 
 
@@ -37,12 +37,12 @@ class ArticleIA(unittest.TestCase):
 
     def test_style(self):
         for attendu in ("annonce de plan", "participe présent déductif", "transition toute faite",
-                        "verbe d'état gonflé", "verbe modal d'hésitation", "voix passive"):
+                        "verbe d'état gonflé", "verbe modal d'hésitation", "voix passive", "lexique IA"):
             self.assertIn(attendu, self.texte)
 
     def test_maison_et_forme(self):
         for attendu in ("« Chez Assurly » au lieu de « à Assurly »", "phrase entière en gras", "lien annoncé",
-                        "ancre vide", "tiret cadratin"):
+                        "ancre vide", "tiret cadratin", "formule de lien interdite"):
             self.assertIn(attendu, self.texte)
 
     def test_bloc_meta(self):
@@ -54,12 +54,12 @@ class ArticlePropre(unittest.TestCase):
     def test_pret(self):
         r = constats(PROPRE)
         self.assertEqual(r["verdict"], "PRÊT", [c["constat"] for c in r["constats"] if c["gravite"] != "info"])
-        self.assertEqual(r["liens_internes"], 4)
+        self.assertEqual(r["liens_internes"], 5)
         self.assertEqual(len(r["trous"]), 4)
 
     def test_longueur_seulement_en_info(self):
         r = constats(PROPRE)
-        lg = [c for c in r["constats"] if "préférence 1000-1500" in c["constat"]]
+        lg = [c for c in r["constats"] if "hors de 800-1500" in c["constat"]]
         self.assertEqual([c["gravite"] for c in lg], ["info"])
 
     def test_resume_trop_long(self):
@@ -73,9 +73,10 @@ class ArticlePropre(unittest.TestCase):
         self.assertTrue(any("résumé" in c["constat"] for c in constats(texte)["constats"]))
         self.assertFalse(any("résumé" in c["constat"] for c in constats(texte, resume=False)["constats"]))
 
-    def test_modal_seulement_si_affirmatif(self):
+    def test_modal_par_defaut(self):
         texte = PROPRE.replace("Vous ajoutez votre conjoint", "Vous pourriez ajouter votre conjoint")
         self.assertTrue(any("modal" in c["constat"] for c in constats(texte)["constats"]))
+        self.assertTrue(any("modal" in c["constat"] for c in constats(texte, affirmatif=None)["constats"]))
         self.assertFalse(any("modal" in c["constat"] for c in constats(texte, affirmatif=False)["constats"]))
 
     def test_bloc_meta_absent(self):

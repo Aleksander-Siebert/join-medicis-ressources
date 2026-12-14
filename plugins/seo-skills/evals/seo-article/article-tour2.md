@@ -8,11 +8,11 @@ Vous quittez un CDI pour vous installer à votre compte : la mutuelle de votre a
 
 ## Faut-il une mutuelle quand on est indépendant ?
 
-Non, aucune loi ne vous oblige à souscrire une mutuelle pour vous-même quand vous êtes indépendant (source : {{à compléter : page service-public.fr sur la complémentaire santé des travailleurs indépendants}}). L'Assurance maladie rembourse une partie de vos soins ; la mutuelle complète tout ou partie du reste.
+Non, aucune loi ne vous oblige à souscrire une mutuelle pour vous-même quand vous êtes indépendant (source : {{à compléter : page service-public.fr sur la complémentaire santé des travailleurs indépendants}}). L'Assurance maladie rembourse une partie de vos soins. La mutuelle complète tout ou partie du reste.
 
 Ce reste à charge pèse surtout sur l'hospitalisation, le dentaire et l'optique. Sans mutuelle, vous le payez seul.
 
-L'obligation existe dans un autre cas : si vous embauchez un salarié, vous devez lui proposer une mutuelle collective. Notre page [mutuelle entreprise](/mutuelle-entreprise/) détaille ce point.
+L'obligation existe dans un autre cas : si vous embauchez un salarié, vous devez lui proposer une mutuelle collective. La [mutuelle d'entreprise](/mutuelle-entreprise/) suit alors ses propres règles, distinctes des vôtres.
 
 ### Micro-entrepreneur : les mêmes règles ?
 
@@ -57,7 +57,7 @@ Le dispositif concerne les indépendants imposés au régime réel. Sous le rég
 
 1. Notez vos dépenses de l'année à venir : lunettes, soins dentaires prévus, enfants, médecine douce.
 2. Comparez les garanties poste par poste, avant de comparer les prix.
-3. Demandez le délai de carence de chaque formule : certaines ne remboursent pas tout dès le premier jour.
+3. Demandez le [délai de carence](/delai-de-carence/) de chaque formule : certaines ne remboursent pas tout dès le premier jour.
 4. Lisez les conditions de résiliation, pour changer de contrat si votre situation évolue.
 
 La meilleure mutuelle d'indépendant n'existe pas dans l'absolu : c'est celle qui couvre vos dépenses probables au prix le plus juste.
@@ -66,7 +66,7 @@ La meilleure mutuelle d'indépendant n'existe pas dans l'absolu : c'est celle qu
 
 La mutuelle rembourse vos soins. Elle ne verse rien si vous ne pouvez plus travailler. Ce rôle revient à la prévoyance, qui verse des indemnités journalières en cas d'arrêt de travail.
 
-Nos courtiers rencontrent cette confusion chaque semaine. Au premier semestre 2026, 41% des demandes de prévoyance reçues à Assurly venaient d'indépendants installés depuis moins de trois ans, souvent après un premier arrêt. Si votre activité dépend de votre capacité à travailler, regardez aussi notre page [prévoyance indépendant](/prevoyance-independant/).
+Nos courtiers rencontrent cette confusion chaque semaine. Au premier semestre 2026, 41 % des demandes de prévoyance reçues à Assurly venaient d'indépendants installés depuis moins de trois ans, souvent après un premier arrêt. Si votre activité dépend de votre capacité à travailler, la [prévoyance pour indépendant](/prevoyance-independant/) protège vos revenus pendant un arrêt.
 
 Pour comparer les formules sur votre situation, une [mutuelle indépendant](/mutuelle-independant/) se choisit avec le tableau des garanties sous les yeux : demandez-le avec votre devis.
 

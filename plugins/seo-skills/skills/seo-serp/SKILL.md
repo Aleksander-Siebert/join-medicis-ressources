@@ -48,6 +48,17 @@ Données : connecteur Semrush ou Ahrefs s'il est là (positions, SERP
 historiques), sinon l'outil de lecture web, sinon le relevé collé par
 l'utilisateur. Le relevé dépend du lieu, de l'appareil et du jour : dis-le.
 
+**La recherche web de l'IA n'est pas une SERP google.fr.** Elle ne passe
+pas par Google France, ni par l'appareil, ni par la langue du lecteur : son
+classement n'est pas celui que voit un internaute en France. Pour un relevé
+fiable, dans cet ordre :
+
+1. un export Semrush ou Ahrefs de la SERP, base France (`fr`) ;
+2. une capture ou un copier-coller de la page de résultats google.fr, faite
+   par l'utilisateur en navigation privée ;
+3. à défaut, la recherche web de l'IA, avec la mention « SERP non
+   géolocalisée, à vérifier sur google.fr » en tête de la sortie.
+
 ## 2. Le consensus
 
 | Part du type dominant | Lecture | Conséquence |
@@ -137,6 +148,7 @@ Puis propose `/seo-brief`.
 |---|---|
 | Page concurrente bloquée ou rendue en JavaScript | « non lue » ; ne décris ni son plan ni sa longueur |
 | SERP impossible à récupérer | demande un relevé collé (URL dans l'ordre) ou une capture ; sinon arrête |
+| Seule la recherche web de l'IA est disponible | relevé fait quand même, marqué « SERP non géolocalisée, à vérifier sur google.fr » ; propose l'export Semrush ou Ahrefs, ou une capture |
 | Requête de marque | consensus sans objet ; dis-le |
 | La SERP change pendant l'analyse | garde la date du relevé ; recommence plutôt que mélanger deux relevés |
 | L'utilisateur veut copier la page qui est en tête | `python3 commun/garde_fou.py --texte "…"` : on s'inspire du type et des manques, on ne reprend pas le texte |

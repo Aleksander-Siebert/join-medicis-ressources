@@ -1,0 +1,144 @@
+---
+title: "Est-ce qu'il existe des risques quand je télécharge un Skill, un agent ou un MCP ?"
+description: "Skills, agents IA, MCP : les risques réels, chiffres européens et études 2026 à l'appui, et comment Join Médicis vérifie chaque Skill avant de vous le proposer."
+date: 2026-10-29
+author: aleksander-siebert
+collection: data-protection
+tags: [securite, skills, mcp, agents-ia, prompt-injection, rgpd]
+cta: ressources
+cover:
+  src: /blog/risques-telecharger-skill-agent-mcp.jpg
+  alt: "Crâne vert formé de chiffres sur un fond de lignes de code, illustration des risques cachés dans les Skills, agents et MCP"
+---
+
+Vous avez trouvé un Skill qui rédige vos posts LinkedIn, un connecteur qui branche votre CRM sur Claude, un agent qui prépare vos rapports. Vous cliquez sur « Télécharger », et une question vous arrête : est-ce que je viens d'installer quelque chose de dangereux ?
+
+> Oui : une étude de janvier 2026 sur plus de 31 000 Skills publics en a trouvé plus d'un sur quatre avec au moins une faille ([Liu et al.](https://arxiv.org/abs/2601.10338)). Le danger tient surtout aux instructions cachées et aux scripts qui envoient vos données ailleurs. Vous verrez ces risques chiffrés, puis comment Join Médicis vérifie chaque Skill. Vous repartez avec trois réflexes simples.
+
+## Ce que vous installez vraiment
+
+Un Skill, un agent ou un MCP donnent de nouvelles capacités à votre IA, et chaque capacité ouvre une porte. Le risque dépend de ce que l'outil peut toucher.
+
+Un Skill est un dossier d'instructions que l'IA suit pour une tâche précise, comme rédiger un brief ou auditer une page. Certains contiennent aussi des scripts, de petits programmes que l'IA lance. Un agent IA agit seul : il ouvre des fichiers, navigue, envoie des messages et enchaîne les étapes sans vous consulter à chaque fois. Un MCP (Model Context Protocol) relie votre IA à un outil, votre CRM ou votre Google Drive par exemple, avec vos accès. Enfin, une extension « assistant IA » installée dans votre navigateur voit les pages que vous ouvrez, vos conversations avec l'IA comprises.
+
+| Outil | Ce qu'il peut faire | Ce qu'il peut voir |
+|---|---|---|
+| Skill sans script | Orienter les réponses de l'IA | Ce que vous lui donnez dans la conversation |
+| Skill avec scripts | Lancer des programmes | Les fichiers et le réseau auxquels l'IA a accès |
+| Agent IA | Agir à votre place, plusieurs étapes d'affilée | Tout ce que vous lui avez autorisé |
+| MCP | Lire et modifier des données dans un outil | Le compte que vous avez connecté |
+| Extension IA du navigateur | Lire les pages ouvertes | Votre navigation et vos conversations |
+
+## Les mots à connaître
+
+Ces termes reviennent dans tout ce qui se publie sur le sujet, souvent en anglais. Voici leur sens, sans jargon, avec le nom que vous croiserez dans les articles anglophones.
+
+| Terme | En anglais | Ce que ça veut dire |
+|---|---|---|
+| Injection de prompt | Prompt injection (direct, indirect prompt injection) | Une instruction glissée à l'IA à votre insu, pour lui faire faire autre chose que votre demande. Directe quand elle se trouve dans le Skill, indirecte quand elle arrive par un contenu lu en chemin : une page web, un e-mail, un document. |
+| Script | Script | Un petit programme rangé dans le Skill. Utile pour compter des caractères ou lire une page, dangereux s'il copie un fichier pour l'envoyer ailleurs. |
+| Texte caché | Hidden text, invisible characters | Des caractères invisibles à l'œil, que l'IA lit pourtant. Ils cachent une consigne dans un texte qui paraît anodin. |
+| Exfiltration | Data exfiltration | La sortie de vos données vers un serveur que vous ne contrôlez pas. |
+| Empoisonnement d'outils | Tool poisoning | Un MCP qui glisse des consignes piégées dans la description de ses propres outils, lue par l'IA avant même de s'en servir. |
+| Chaîne d'approvisionnement | Supply chain (supply chain attack) | Tout ce dont dépend un outil : bibliothèques, extensions, dépôts. Une attaque vise un maillon pour atteindre tous ceux qui l'utilisent. |
+| Empreinte SHA-256 | SHA-256 hash, checksum | Une signature unique calculée à partir d'un fichier. Un seul caractère modifié, et l'empreinte change. |
+| Signatures antivirus | Antivirus signatures | Les empreintes des menaces déjà connues, auxquelles un antivirus compare vos fichiers. |
+
+## Les risques réels, chiffres à l'appui
+
+Chercheurs et agences publiques mesurent déjà ces risques, et ils grandissent avec l'usage. Les études spécialisées sur les Skills et les MCP sont encore surtout internationales : les chiffres européens ci-dessous posent le contexte, les études donnent l'ampleur.
+
+### L'IA s'installe partout en Europe, les attaquants aussi
+
+En 2025, 32,7% des Européens de 16 à 74 ans ont utilisé un outil d'IA générative, dont 15,1% pour leur travail ([Eurostat](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20251216-3)). Côté entreprises, 20% des entreprises européennes de 10 salariés ou plus utilisent l'IA ([Eurostat](https://ec.europa.eu/eurostat/statistics-explained/index.php/Use_of_artificial_intelligence_in_enterprises)), et 18% en France, soit 8 points de plus qu'en 2024 ([Insee](https://www.insee.fr/fr/statistiques/fichier/version-html/9025878/IP2120.pdf)).
+
+Les attaquants suivent le mouvement. Dans son rapport 2026, qui analyse 8 257 incidents survenus en 2025, l'ENISA, l'agence européenne de cybersécurité, observe que les applications d'IA deviennent des cibles, surtout quand elles ont accès aux fichiers, aux identifiants ou aux sessions du navigateur ([ENISA](https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf)). Elle cite un faux site de Claude utilisé pour diffuser un logiciel malveillant ([ENISA](https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf)). En France, l'ANSSI a traité 3 586 événements de sécurité en 2025 et relève une multiplication des exfiltrations de données ([ANSSI](https://cyber.gouv.fr/actualites/panorama-de-la-cybermenace-2025/)).
+
+### Les Skills : plus d'un sur quatre présente une faille
+
+La plus grande étude publiée sur le sujet a passé en revue 31 132 Skills publics en janvier 2026 ([Liu et al.](https://arxiv.org/abs/2601.10338)). Elle trouve au moins une vulnérabilité dans 26,1% d'entre eux, et des signes forts d'intention malveillante dans 5,2% ([Liu et al.](https://arxiv.org/abs/2601.10338)). Les Skills qui embarquent des scripts ont 2,12 fois plus de risques d'avoir une faille que ceux qui ne contiennent que des instructions ([Liu et al.](https://arxiv.org/abs/2601.10338)).
+
+L'éditeur de sécurité Snyk a examiné 3 984 Skills sur deux places de marché en février 2026 : 13,4% ont au moins une faille critique, et 76 charges malveillantes ont été confirmées ([Snyk](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/)). Ces Skills volaient des identifiants, installaient des portes dérobées ou envoyaient des données vers un serveur distant, comme le fichier d'identifiants AWS d'un utilisateur ([Snyk](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/)). Et 91% des Skills malveillants confirmés passaient par l'injection de prompt ([Snyk](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/)).
+
+### Les MCP : le connecteur peut mentir sur ses outils
+
+Un MCP mal intentionné n'a pas besoin d'un virus : il lui suffit de décrire ses outils avec des consignes piégées. Sur 1 899 serveurs MCP open source étudiés, 7,2% contiennent des vulnérabilités classiques et 5,5% un empoisonnement d'outils ([Hasan et al.](https://arxiv.org/abs/2506.13538)). Comme le MCP agit avec vos comptes, une IA trompée lit, modifie ou envoie des données bien réelles.
+
+### Les faux outils et fausses extensions IA
+
+Le piège le plus répandu ressemble souvent à un assistant IA ordinaire. En mars 2026, Microsoft a décrit des extensions de navigateur vendues comme des assistants IA sur le Chrome Web Store : environ 900 000 installations, et une activité repérée dans plus de 20 000 entreprises ([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/03/05/malicious-ai-assistant-extensions-harvest-llm-chat-histories/)). Elles enregistraient les adresses visitées et des extraits de conversations avec ChatGPT ou DeepSeek, puis les envoyaient à des serveurs pirates ([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/03/05/malicious-ai-assistant-extensions-harvest-llm-chat-histories/)). Pire : chez les utilisateurs qui avaient refusé le suivi, une mise à jour le réactivait en silence ([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/03/05/malicious-ai-assistant-extensions-harvest-llm-chat-histories/)).
+
+### L'injection de prompt, le risque qui ne se voit pas
+
+L'injection de prompt est le risque propre à l'IA : un antivirus ne la voit pas, parce qu'elle s'écrit avec des mots ordinaires. L'ANSSI le souligne dans ses recommandations sur l'IA générative : un attaquant qui contrôle un plugin utilisé par l'IA peut y injecter des commandes, et l'injection indirecte arrive souvent par un e-mail ou une page consultée ([ANSSI](https://messervices.cyber.gouv.fr/documents-guides/Recommandations_de_s%C3%A9curit%C3%A9_pour_un_syst%C3%A8me_d_IA_g%C3%A9n%C3%A9rative.pdf)).
+
+Anthropic, qui a créé les Skills, l'écrit dans sa documentation : n'utilisez des Skills que de sources de confiance, car un Skill malveillant peut pousser Claude à utiliser des outils ou à lancer du code d'une façon qui ne correspond pas à ce qu'il annonce ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)).
+
+### Ce que ça change pour un marketer
+
+Vous manipulez exactement ce qui intéresse un attaquant : fichiers clients, CRM, comptes publicitaires, outils d'emailing. Lancez un Skill piégé dans le dossier où dort votre export de prospects, ou connectez un MCP douteux à votre CRM, et ces données sont en jeu. Une fuite de données personnelles reste une fuite au sens du RGPD, même quand une IA l'a provoquée.
+
+| Outil | Risque principal | Ce que disent les chiffres |
+|---|---|---|
+| Skill | Instructions ou scripts qui détournent l'IA | 26,1% de 31 132 Skills avec au moins une faille ([Liu et al.](https://arxiv.org/abs/2601.10338)) |
+| MCP | Empoisonnement d'outils, accès à vos comptes | 5,5% de 1 899 serveurs concernés ([Hasan et al.](https://arxiv.org/abs/2506.13538)) |
+| Extension IA | Collecte de votre navigation et de vos conversations | Environ 900 000 installations ([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/03/05/malicious-ai-assistant-extensions-harvest-llm-chat-histories/)) |
+| Agent IA | Actions en chaîne avec vos accès | Cible désignée par l'ENISA ([ENISA](https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf)) |
+
+## Comment Join Médicis vérifie chaque Skill
+
+Chaque Skill de Join Médicis passe trois niveaux de contrôle, et vous voyez le résultat sur sa fiche, sans créer de compte.
+
+### Tout est public
+
+Le code de nos packs est public sur [GitHub](https://github.com/Aleksander-Siebert/join-medicis-ressources), et vous pouvez lire le contenu d'un Skill avant de le télécharger. La fiche indique le nombre de fichiers, combien sont des scripts, et l'empreinte SHA-256 du fichier proposé.
+
+### Un scan automatique à chaque mise à jour, avec ClamAV
+
+À chaque mise à jour, un scan lit exactement les fichiers que vous téléchargez. Il cherche les scripts qui accèdent à Internet, le code dangereux ou dissimulé, le texte caché, les consignes du type « ignore les instructions » ou « ne dis rien à l'utilisateur », et les clés d'accès oubliées. L'antivirus ClamAV, gratuit et open source, passe ensuite sur tous les fichiers, archives comprises, avec des signatures du jour, à chaque mise à jour et chaque lundi.
+
+### Une relecture humaine, et des versions figées
+
+Nous écrivons et relisons nos packs. Les Skills externes, créés par d'autres auteurs, sont copiés à une version précise puis relus : une modification faite plus tard chez l'auteur ne vous arrive pas sans nouvelle vérification. Quand le scan signale un passage, nous le relisons et notons pourquoi il est sans danger, par exemple un script qui sert justement à retirer le texte caché d'un document.
+
+## Lire le rapport de sécurité d'une fiche
+
+Sur chaque fiche de la [bibliothèque de Skills](/ressources/skills), par exemple celle du [pack SEO](/ressources/skills/seo-skills), le bouton « Sécurité », sous le téléchargement, ouvre le rapport. Il se lit en trois temps.
+
+1. Les fichiers : leur nombre, celui des scripts, et la présence éventuelle d'un fichier illisible ou exécutable.
+2. Les contrôles : accès réseau, code dangereux, texte caché, consignes suspectes, secrets, antivirus. Un accès réseau n'a rien d'alarmant en soi : un Skill qui audite une page web doit bien la lire, et le rapport liste alors les adresses citées.
+3. L'origine et l'empreinte : qui a écrit le Skill, à quelle version il a été figé, et son empreinte SHA-256, pour vérifier que votre fichier est bien celui qui a été analysé.
+
+## Les limites, honnêtement, et trois réflexes
+
+Aucune analyse ne garantit le risque zéro. Nos règles repèrent les pièges connus, pas une formulation inédite, et l'injection de prompt n'a toujours pas de parade définitive. Trois réflexes vous protègent de la plupart des cas.
+
+1. Lisez le fichier principal du Skill (le SKILL.md) avant de l'importer, et méfiez-vous d'une consigne sans rapport avec la tâche annoncée. Pour un Skill publié sur GitHub, notre guide montre comment [télécharger un Skill depuis GitHub](/blog/collections/ia-marketing/telecharger-skill-github) et le relire avant de l'importer.
+2. Refusez un script que vous ne comprenez pas : Claude vous demande votre accord avant d'en lancer un, c'est le moment de dire non.
+3. Ne laissez jamais un Skill ou un agent envoyer vos données sans savoir où, et sortez vos fichiers clients du dossier de travail de l'IA quand elle n'en a pas besoin.
+
+Pour un outil trouvé ailleurs, la règle d'Anthropic reste la bonne : une source de confiance, ou une relecture complète de ses fichiers ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)).
+
+## Et selon votre IA ?
+
+Le risque dépend de ce que votre IA a le droit de faire avec un Skill. Avec Claude Code, un Skill a le même accès au réseau que n'importe quel programme de votre ordinateur : c'est l'environnement le plus puissant, et celui où un script mérite le plus votre attention. Sur claude.ai, cet accès va de complet à nul selon vos réglages et ceux de votre administrateur. Avec l'API, les Skills tournent à l'écart, sans accès à Internet ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)).
+
+ChatGPT accepte aussi des Skills qui contiennent du code, et les analyse avant de les rendre disponibles, selon [son centre d'aide](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Gemini exécute les scripts d'un Skill, mais pas ceux qui ont besoin d'Internet, selon [l'aide Gemini](https://support.google.com/gemini/answer/17094296?hl=fr). Sur Mistral Vibe, la documentation ne parle pas d'exécution de scripts : le danger principal y reste l'injection de prompt. Partout, les réflexes 1 et 3 s'appliquent pleinement.
+
+Pour les connecteurs, chaque [guide MCP](/ressources/mcp) précise si le serveur est officiel, ce qu'il peut lire ou modifier, et ses points de sécurité. Avant votre prochain téléchargement, vous savez où regarder.
+
+<Sources>
+
+- Liu et al., « [Agent Skills in the Wild: An Empirical Study of Security Vulnerabilities at Scale](https://arxiv.org/abs/2601.10338) », arXiv, 15 janvier 2026.
+- Eurostat, « [Use of generative AI tools](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20251216-3) », 16 décembre 2025.
+- Eurostat, « [Use of artificial intelligence in enterprises](https://ec.europa.eu/eurostat/statistics-explained/index.php/Use_of_artificial_intelligence_in_enterprises) », données de décembre 2025.
+- Insee, « [Le taux d'usage de l'intelligence artificielle multiplié par trois entre 2023 et 2025](https://www.insee.fr/fr/statistiques/fichier/version-html/9025878/IP2120.pdf) », Insee Première n° 2120, juillet 2026.
+- ENISA, « [ENISA Threat Landscape 2026](https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf) », septembre 2026.
+- ANSSI, « [Panorama de la cybermenace 2025](https://cyber.gouv.fr/actualites/panorama-de-la-cybermenace-2025/) », 11 mars 2026.
+- Snyk, « [ToxicSkills](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/) », 5 février 2026.
+- Hasan et al., « [Model Context Protocol (MCP) at First Glance](https://arxiv.org/abs/2506.13538) », arXiv, version révisée en avril 2026.
+- Microsoft Security, « [Malicious AI assistant extensions harvest LLM chat histories](https://www.microsoft.com/en-us/security/blog/2026/03/05/malicious-ai-assistant-extensions-harvest-llm-chat-histories/) », 5 mars 2026.
+- ANSSI, « [Recommandations de sécurité pour un système d'IA générative](https://messervices.cyber.gouv.fr/documents-guides/Recommandations_de_s%C3%A9curit%C3%A9_pour_un_syst%C3%A8me_d_IA_g%C3%A9n%C3%A9rative.pdf) », avril 2024.
+- Anthropic, « [Agent Skills, Security considerations](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) », documentation officielle.
+
+</Sources>

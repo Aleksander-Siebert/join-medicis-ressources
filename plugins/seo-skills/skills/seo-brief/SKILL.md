@@ -2,19 +2,19 @@
 name: seo-brief
 description: >-
   Construit le plan validable d'un article ou d'une page avant toute
-  rédaction : six questions posées une à une (mot-clé et intention,
+  rédaction : six questions de cadrage à choix (mot-clé et intention,
   persona, offre, termes obligatoires, données produit, type de page), lecture
-  courte de la SERP et du type de page qu'elle récompense, champ sémantique de
-  20 à 30 vraies requêtes, cadre choisi (PAS, AIDA, MECE, pyramide inversée),
-  title, H1, H2 et H3 commentés, test MECE mesuré par script (requêtes non
-  couvertes, sections qui se recouvrent), grille face aux concurrents
-  (attendu, courant, distinctif, nos angles propres), gain d'information
-  tiré de reserve.md, E-E-A-T, liens internes, trous à compléter. Mode
-  « page existante » pour renforcer une page. Utilise-le pour « fais-moi un
-  plan », « brief SEO », « structure de l'article », « plan MECE »,
-  « améliore le plan de cette page ». Pas pour rédiger l'article
-  (/seo-write), choisir les mots-clés d'un site (/seo-keywords) ni analyser
-  une SERP en profondeur (/seo-serp). N'écrit rien sur le site.
+  courte de la SERP, champ sémantique de 20 à 30 vraies requêtes, cadre
+  choisi (PAS, AIDA, MECE, pyramide inversée), title, H1, H2 et H3 commentés,
+  test MECE mesuré par script (requêtes non couvertes, sections qui se
+  recouvrent), grille face aux concurrents, gain d'information tiré de
+  reserve.md, E-E-A-T, 5 à 9 liens internes ancrés sur le H1 de la cible,
+  longueur selon le besoin, trous à compléter. Mode « page existante » pour
+  renforcer une page. Utilise-le pour « fais-moi un plan », « brief SEO »,
+  « structure de l'article », « plan MECE », « améliore le plan de cette
+  page ». Pas pour rédiger l'article (/seo-write), choisir les mots-clés d'un
+  site (/seo-keywords) ni analyser une SERP en profondeur (/seo-serp).
+  N'écrit rien sur le site.
 ---
 
 # seo-brief
@@ -38,10 +38,13 @@ sait vraiment de Google, et le folklore à écarter).
    `python3 commun/garde_fou.py --texte "…"`. Un `REFUSÉ` arrête le plan et
    donne l'alternative ; un `ENCADRÉ` ajoute ses contraintes au plan.
 
-## 2. Les six questions, une à la fois
+## 2. Les six questions de cadrage, à choix
 
-Ne pose que celles auxquelles `site-context.md` ne répond pas, **une par
-message**, dans cet ordre :
+Ne pose que celles auxquelles le fichier de site et `site-context.md` ne
+répondent pas, dans cet ordre, **chacune avec des choix** et une réponse
+recommandée. Avec l'outil de questions à choix (claude.ai, Claude Code),
+regroupe-les par quatre au plus ; sans lui, une par message, avec une liste
+numérotée :
 
 1. Mot-clé principal, langue, intention dominante (informationnelle,
    commerciale, transactionnelle).
@@ -127,7 +130,11 @@ cadre français de la publicité comparative).
   requête qu'elle porte, une cible d'extrait optimisé si la SERP en montre
   un.
 - **Résumé en tête** (défaut : 3 lignes maximum, simple), prévu juste après
-  l'introduction.
+  l'introduction, si le fichier de site le veut (`resume`). Un encadré
+  imposé par le site (par exemple « L'essentiel en 5 points ») remplace le
+  résumé (`encadre_essentiel`).
+- **Pas de structure en étapes ni de checklist** sauf demande de
+  l'utilisateur ou format de la SERP qui l'exige (un tutoriel).
 - **Gain d'information** (obligatoire) : précisément ce que **cette** page
   apporte qu'aucune page lue ne donne, tiré de `reserve.md` ou de
   `site-context.md` §9 (cas réel, donnée propre, erreur vue en rendez-vous,
@@ -138,13 +145,17 @@ cadre français de la publicité comparative).
 - **E-E-A-T** : l'auteur (`site-context.md` §8) et sa preuve vérifiable, les
   sources officielles à citer par section, la date de mise à jour.
   Obligatoire en YMYL.
-- **Liens internes** : 3 à 5 vers les pages à pousser (ancre + section où le
-  placer), et la place de la page dans son cluster (pilier ou rayon).
+- **Liens internes** : 5 à 9 (réglage du site), chacun avec l'URL, le **H1
+  réel de la page cible** (lu en ligne, sinon « H1 non vérifié »), l'ancre
+  qui en découle et la section où le placer ; et la place de la page dans
+  son cluster (pilier ou rayon). Règles : `commun/regles.md` §7 ter.
 - **Règle de pertinence** : chaque section est une chose que **ce site** peut
   écrire avec crédibilité. On ne reprend pas la section d'un concurrent sur un
   service que le site ne vend pas.
-- **Longueur** : la préférence de `site-context.md` (défaut 1 000 à 1 500
-  mots), ajustée à ce que la SERP montre. Ce n'est pas une règle de Google.
+- **Longueur** : une cible dans la fourchette **800 à 1 500 mots, selon le
+  besoin** du lecteur et ce que la SERP montre (le fichier de site peut la
+  changer). Le brief la donne en chiffres, `/seo-write` la reprend avec
+  `--longueur`. Ce n'est pas une règle de Google.
 
 ## 7. Mesurer le plan
 
@@ -152,15 +163,17 @@ cadre français de la publicité comparative).
 (`requetes.txt`), puis :
 
 ```bash
-python3 scripts/couverture.py couvrir plan.md requetes.txt
+python3 scripts/couverture.py couvrir plan.md requetes.txt --synonymes synonymes.txt
 python3 scripts/couverture.py grille plan.md --concurrent a.md --concurrent b.md --concurrent c.md
 ```
 
-- **Non couvertes** : relis chacune (le script ne voit pas les synonymes).
-  Vraie absence → section ou H3 à créer, ou requête qui relève d'une autre
+- **Non couvertes** : relis chacune. Le script ne voit que les synonymes
+  qu'on lui donne (`--synonymes`, une ligne « terme = synonyme, synonyme »,
+  par exemple « contrat = formule, assurance santé »). Vraie absence → section ou H3 à créer, ou requête qui relève d'une autre
   page (cannibalisation : on la renvoie vers elle).
 - **Recouvrements** et **sections proches** : test « si je supprime l'une,
-  l'autre l'absorbe-t-elle ? ». Si oui, fusionne.
+  l'autre l'absorbe-t-elle ? ». Si oui, fusionne. La FAQ reprend
+  volontairement des requêtes du corps : ses recouvrements ne comptent pas.
 - **Grille** : un sous-thème **attendu** absent du plan s'ajoute ; un
   **distinctif** s'ajoute seulement s'il sert le lecteur ; un **angle propre**
   est le gain d'information à défendre.
@@ -186,7 +199,9 @@ COUVERTURE   22/24 requêtes · 0 recouvrement · 2 renvoyées à /prevoyance-in
 GRILLE       3 attendus couverts sur 3 · angle propre : « ce que nous voyons en rendez-vous »
 GAIN D'INFO  41% des demandes de prévoyance viennent d'indépendants de moins de 3 ans (CRM, S1 2026)
 E-E-A-T      Claire M., courtière (ORIAS) · sources : ameli.fr, service-public.fr, impots.gouv.fr
-LIENS        /mutuelle-independant/ (H2 4) · /prevoyance-independant/ (H2 6) · /devis/ (fin)
+LIENS        /prevoyance-independant/ · H1 « Prévoyance indépendant : … » (non vérifié) · ancre « prévoyance indépendant » · H2 6
+             … un lien par ligne, 5 à 9 (URL · H1 de la cible · ancre · section)
+LONGUEUR     1 200 mots (fourchette du pack 800-1 500, selon le besoin)
 À FOURNIR    {{à compléter}} plafond Madelin 2026 (source impots.gouv.fr) · tarifs (sur devis)
 Je rédige sur ce plan, ou tu veux changer quelque chose ?
 ```
