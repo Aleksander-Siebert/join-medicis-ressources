@@ -9,6 +9,8 @@
  * @param {Record<string, string>} d.branches nom de branche → sha
  * @param {Record<string, string|Uint8Array>} d.fichiers chemin → contenu
  * @param {Record<string, string>} [d.modes] chemin → mode (ex. 120000 pour un lien)
+ * @param {string} [d.licence] identifiant SPDX (MIT par défaut)
+ * @param {number} [d.etoiles] étoiles du dépôt
  * @param {boolean} [d.limite] simule la limite de l'API atteinte
  * @param {boolean} [d.tronque] simule un arbre tronqué par GitHub (très gros dépôt)
  */
@@ -41,7 +43,7 @@ export function fauxGitHub(d) {
     }
     const base = `/repos/${d.owner}/${d.repo}`;
     const chemin = decodeURIComponent(u.pathname);
-    if (chemin === base) return json({ default_branch: d.brancheParDefaut, private: false, license: { spdx_id: "MIT" } });
+    if (chemin === base) return json({ default_branch: d.brancheParDefaut, private: false, license: { spdx_id: d.licence || "MIT" }, stargazers_count: d.etoiles ?? 0 });
     if (chemin.startsWith(`${base}/commits/`)) {
       const ref = chemin.slice(`${base}/commits/`.length);
       const sha = d.branches[ref] || (Object.values(d.branches).includes(ref) ? ref : null);

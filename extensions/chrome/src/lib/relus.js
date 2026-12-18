@@ -1,0 +1,32 @@
+// Le Skill ouvert fait-il partie de ceux que Join Médicis a relus ?
+// Liste dans src/donnees/relus.js (produite depuis le code du site).
+
+import { RELUS } from "../donnees/relus.js";
+
+const RESSOURCES = "aleksander-siebert/join-medicis-ressources";
+
+/**
+ * @param {{owner: string, repo: string, dossier: string, sha: string}} skill
+ * @returns {null | {joinMedicis: boolean, fiche: string|null, commit: string|null, verifieLe: string|null, memeVersion: boolean}}
+ */
+export function trouverRelu({ owner, repo, dossier, sha }, liste = RELUS) {
+  const depot = `${owner}/${repo}`.toLowerCase();
+  const dedans = (d) => !d || dossier === d || dossier.startsWith(`${d}/`);
+  const r = liste.find((x) => x.depot.toLowerCase() === depot && dedans(x.dossier));
+  if (r) {
+    const commit = r.commit || null;
+    return {
+      joinMedicis: Boolean(r.joinMedicis),
+      fiche: r.fiche || null,
+      commit,
+      verifieLe: r.verifieLe || null,
+      memeVersion: Boolean(r.joinMedicis) || !commit || Boolean(sha && sha.startsWith(commit)),
+    };
+  }
+  // Tout Skill des packs du dépôt de ressources est un Skill Join Médicis,
+  // même sans fiche (pack en construction).
+  if (depot === RESSOURCES && dossier.startsWith("plugins/")) {
+    return { joinMedicis: true, fiche: null, commit: null, verifieLe: null, memeVersion: true };
+  }
+  return null;
+}

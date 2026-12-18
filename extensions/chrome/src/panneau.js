@@ -12,6 +12,7 @@ import { grouper, meilleur, libelleOutil } from "./lib/versions.js";
 import { FAMILLES } from "./lib/scanner.js";
 import { IA, VERIFIE_LE, GUIDE, BIBLIOTHEQUE } from "./donnees/ia.js";
 import { nombre } from "./lib/texte.js";
+import { trouverRelu } from "./lib/relus.js";
 
 const $ = (id) => document.getElementById(id);
 const ETATS = ["etat-hors-github", "etat-chargement", "etat-erreur", "etat-liste", "etat-rapport"];
@@ -54,6 +55,30 @@ function insecables(t) {
 function dateFr(iso) {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function dateCourte(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+}
+
+const COMPACT = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
+
+const logoIA = (ia) => el("img", { src: `logos/${ia.id}.svg`, alt: "", width: "20", height: "20", classe: `logo-${ia.id}` });
+
+/** Badge « Relu par Join Médicis » d'un Skill, ou null. */
+function badgeRelu(skill) {
+  const { adresse, resolution } = session;
+  const relu = trouverRelu({ owner: adresse.owner, repo: adresse.repo, dossier: skill.dossier, sha: resolution.sha });
+  if (!relu) return null;
+  return {
+    relu,
+    lien: el("a", {
+      classe: "badge-relu", href: relu.fiche || BIBLIOTHEQUE, target: "_blank", rel: "noopener",
+      texte: relu.joinMedicis ? "Skill Join Médicis" : "Relu par Join Médicis",
+      title: relu.fiche ? "Voir sa fiche sur joinmedicis.com" : "Voir la bibliothèque Join Médicis",
+    }),
+  };
 }
 
 async function lireStockage(cle) {
@@ -152,9 +177,13 @@ async function afficherListe(skills, horsDossier) {
   const { adresse } = session;
   const { groupes, tests } = grouper(skills);
   const exemplaires = groupes.reduce((n, g) => n + g.exemplaires.length, 0);
+  $("nom-depot").textContent = `${adresse.owner}/${adresse.repo}`;
+  const etoiles = session.resolution.etoiles;
+  $("etoiles-depot").hidden = !etoiles;
+  $("etoiles-depot").textContent = etoiles == null ? "" : `★ ${COMPACT.format(etoiles)}`;
   $("resume-liste").textContent = (horsDossier
-    ? `Aucun Skill dans ce dossier. ${nombre(groupes.length, "Skill")} ailleurs dans ${adresse.owner}/${adresse.repo}.`
-    : `${nombre(groupes.length, "Skill")} dans ${adresse.owner}/${adresse.repo}.`)
+    ? `Aucun Skill dans ce dossier. ${nombre(groupes.length, "Skill")} ailleurs dans le dépôt.`
+    : `${nombre(groupes.length, "Skill")} dans ce dépôt.`)
     + (session.tronque ? " Liste partielle : le dépôt est trop gros pour être lu en une fois ; ouvre le dossier du Skill s'il manque." : "")
     + " Choisis celui à installer :";
   $("details-liste").textContent = [
@@ -170,12 +199,16 @@ async function afficherListe(skills, horsDossier) {
     const routeur = choisi.routeur;
     const desc = el("span", { classe: "desc", texte: routeur ? "Sommaire d'un pack : à télécharger depuis la page du pack." : "" });
     if (!routeur) { descriptions.set(choisi, desc); aLire.push(choisi); }
+    const badge = badgeRelu(choisi);
     ul.append(el("li", {},
       el("button", { type: "button", onclick: () => analyser(choisi, { groupe: g, manuel: false }) },
-        el("span", { classe: "nom", texte: g.nom }),
-        el("span", { classe: "chemin", texte: choisi.dossier || "(racine du dépôt)" }),
-        g.exemplaires.length > 1 ? el("span", { classe: "versions", texte: `${g.exemplaires.length} variantes : ${resumeOutils(g.exemplaires)}` }) : null,
-        desc)));
+        el("span", { classe: "ligne-nom" },
+          el("span", { classe: "nom", texte: g.nom }),
+          badge ? el("span", { classe: "badge-relu", texte: badge.lien.textContent }) : null),
+        desc,
+        el("span", { classe: "meta" },
+          el("span", { texte: choisi.dossier || "racine du dépôt" }),
+          g.exemplaires.length > 1 ? el("span", { classe: "versions", texte: ` · ${g.exemplaires.length} variantes : ${resumeOutils(g.exemplaires)}` }) : null))));
   }
   montrer("etat-liste");
   // Descriptions : lues dans les SKILL.md (fichiers bruts, hors quota de l'API).
@@ -228,9 +261,9 @@ async function analyser(skill, { groupe, manuel }) {
 }
 
 const LIBELLES_VERDICT = {
-  "rien à signaler": ["rien", "Rien à signaler"],
-  "à lire": ["lire", "À lire avant d'installer"],
-  "à éviter": ["eviter", "À éviter, sauf si tu sais pourquoi"],
+  "rien à signaler": ["rien", "Rien à signaler", "Le scan n'a trouvé aucun signe connu de risque."],
+  "à lire": ["lire", "À lire", "Le scan a relevé des points à lire avant d'installer : voir « Sécurité »."],
+  "à éviter": ["eviter", "À éviter", "Le scan a relevé des signes de risque : à éviter, sauf si tu sais pourquoi."],
 };
 
 function afficherRapport(skill, r, avecRetour) {
@@ -238,27 +271,50 @@ function afficherRapport(skill, r, avecRetour) {
   $("retour").hidden = !avecRetour;
   $("nom-skill").textContent = r.nom || skill.nom;
   $("description-skill").textContent = r.description;
-  const lienSource = `https://github.com/${adresse.owner}/${adresse.repo}/tree/${resolution.sha}/${skill.dossier}`;
-  $("source").replaceChildren(el("a", { href: lienSource, target: "_blank", rel: "noopener", texte: `${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}` }));
-  $("version").textContent = `${resolution.ref} · commit ${resolution.sha.slice(0, 7)}${resolution.dateCommit ? ` du ${dateFr(resolution.dateCommit)}` : ""}`;
-  afficherExemplaires(skill);
-  $("licence").textContent = r.licence || resolution.licence || "non indiquée : vérifie les droits avant de partager ce Skill";
-  const inv = r.scan.inventaire;
-  $("contenu").textContent = `${nombre(inv.fichiers, "fichier")}, dont ${nombre(inv.scripts, "script")}${r.ecartes ? ` · ${nombre(r.ecartes, "fichier de dépôt écarté", "fichiers de dépôt écartés")}` : ""}`;
-  $("titre-outils").hidden = $("outils").hidden = !r.outilsPreautorises;
-  $("outils").textContent = r.outilsPreautorises || "";
+  $("description-skill").title = r.description;
 
-  const [classe, libelle] = LIBELLES_VERDICT[r.verdict];
+  const [classe, libelle, explication] = LIBELLES_VERDICT[r.verdict];
   const v = $("verdict");
   v.className = `verdict ${classe}`;
-  v.replaceChildren(el("span", { texte: `Scan de sécurité : ${libelle}` }),
-    el("p", { classe: "petit", texte: "Le scan cherche des signes connus (consignes cachées, texte invisible, secrets, code dangereux). Il ne garantit pas qu'un Skill est sûr : lis le SKILL.md." }));
+  v.textContent = libelle;
+  v.title = explication;
 
+  // Relu par Join Médicis
+  const badge = badgeRelu(skill);
+  $("ligne-relu").hidden = !badge;
+  if (badge) {
+    $("badge-relu").replaceWith(Object.assign(badge.lien, { id: "badge-relu" }));
+    const { relu } = badge;
+    $("relu-version").textContent = relu.memeVersion ? ""
+      : `relu au commit ${relu.commit.slice(0, 7)}${relu.verifieLe ? ` (${dateCourte(relu.verifieLe)})` : ""} : cette version a changé depuis`;
+  }
+
+  // Pastilles
+  const licence = r.licence || resolution.licence;
+  $("licence").textContent = licence ? `Licence ${licence}` : "Licence non indiquée";
+  $("licence").title = licence ? `Licence : ${licence}` : "Aucune licence indiquée : vérifie les droits avant de partager ce Skill.";
+  $("licence").classList.toggle("alerte", !licence);
+  const inv = r.scan.inventaire;
+  $("contenu").textContent = `${nombre(inv.fichiers, "fichier")} · ${inv.scripts ? nombre(inv.scripts, "script") : "sans script"}`;
+  $("contenu").title = r.ecartes ? `${nombre(r.ecartes, "fichier de dépôt écarté", "fichiers de dépôt écartés")} (.git, .github…)` : "";
+  $("etoiles").hidden = !resolution.etoiles; // ni inconnu ni zéro
+  $("etoiles").textContent = resolution.etoiles == null ? "" : `★ ${COMPACT.format(resolution.etoiles)}`;
+  $("etoiles").title = resolution.etoiles == null ? "" : `${resolution.etoiles} étoiles sur GitHub`;
+  $("maj").hidden = !resolution.dateCommit;
+  $("maj").textContent = resolution.dateCommit ? `Mis à jour le ${dateCourte(resolution.dateCommit)}` : "";
+  afficherExemplaires(skill);
+
+  // Contrôles de forme
+  $("controles").replaceChildren(...r.controle.constats.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
+
+  // Sécurité (repliée, ouverte d'office si « à éviter »)
   const details = $("details-scan");
   details.replaceChildren();
+  const resume = [];
   for (const [famille, titre] of Object.entries(FAMILLES)) {
     const liste = r.scan.constats[famille];
     if (!liste.length) continue;
+    resume.push(`${titre} (${liste.length})`);
     details.append(el("details", { classe: "famille" },
       el("summary", { texte: `${titre} (${liste.length})` }),
       el("ul", {}, ...liste.slice(0, 30).map((x) => el("li", { texte: `${x.ou} · ${x.regle}` })),
@@ -269,12 +325,24 @@ function afficherRapport(skill, r, avecRetour) {
       el("summary", { texte: `Adresses web citées (${r.scan.domaines.length})` }),
       el("ul", {}, ...r.scan.domaines.slice(0, 40).map((d) => el("li", { texte: d })))));
   }
+  $("resume-scan").textContent = resume.length ? `· ${resume.join(", ")}` : "· rien à signaler";
+  $("repli-scan").open = r.verdict === "à éviter";
 
-  const controles = $("controles");
-  controles.replaceChildren(...r.controle.constats.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
+  // Aperçu du SKILL.md (texte brut, jamais interprété)
+  const texte = r.texteSkill || "";
+  $("apercu").textContent = texte.length > 20000 ? `${texte.slice(0, 20000)}\n…` : texte;
+  $("repli-apercu").open = false;
+
+  // Source et version
+  const lienSource = `https://github.com/${adresse.owner}/${adresse.repo}/tree/${resolution.sha}/${skill.dossier}`;
+  $("source").replaceChildren(el("a", { href: lienSource, target: "_blank", rel: "noopener", texte: `${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}` }));
+  $("version").textContent = `${resolution.ref} · commit ${resolution.sha.slice(0, 7)}${resolution.dateCommit ? ` du ${dateFr(resolution.dateCommit)}` : ""}`;
+  $("titre-outils").hidden = $("outils").hidden = !r.outilsPreautorises;
+  $("outils").textContent = r.outilsPreautorises || "";
+  $("titre-empreinte").hidden = $("empreinte").hidden = true;
+  $("empreinte").textContent = "";
 
   $("etapes").hidden = true;
-  $("empreinte").textContent = "";
   $("choix-ia").hidden = !r.ok;
   if (r.ok) construireChoixIA(r);
   montrer("etat-rapport");
@@ -282,33 +350,45 @@ function afficherRapport(skill, r, avecRetour) {
 
 // --- Choix de l'IA, téléchargement, étapes --------------------------------
 
-/** Exemplaires d'un même Skill (un par outil) : liste de choix dans la fiche. */
+/** Exemplaires d'un même Skill (un par outil) : liste de choix dans la carte. */
 function afficherExemplaires(skill) {
   const exemplaires = session.groupe?.exemplaires || [skill];
   const plusieurs = exemplaires.length > 1;
-  $("titre-exemplaire").hidden = $("exemplaire").hidden = !plusieurs;
-  if (!plusieurs) return;
-  const liste = el("select", { "aria-label": "Variante du Skill" },
-    ...exemplaires.map((s) => {
-      const libelle = libelleOutil(s.dossier);
-      const option = el("option", { value: s.skillMd, texte: `${libelle || "dossier du dépôt"} · ${s.dossier}` });
-      if (s === skill) option.selected = true;
-      return option;
-    }));
+  $("ligne-variante").hidden = !plusieurs;
+  if (!plusieurs) { $("exemplaire").replaceChildren(); return; }
+  const liste = el("select", {
+    "aria-label": "Variante du Skill",
+    title: `${exemplaires.length} variantes, une par outil : celle de l'outil le plus proche de ton IA est prise d'office.`,
+  }, ...exemplaires.map((s) => {
+    const libelle = libelleOutil(s.dossier);
+    const option = el("option", { value: s.skillMd, texte: `${libelle || "dossier du dépôt"} · ${s.dossier}` });
+    if (s === skill) option.selected = true;
+    return option;
+  }));
   liste.addEventListener("change", () => {
     const choisi = exemplaires.find((s) => s.skillMd === liste.value);
     if (choisi) analyser(choisi, { groupe: session.groupe, manuel: true });
   });
-  $("exemplaire").replaceChildren(liste,
-    el("p", { classe: "petit", texte: `${exemplaires.length} variantes, une par outil : celle de l'outil le plus proche de ton IA est prise d'office.` }));
+  $("exemplaire").replaceChildren(liste);
+}
+
+/** Pastille de compatibilité d'une IA : ✓, !, ✕ ou ?. */
+function compatibilite(r, ia) {
+  const constats = verifierPourIA(r.paquet, ia);
+  const pire = ["bloquant", "attention", "info"].find((n) => constats.some((c) => c.niveau === n));
+  const [classe, signe, defaut] = {
+    bloquant: ["bloque", "✕", ""], attention: ["attention", "!", ""], info: ["inconnu", "?", ""],
+  }[pire] || ["ok", "✓", "Compatible : rien à signaler pour cette IA."];
+  const titre = constats.map((c) => c.message).join(" ") || defaut;
+  return el("span", { classe: `compat ${classe}`, texte: signe, title: titre, "aria-label": titre });
 }
 
 function construireChoixIA(r) {
   const groupe = document.querySelector(".boutons-ia");
   groupe.replaceChildren(...IA.map((ia) => el("button", {
-    type: "button", role: "radio", "aria-checked": "false", "data-ia": ia.id, texte: ia.nom,
+    type: "button", role: "radio", "aria-checked": "false", "data-ia": ia.id,
     onclick: () => choisirIA(ia.id),
-  })));
+  }, logoIA(ia), el("span", { classe: "nom-ia", texte: ia.nom }), compatibilite(r, ia))));
   const avertir = r.verdict === "à éviter";
   $("confiance").hidden = !avertir;
   $("case-confiance").checked = false;
@@ -364,6 +444,7 @@ function telecharger() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   $("empreinte").textContent = `${r.nom}.zip · ${Math.max(1, Math.round(r.zip.length / 1024))} Ko · SHA-256 ${r.empreinte}`;
+  $("titre-empreinte").hidden = $("empreinte").hidden = false;
   afficherEtapes(ia);
   // Le ZIP est parti : on ouvre la page où le déposer.
   ouvrirIA(ia);
@@ -371,6 +452,8 @@ function telecharger() {
 
 function afficherEtapes(ia) {
   $("titre-etapes").textContent = `Importer dans ${ia.nom}`;
+  $("logo-etapes").src = `logos/${ia.id}.svg`;
+  $("logo-etapes").className = `logo-${ia.id}`;
   $("liste-etapes").replaceChildren(...ia.etapes.map((e) => el("li", { texte: insecables(e) })));
   $("notes-ia").replaceChildren(...ia.notes.map((n) => el("li", { texte: insecables(n) })));
   $("ouvrir-ia").textContent = `Rouvrir la page d'import de ${ia.nom}`;
@@ -385,6 +468,7 @@ function afficherEtapes(ia) {
 
 function brancher() {
   $("lien-bibliotheque").href = BIBLIOTHEQUE;
+  $("logos-accueil").replaceChildren(...IA.map((ia) => el("span", {}, logoIA(ia), ia.nom)));
   $("lien-guide").href = GUIDE;
   $("reessayer").addEventListener("click", () => charger(true));
   $("retour").addEventListener("click", () => afficherListe(session.affiches.length ? session.affiches : session.skills, session.horsDossier));

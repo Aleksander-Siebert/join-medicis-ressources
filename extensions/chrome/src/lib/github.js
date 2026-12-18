@@ -64,7 +64,12 @@ export function creerGitHub({ http = globalThis.fetch.bind(globalThis), jeton = 
   async function depot(owner, repo) {
     const info = await api(`/repos/${owner}/${repo}`);
     if (!info) throw new ErreurGitHub("Dépôt introuvable : il est peut-être privé ou a été renommé.", 404);
-    return { brancheParDefaut: info.default_branch, prive: Boolean(info.private), licence: info.license?.spdx_id || null };
+    return {
+      brancheParDefaut: info.default_branch,
+      prive: Boolean(info.private),
+      licence: info.license?.spdx_id && info.license.spdx_id !== "NOASSERTION" ? info.license.spdx_id : null,
+      etoiles: Number.isInteger(info.stargazers_count) ? info.stargazers_count : null,
+    };
   }
 
   /** Commit d'une référence (branche, étiquette ou empreinte), ou null. */

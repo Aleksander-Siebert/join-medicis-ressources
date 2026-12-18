@@ -25,6 +25,7 @@ if (CAPTURES) mkdirSync(CAPTURES, { recursive: true });
 
 const SHA = "a".repeat(40);
 const config = {
+  etoiles: 128000,
   owner: "exemple",
   repo: "skills-demo",
   brancheParDefaut: "main",
@@ -70,6 +71,12 @@ for (const [dossier, libelle] of Object.entries(VARIANTES)) {
 fichiersVariantes["skills/autre-demo/SKILL.md"] = "---\nname: autre-demo\ndescription: Un autre Skill.\n---\n";
 const depotVariantes = fauxGitHub({ owner: "exemple", repo: "multi-outils", brancheParDefaut: "main", branches: { main: SHA }, fichiers: fichiersVariantes });
 
+// Un Skill d'un pack Join Médicis : badge « Skill Join Médicis » attendu.
+const depotJoinMedicis = fauxGitHub({
+  owner: "Aleksander-Siebert", repo: "join-medicis-ressources", brancheParDefaut: "main", branches: { main: SHA },
+  fichiers: { "plugins/seo-skills/skills/seo-demo/SKILL.md": "---\nname: seo-demo\ndescription: Démo SEO.\n---\n\nCorps.\n" },
+});
+
 const dossierProfil = mkdtempSync(join(tmpdir(), "profil-ext-"));
 const dossierSortie = mkdtempSync(join(tmpdir(), "sortie-ext-"));
 const contexte = await chromium.launchPersistentContext(dossierProfil, {
@@ -93,7 +100,7 @@ await contexte.route(/^https?:\/\//, async (route) => {
   demandes.push(url);
   const hote = new URL(url).hostname;
   if (hote === "api.github.com" || hote === "raw.githubusercontent.com") {
-    const source = url.includes("/multi-outils") ? depotVariantes : depot;
+    const source = url.includes("/multi-outils") ? depotVariantes : url.includes("/join-medicis-ressources") ? depotJoinMedicis : depot;
     const rep = limite
       ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
       : await source.http(url);
@@ -149,6 +156,8 @@ try {
     await page.waitForFunction(() => [...document.querySelectorAll("#liste-skills .desc")].every((d) => d.textContent));
     const desc = await page.locator("#liste-skills li", { hasText: "demo-propre" }).locator(".desc").textContent();
     assert.equal(desc, "Résume un brief marketing en cinq points. À utiliser pour un brief, pas pour un contrat.");
+    assert.equal(await page.locator("#nom-depot").textContent(), "exemple/skills-demo");
+    assert.match(await page.locator("#etoiles-depot").textContent(), /^★ 128\s?k$/);
     await capture("2-liste");
   });
 
@@ -158,9 +167,23 @@ try {
     assert.equal(await page.locator("#nom-skill").textContent(), "demo-propre");
     assert.match(await page.locator("#verdict").getAttribute("class"), /\brien\b/);
     assert.match(await page.locator("#version").textContent(), /^main · commit aaaaaaa du 18 décembre 2026$/);
-    assert.equal(await page.locator("#licence").textContent(), "MIT");
-    assert.match(await page.locator("#contenu").textContent(), /^3 fichiers, dont 1 script/);
-    assert.equal(await page.locator(".boutons-ia button[aria-checked=true]").textContent(), "Claude");
+    assert.equal(await page.locator("#licence").textContent(), "Licence MIT");
+    assert.equal(await page.locator("#contenu").textContent(), "3 fichiers · 1 script");
+    assert.match(await page.locator("#etoiles").textContent(), /^★ 128\s?k$/);
+    assert.equal(await page.locator("#maj").textContent(), "Mis à jour le 18 déc. 2026");
+    assert.equal(await page.locator("#verdict").textContent(), "Rien à signaler");
+    assert.equal(await page.locator("#ligne-relu").isVisible(), false);
+    assert.equal(await page.locator(".boutons-ia button[aria-checked=true] .nom-ia").textContent(), "Claude");
+    // Logos chargés, compatibilité : Claude ✓, Mistral ? (scripts non documentés).
+    const logos = await page.locator(".boutons-ia img").evaluateAll((imgs) => imgs.map((i) => i.naturalWidth > 0));
+    assert.deepEqual(logos, [true, true, true, true]);
+    assert.equal(await page.locator('.boutons-ia [data-ia="claude"] .compat').textContent(), "✓");
+    assert.equal(await page.locator('.boutons-ia [data-ia="mistral"] .compat').textContent(), "?");
+    // Police des titres chargée depuis l'extension.
+    assert.equal(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('20px "IM Fell English"'); }), true);
+    // Aperçu du SKILL.md replié, lisible.
+    assert.equal(await page.locator("#repli-apercu").evaluate((d) => d.open), false);
+    assert.match(await page.locator("#apercu").textContent(), /# Démo propre/);
     assert.equal(await page.locator("#telecharger").isEnabled(), true);
     await capture("3-rapport-propre");
   });
@@ -208,6 +231,8 @@ try {
     const familles = await page.locator("#details-scan summary").allTextContents();
     assert.ok(familles.some((f) => f.startsWith("Consignes suspectes")), familles.join(" | "));
     assert.ok(familles.some((f) => f.startsWith("Code dangereux")), familles.join(" | "));
+    assert.equal(await page.locator("#verdict").textContent(), "À éviter");
+    assert.equal(await page.locator("#repli-scan").evaluate((d) => d.open), true);
     assert.equal(await page.locator("#confiance").isVisible(), true);
     assert.equal(await page.locator("#telecharger").isEnabled(), false);
     await page.locator("#case-confiance").check();
@@ -255,8 +280,8 @@ try {
     await page.goto(panneau("https://github.com/exemple/multi-outils"));
     await page.locator("#etat-liste").waitFor({ state: "visible" });
     assert.deepEqual(await page.locator("#liste-skills .nom").allTextContents(), ["outil-demo", "autre-demo"]);
-    assert.equal(await page.locator("#liste-skills .versions").textContent(), "5 variantes : format commun, Claude Code, Gemini CLI, Mistral Vibe…");
-    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans exemple/multi-outils. Choisis celui à installer :");
+    assert.equal(await page.locator("#liste-skills .versions").textContent(), " · 5 variantes : format commun, Claude Code, Gemini CLI, Mistral Vibe…");
+    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans ce dépôt. Choisis celui à installer :");
     assert.match(await page.locator("#details-liste").textContent(), /1 copie de test ignorée\.$/);
     await page.waitForFunction(() => document.querySelector("#liste-skills .desc").textContent);
     assert.equal(await page.locator("#liste-skills .desc").first().textContent(), "Variante Claude Code.");
@@ -272,7 +297,7 @@ try {
     assert.ok(options.every((o) => !o.includes("tests/")), options.join(" | "));
     await page.locator(".boutons-ia button", { hasText: "Gemini" }).click();
     await page.waitForFunction(() => document.querySelector("#description-skill").textContent === "Variante Gemini CLI.");
-    assert.equal(await page.locator(".boutons-ia button[aria-checked=true]").textContent(), "Gemini");
+    assert.equal(await page.locator(".boutons-ia button[aria-checked=true] .nom-ia").textContent(), "Gemini");
     await page.locator(".boutons-ia button", { hasText: "ChatGPT" }).click();
     await page.waitForFunction(() => document.querySelector("#description-skill").textContent === "Variante format commun.");
     await capture("9-rapport-variante");
@@ -313,6 +338,30 @@ try {
     assert.equal(await panneauOnglet.locator("#etat-rapport").isVisible(), true);
     assert.equal(await panneauOnglet.locator("#nom-skill").textContent(), "demo-propre");
     for (const p of [github, panneauOnglet, ia]) await p.close();
+  });
+
+  await etape("Skill d'un pack Join Médicis : badge et lien vers la fiche", async () => {
+    await page.goto(panneau("https://github.com/Aleksander-Siebert/join-medicis-ressources"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#badge-relu").textContent(), "Skill Join Médicis");
+    assert.equal(await page.locator("#badge-relu").getAttribute("href"), "https://joinmedicis.com/ressources/skills/seo-skills");
+    await capture("10-badge-join-medicis");
+  });
+
+  await etape("mode sombre : rapport lisible, logos visibles", async () => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto(panneau("https://github.com/exemple/skills-demo/tree/main/skills/demo-propre"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    const fond = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    assert.equal(fond, "rgb(20, 19, 17)");
+    await capture("11-sombre");
+    await page.emulateMedia({ colorScheme: "light" });
+  });
+
+  await etape("accueil : logos des quatre IA", async () => {
+    await page.goto(panneau("https://example.com/"));
+    await page.locator("#etat-hors-github").waitFor({ state: "visible" });
+    assert.deepEqual(await page.locator("#logos-accueil span").allTextContents(), ["Claude", "ChatGPT", "Gemini", "Mistral (Vibe)"]);
   });
 
   await etape("aucune erreur JavaScript dans le panneau", async () => {

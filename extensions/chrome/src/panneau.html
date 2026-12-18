@@ -8,28 +8,38 @@
   <script type="module" src="panneau.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Installer un Skill</h1>
-    <p class="sous-titre">par Join Médicis · gratuit, sans compte, rien n'est envoyé</p>
+  <header class="entete">
+    <img src="../icones/icone-48.png" alt="" class="marque" width="30" height="30">
+    <div>
+      <h1 class="serif">Installer un Skill</h1>
+      <p class="sous-titre">par Join Médicis · gratuit, sans compte</p>
+    </div>
   </header>
 
   <main>
-    <section id="etat-hors-github" class="etat" hidden>
-      <p>Ouvre sur GitHub le dépôt ou le dossier d'un Skill (un dossier qui contient un fichier <code>SKILL.md</code>), puis reviens ici.</p>
-      <p><a id="lien-bibliotheque" target="_blank" rel="noopener">Parcourir les Skills relus par Join Médicis</a></p>
+    <section id="etat-hors-github" class="etat accueil" hidden>
+      <h2 class="serif">De GitHub à ton IA, en trois clics</h2>
+      <ol class="parcours">
+        <li><strong>Ouvre un Skill sur GitHub</strong><span>un dépôt ou un dossier qui contient un fichier <code>SKILL.md</code></span></li>
+        <li><strong>Vérifie-le</strong><span>scan de sécurité, licence, version figée</span></li>
+        <li><strong>Installe-le</strong><span>le ZIP au bon format, puis la page d'import de ton IA s'ouvre</span></li>
+      </ol>
+      <div class="logos-ia" id="logos-accueil" aria-label="IA prises en charge"></div>
+      <a id="lien-bibliotheque" class="bouton secondaire" target="_blank" rel="noopener">Parcourir les Skills relus par Join Médicis</a>
     </section>
 
-    <section id="etat-chargement" class="etat" hidden>
+    <section id="etat-chargement" class="etat chargement" hidden>
       <p id="texte-chargement" role="status">Lecture du dépôt…</p>
       <progress id="barre" max="1" value="0" hidden></progress>
     </section>
 
     <section id="etat-erreur" class="etat" hidden>
       <p id="texte-erreur" class="erreur" role="alert"></p>
-      <button type="button" id="reessayer">Réessayer</button>
+      <button type="button" id="reessayer" class="bouton secondaire">Réessayer</button>
     </section>
 
     <section id="etat-liste" class="etat" hidden>
+      <p class="depot"><span id="nom-depot"></span><span id="etoiles-depot" class="pastille discrete" hidden></span></p>
       <p id="resume-liste"></p>
       <p id="details-liste" class="petit"></p>
       <ul id="liste-skills" class="liste"></ul>
@@ -37,43 +47,77 @@
 
     <section id="etat-rapport" class="etat" hidden>
       <button type="button" id="retour" class="lien" hidden>← Tous les Skills du dépôt</button>
-      <h2 id="nom-skill"></h2>
-      <p id="description-skill" class="description"></p>
-      <dl class="fiche">
-        <dt>Source</dt><dd id="source"></dd>
-        <dt id="titre-exemplaire" hidden>Variante</dt><dd id="exemplaire" hidden></dd>
-        <dt>Version figée</dt><dd id="version"></dd>
-        <dt>Licence</dt><dd id="licence"></dd>
-        <dt>Contenu</dt><dd id="contenu"></dd>
-        <dt id="titre-outils" hidden>Outils pré-autorisés</dt><dd id="outils" hidden></dd>
-      </dl>
 
-      <div id="verdict" class="verdict"></div>
-      <div id="details-scan"></div>
+      <article class="carte carte-skill">
+        <div class="tete-carte">
+          <h2 id="nom-skill" class="serif"></h2>
+          <span id="verdict" class="verdict"></span>
+        </div>
+        <p id="ligne-relu" class="relu" hidden><a id="badge-relu" class="badge-relu" target="_blank" rel="noopener"></a><span id="relu-version" class="petit"></span></p>
+        <p id="description-skill" class="description"></p>
+        <ul class="pastilles">
+          <li id="licence" class="pastille"></li>
+          <li id="contenu" class="pastille"></li>
+          <li id="etoiles" class="pastille" hidden></li>
+          <li id="maj" class="pastille" hidden></li>
+        </ul>
+        <div id="ligne-variante" class="variante" hidden>
+          <span class="etiquette">Variante</span>
+          <div id="exemplaire"></div>
+        </div>
+      </article>
+
       <div id="controles"></div>
 
-      <div id="choix-ia" hidden>
-        <h3>Pour quelle IA ?</h3>
+      <div class="replis replis-securite">
+        <details id="repli-scan">
+          <summary>Sécurité <span id="resume-scan" class="resume"></span></summary>
+          <p class="petit">Le scan cherche des signes connus (consignes cachées, texte invisible, secrets, code dangereux). Il ne garantit pas qu'un Skill est sûr : lis le SKILL.md.</p>
+          <div id="details-scan"></div>
+        </details>
+      </div>
+
+      <section id="choix-ia" hidden>
+        <h3 class="serif">Pour quelle IA ?</h3>
         <div class="boutons-ia" role="radiogroup" aria-label="IA"></div>
         <div id="controles-ia"></div>
         <label id="confiance" class="confiance" hidden>
           <input type="checkbox" id="case-confiance">
           J'ai lu les alertes et je fais confiance à ce Skill.
         </label>
-        <button type="button" id="telecharger" class="principal" disabled>Télécharger le ZIP</button>
-        <p id="empreinte" class="petit"></p>
-      </div>
+        <button type="button" id="telecharger" class="bouton principal" disabled>Télécharger le ZIP</button>
+      </section>
 
-      <div id="etapes" hidden>
-        <h3 id="titre-etapes"></h3>
+      <section id="etapes" class="carte etapes" hidden>
+        <h3 class="titre-etapes serif"><img id="logo-etapes" alt="" width="20" height="20"><span id="titre-etapes"></span></h3>
         <ol id="liste-etapes"></ol>
         <div class="actions">
-          <button type="button" id="ouvrir-ia" class="principal"></button>
-          <button type="button" id="copier-skill">Copier le SKILL.md</button>
+          <button type="button" id="ouvrir-ia" class="bouton secondaire"></button>
+          <button type="button" id="copier-skill" class="bouton secondaire">Copier le SKILL.md</button>
         </div>
-        <ul id="notes-ia" class="petit"></ul>
         <p class="petit">Étapes vérifiées le <span id="date-verif"></span> · <a id="guide-ia" target="_blank" rel="noopener">guide complet</a></p>
-        <details class="petit"><summary>Sources</summary><ul id="sources-ia"></ul></details>
+        <details class="aide petit">
+          <summary>La page ne s'ouvre pas ou l'import bloque ?</summary>
+          <ul id="notes-ia" class="notes"></ul>
+          <p>Sources :</p>
+          <ul id="sources-ia" class="notes"></ul>
+        </details>
+      </section>
+
+      <div class="replis">
+        <details id="repli-apercu">
+          <summary>Aperçu du SKILL.md</summary>
+          <pre id="apercu"></pre>
+        </details>
+        <details id="repli-source">
+          <summary>Source et version</summary>
+          <dl class="fiche">
+            <dt>Source</dt><dd id="source"></dd>
+            <dt>Version figée</dt><dd id="version"></dd>
+            <dt id="titre-outils" hidden>Outils pré-autorisés</dt><dd id="outils" hidden></dd>
+            <dt id="titre-empreinte" hidden>ZIP téléchargé</dt><dd id="empreinte" hidden></dd>
+          </dl>
+        </details>
       </div>
     </section>
   </main>
@@ -84,10 +128,10 @@
       <label for="jeton">Jeton GitHub (facultatif)</label>
       <input type="password" id="jeton" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
       <p class="petit">Utile seulement si GitHub limite les consultations. Crée un jeton « fine-grained » sans aucune permission : il suffit pour lire les dépôts publics. Il reste dans ce navigateur.</p>
-      <button type="button" id="enregistrer-jeton">Enregistrer</button>
+      <button type="button" id="enregistrer-jeton" class="bouton secondaire">Enregistrer</button>
       <span id="jeton-ok" class="petit" role="status"></span>
     </details>
-    <p class="petit"><a id="lien-guide" target="_blank" rel="noopener">Comment installer un Skill sur ton IA</a></p>
+    <a id="lien-guide" class="petit" target="_blank" rel="noopener">Comment installer un Skill sur ton IA</a>
   </footer>
 </body>
 </html>

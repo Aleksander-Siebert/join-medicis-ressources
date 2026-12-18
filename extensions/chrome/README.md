@@ -5,7 +5,7 @@ Mistral (Vibe)** sans ligne de commande. Ouvre le dépôt sur GitHub, clique
 sur l'icône : l'extension trouve le Skill, le scanne, construit le ZIP au
 bon format et te montre où l'importer.
 
-Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.1.1, en
+Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.2.0, en
 test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
 
 ## Ce qu'elle fait
@@ -44,6 +44,27 @@ test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
    bouton qui télécharge le ZIP et ouvre la page d'import de l'IA dans un
    nouvel onglet. Le panneau garde les étapes datées à l'écran pendant que
    tu importes, et propose la copie du `SKILL.md` pour Mistral.
+
+## À quoi ressemble le panneau
+
+Aux couleurs et aux polices du site joinmedicis.com (crème, encre, vert
+forêt ; titres en IM Fell English, incluse dans l'extension), en clair et
+en sombre selon le réglage du système. Un rapport tient sur un écran :
+
+- **la carte du Skill** : nom, verdict du scan en pastille, description,
+  licence, nombre de fichiers et de scripts, étoiles du dépôt et date de
+  la dernière modification (lues dans les requêtes GitHub déjà faites),
+  variante choisie ;
+- **le badge « Relu par Join Médicis »** (ou « Skill Join Médicis ») pour les
+  Skills de la bibliothèque, avec le lien vers leur fiche ; si le Skill a
+  changé depuis la relecture, le commit relu est indiqué. La liste vient du
+  code du site (`outils/maj-relus.mjs`) ;
+- **les quatre IA en tuiles**, avec leur logo et leur compatibilité :
+  ✓ rien à signaler, ! à vérifier (ex. scripts qui ont besoin d'Internet
+  pour Gemini), ✕ refusé (trop de fichiers ou trop lourd), ? non documenté ;
+- **repliés** : le détail du scan (ouvert d'office si le Skill est « À
+  éviter »), l'aperçu du `SKILL.md` en texte brut, la source et la version
+  figée.
 
 Le scan cherche des signes connus. Il ne prouve pas qu'un Skill est sûr :
 lis le `SKILL.md` et les scripts avant d'installer un Skill d'un auteur que
@@ -135,8 +156,8 @@ lues le 18 décembre 2026.
 
 ```
 cd extensions/chrome
-npm test                    # 35 tests (bibliothèques et manifeste), Node 22, sans dépendance
-node tests/navigateur.mjs   # 17 étapes dans Chromium (Playwright requis)
+npm test                    # 40 tests (bibliothèques et manifeste), Node 22, sans dépendance
+node tests/navigateur.mjs   # 20 étapes dans Chromium (Playwright requis)
 ```
 
 `tests/navigateur.mjs` charge l'extension dans Chromium, sert de faux
@@ -144,7 +165,8 @@ dépôts GitHub et bloque tout autre appel (proxy fermé), puis parcourt tout
 le chemin : page hors GitHub, liste, rapport, téléchargement, ouverture du
 ZIP par Python et de la page d'import de l'IA, Skill piégé, très gros
 dépôt, limite de l'API, variantes par outil, onglets réels (le panneau suit
-GitHub et garde le rapport sur l'onglet de l'IA), largeur du panneau.
+GitHub et garde le rapport sur l'onglet de l'IA), logos et police chargés,
+badge « Skill Join Médicis », mode sombre, largeur du panneau.
 `CAPTURES=dossier` enregistre les captures d'écran.
 
 Essai sur données réelles (18 décembre 2026), sur ce dépôt : 58 Skills
@@ -165,6 +187,9 @@ extensions/chrome/
 │   ├── arriere-plan.js      ouvre le panneau au clic sur l'icône
 │   ├── panneau.html/.css/.js
 │   ├── donnees/ia.js        étapes, limites et sources des 4 IA, datées
+│   ├── donnees/relus.js     Skills relus par Join Médicis (produit par outils/maj-relus.mjs)
+│   ├── logos/               logos des IA (Lobe Icons, MIT)
+│   ├── polices/             IM Fell English (OFL), police des titres
 │   └── lib/
 │       ├── github.js        adresse, branche, commit, arbre, fichiers bruts
 │       ├── decouvrir.js     trouve les SKILL.md, repère les sommaires de pack
@@ -174,8 +199,10 @@ extensions/chrome/
 │       ├── scanner.js       scan de sécurité
 │       ├── zip.js           ZIP déterministe, CRC-32, SHA-256
 │       ├── paquet.js        télécharge, contrôle, scanne, construit le ZIP
+│       ├── relus.js         reconnaît un Skill relu par Join Médicis
 │       └── texte.js         accord en nombre
 ├── icones/                  produites par outils/icones.py
+├── outils/                  icones.py, maj-relus.mjs
 └── tests/
 ```
 

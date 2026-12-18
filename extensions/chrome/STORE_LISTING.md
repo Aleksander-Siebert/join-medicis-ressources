@@ -70,6 +70,12 @@ adresse e-mail de Join Médicis)
 
 ## Visuels ([règles](https://developer.chrome.com/docs/webstore/images))
 
+Les logos de Claude, ChatGPT, Gemini et Mistral apparaissent dans le
+panneau pour désigner chaque IA. Ils ne vont ni dans l'icône de
+l'extension ni dans la petite vignette. Avant de publier, relire ce que
+les règles du Chrome Web Store disent des marques d'autrui dans les
+captures d'écran [à vérifier].
+
 | Visuel | Règle | État |
 |---|---|---|
 | Icône 128 × 128, PNG, dans le paquet | dessin de 96 × 96 et 16 pixels transparents de chaque côté | fait : `icones/icone-128.png` (produite par `outils/icones.py`) |
