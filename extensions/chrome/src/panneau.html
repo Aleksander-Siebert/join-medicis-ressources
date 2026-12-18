@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installer un Skill</title>
+  <link rel="stylesheet" href="panneau.css">
+  <script type="module" src="panneau.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Installer un Skill</h1>
+    <p class="sous-titre">par Join Médicis · gratuit, sans compte, rien n'est envoyé</p>
+  </header>
+
+  <main>
+    <section id="etat-hors-github" class="etat" hidden>
+      <p>Ouvre sur GitHub le dépôt ou le dossier d'un Skill (un dossier qui contient un fichier <code>SKILL.md</code>), puis reviens ici.</p>
+      <p><a id="lien-bibliotheque" target="_blank" rel="noopener">Parcourir les Skills relus par Join Médicis</a></p>
+    </section>
+
+    <section id="etat-chargement" class="etat" hidden>
+      <p id="texte-chargement" role="status">Lecture du dépôt…</p>
+      <progress id="barre" max="1" value="0" hidden></progress>
+    </section>
+
+    <section id="etat-erreur" class="etat" hidden>
+      <p id="texte-erreur" class="erreur" role="alert"></p>
+      <button type="button" id="reessayer">Réessayer</button>
+    </section>
+
+    <section id="etat-liste" class="etat" hidden>
+      <p id="resume-liste"></p>
+      <ul id="liste-skills" class="liste"></ul>
+    </section>
+
+    <section id="etat-rapport" class="etat" hidden>
+      <button type="button" id="retour" class="lien" hidden>← Tous les Skills du dépôt</button>
+      <h2 id="nom-skill"></h2>
+      <p id="description-skill" class="description"></p>
+      <dl class="fiche">
+        <dt>Source</dt><dd id="source"></dd>
+        <dt>Version figée</dt><dd id="version"></dd>
+        <dt>Licence</dt><dd id="licence"></dd>
+        <dt>Contenu</dt><dd id="contenu"></dd>
+        <dt id="titre-outils" hidden>Outils pré-autorisés</dt><dd id="outils" hidden></dd>
+      </dl>
+
+      <div id="verdict" class="verdict"></div>
+      <div id="details-scan"></div>
+      <div id="controles"></div>
+
+      <div id="choix-ia" hidden>
+        <h3>Pour quelle IA ?</h3>
+        <div class="boutons-ia" role="radiogroup" aria-label="IA"></div>
+        <div id="controles-ia"></div>
+        <label id="confiance" class="confiance" hidden>
+          <input type="checkbox" id="case-confiance">
+          J'ai lu les alertes et je fais confiance à ce Skill.
+        </label>
+        <button type="button" id="telecharger" class="principal" disabled>Télécharger le ZIP</button>
+        <p id="empreinte" class="petit"></p>
+      </div>
+
+      <div id="etapes" hidden>
+        <h3 id="titre-etapes"></h3>
+        <ol id="liste-etapes"></ol>
+        <div class="actions">
+          <button type="button" id="ouvrir-ia" class="principal"></button>
+          <button type="button" id="copier-skill">Copier le SKILL.md</button>
+        </div>
+        <ul id="notes-ia" class="petit"></ul>
+        <p class="petit">Étapes vérifiées le <span id="date-verif"></span> · <a id="guide-ia" target="_blank" rel="noopener">guide complet</a></p>
+        <details class="petit"><summary>Sources</summary><ul id="sources-ia"></ul></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <details>
+      <summary>Réglages</summary>
+      <label for="jeton">Jeton GitHub (facultatif)</label>
+      <input type="password" id="jeton" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <p class="petit">Utile seulement si GitHub limite les consultations. Crée un jeton « fine-grained » sans aucune permission : il suffit pour lire les dépôts publics. Il reste dans ce navigateur.</p>
+      <button type="button" id="enregistrer-jeton">Enregistrer</button>
+      <span id="jeton-ok" class="petit" role="status"></span>
+    </details>
+    <p class="petit"><a id="lien-guide" target="_blank" rel="noopener">Comment installer un Skill sur ton IA</a></p>
+  </footer>
+</body>
+</html>

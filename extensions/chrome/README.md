@@ -1,0 +1,169 @@
+# Installer un Skill · extension Chrome
+
+Un Skill trouvé sur GitHub, installé dans **Claude, ChatGPT, Gemini ou
+Mistral (Vibe)** sans ligne de commande. Ouvre le dépôt sur GitHub, clique
+sur l'icône : l'extension trouve le Skill, le scanne, construit le ZIP au
+bon format et te montre où l'importer.
+
+Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.1.0, en
+test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
+
+## Ce qu'elle fait
+
+1. **Trouve les Skills** d'une page GitHub (dépôt, dossier ou fichier) : tout
+   dossier qui contient un `SKILL.md`, à n'importe quelle profondeur, y
+   compris la structure `plugins/<pack>/skills/<nom>/` des plugins Claude
+   Code. Un dépôt à plusieurs Skills donne une liste avec leurs descriptions.
+2. **Fige la version** : la branche réelle du dépôt (pas toujours `main`,
+   y compris une branche dont le nom contient `/`), le commit exact et sa
+   date. Tous les fichiers sont lus à ce commit.
+3. **Affiche la fiche** : source, licence du dépôt, nombre de fichiers et de
+   scripts, outils pré-autorisés (`allowed-tools`).
+4. **Contrôle le format** selon la spécification Agent Skills : nom (corrigé
+   s'il ne suit pas la règle, dossier du ZIP renommé), description présente
+   et de 1 024 caractères au plus, un seul `SKILL.md` par Skill, liens
+   symboliques écartés, fichiers cités mais absents. Le sommaire d'un pack
+   (`claude-ai/SKILL.md` des packs Join Médicis) est reconnu et refusé seul.
+5. **Scanne le contenu** : texte invisible, consignes suspectes (en anglais
+   et en français), secrets oubliés, code dangereux, scripts qui accèdent à
+   Internet, fichiers binaires, adresses web citées. Verdict « Rien à
+   signaler », « À lire » ou « À éviter » ; dans ce dernier cas, le
+   téléchargement demande de cocher « J'ai lu les alertes ».
+6. **Construit le ZIP** dans le navigateur : un seul dossier au nom du
+   Skill, `SKILL.md` en tête, fichiers de dépôt écartés (`.git/`,
+   `.github/`, `.claude-plugin/`, `__pycache__/`, `.DS_Store`). Son empreinte
+   SHA-256 s'affiche après le téléchargement.
+7. **Guide l'import** dans l'IA choisie : limites vérifiées, étapes datées,
+   bouton pour ouvrir l'IA, copie du `SKILL.md` pour Mistral.
+
+Le scan cherche des signes connus. Il ne prouve pas qu'un Skill est sûr :
+lis le `SKILL.md` et les scripts avant d'installer un Skill d'un auteur que
+tu ne connais pas.
+
+## Les quatre IA (vérifié le 18 décembre 2026)
+
+| IA | Ce qu'elle importe | Limites contrôlées | Scripts |
+|---|---|---|---|
+| Claude | ZIP dont le dossier porte le nom du Skill | 200 fichiers au plus (observation Join Médicis, la page d'aide ne donne pas de chiffre) | exécutés, si l'exécution de code est activée |
+| ChatGPT | ZIP ou dossier | aucune publiée | exécutés ; scan d'OpenAI à l'import |
+| Gemini | `SKILL.md`, dossier ou ZIP, sur le web | 100 Mo | exécutés sans accès à Internet : l'extension signale les scripts qui en ont besoin |
+| Mistral (Vibe) | ZIP par « Importer » ; sinon `SKILL.md` collé dans « Nouveau skill » | aucune publiée | exécution non documentée |
+
+Sources : pages d'aide officielles lues le 18 décembre 2026 et guides
+Join Médicis faits sur captures d'écran (12 et 20 novembre 2026). Chaque
+source est liée dans le panneau, sous les étapes, et listée dans
+[`src/donnees/ia.js`](src/donnees/ia.js). L'aide ChatGPT réserve les Skills
+à certaines offres professionnelles ; Join Médicis les utilise avec l'offre
+Plus (constaté le 18 décembre 2026).
+
+Les interfaces changent vite (le chemin d'import de Claude a changé en
+novembre 2026). Si une étape ne correspond plus, le lien « guide complet »
+du panneau mène au guide tenu à jour sur joinmedicis.com.
+
+## L'installer (mode développeur)
+
+1. Télécharge ce dépôt (bouton « Code », puis « Download ZIP ») et
+   décompresse-le, ou clone-le.
+2. Dans Chrome, ouvre `chrome://extensions` et active le « Mode
+   développeur » (en haut à droite).
+3. Clique « Charger l'extension non empaquetée » et choisis le dossier
+   `extensions/chrome`.
+4. Épingle l'icône « Installer un Skill » dans la barre d'outils.
+5. Sur une page GitHub, clique l'icône : le panneau latéral s'ouvre.
+
+Chrome 116 ou plus récent.
+
+## Ce qu'elle voit, ce qu'elle envoie
+
+| Permission | Pourquoi |
+|---|---|
+| `sidePanel` | afficher le panneau latéral |
+| `storage` | garder dans ce navigateur la dernière IA choisie et le jeton GitHub facultatif |
+| `https://github.com/*` | lire l'adresse de l'onglet GitHub ouvert, et seulement celle-là |
+| `https://api.github.com/*` | branche par défaut, commit, licence et liste des fichiers du dépôt |
+| `https://raw.githubusercontent.com/*` | télécharger les fichiers du Skill au commit figé |
+
+- Aucun accès aux pages des IA ni aux autres sites : l'extension ne lit
+  pas l'adresse d'un onglet hors de GitHub.
+- Aucun script injecté dans les pages, aucun code téléchargé.
+- Aucune donnée envoyée à Join Médicis ni à un tiers : pas de compte, pas de
+  mesure d'audience. Seul GitHub est contacté.
+- L'import dans l'IA, c'est toi qui le fais : l'extension ne se connecte à
+  aucun compte.
+
+**Le jeton GitHub (facultatif).** Sans compte, l'API de GitHub accepte 60
+requêtes par heure et par adresse IP ; avec un jeton, 5 000 par heure
+(documentation GitHub, lue le 18 décembre 2026). Chaque dépôt ouvert coûte
+trois requêtes à l'API (une de plus par essai quand le nom de la branche
+contient `/`) ; les fichiers eux-mêmes passent par
+`raw.githubusercontent.com`. Si la limite est atteinte, crée un jeton
+« fine-grained » sans aucune permission (« Tokens always include read-only
+access to all public repositories on GitHub », dit GitHub) et colle-le dans
+« Réglages ». Il reste dans ce navigateur et n'est envoyé qu'à
+`api.github.com`.
+
+Sources : [limites de l'API REST](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api),
+[jetons d'accès personnels](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens),
+lues le 18 décembre 2026.
+
+## Limites
+
+- Pensée pour les dépôts **publics**.
+- Un très gros dépôt peut dépasser ce que GitHub renvoie en une fois : ouvre
+  alors directement le dossier du Skill.
+- Un Skill de plus de 600 fichiers ou 150 Mo est refusé : c'est presque
+  toujours un dépôt entier, pas un Skill.
+- Les liens symboliques ne sont pas suivis (ils sont signalés).
+- Pas de version Firefox ni Safari : le panneau latéral utilise une API
+  propre à Chrome.
+
+## Essais
+
+```
+cd extensions/chrome
+npm test                    # 28 tests (bibliothèques et manifeste), Node 22, sans dépendance
+node tests/navigateur.mjs   # 12 étapes dans Chromium (Playwright requis)
+```
+
+`tests/navigateur.mjs` charge l'extension dans Chromium, sert un faux dépôt
+GitHub (aucun appel réseau réel) et parcourt tout le chemin : page hors
+GitHub, liste, rapport, téléchargement, ouverture du ZIP par Python,
+Skill piégé, très gros dépôt, limite de l'API, largeur du panneau. `CAPTURES=dossier`
+enregistre les captures d'écran.
+
+Essai sur données réelles (18 décembre 2026), sur ce dépôt : 58 Skills
+trouvés sur 1 969 entrées ; le ZIP de `seo-write` contient ses 17 fichiers
+et rien d'autre ; les deux lignes de `linkedin-human` relevées par le scan
+(caractères invisibles dans les scripts qui les retirent) sont celles que
+le scan du site joinmedicis.com relève aussi.
+
+## Comment elle est rangée
+
+```
+extensions/chrome/
+├── manifest.json
+├── src/
+│   ├── arriere-plan.js      ouvre le panneau au clic sur l'icône
+│   ├── panneau.html/.css/.js
+│   ├── donnees/ia.js        étapes, limites et sources des 4 IA, datées
+│   └── lib/
+│       ├── github.js        adresse, branche, commit, arbre, fichiers bruts
+│       ├── decouvrir.js     trouve les SKILL.md, repère les sommaires de pack
+│       ├── frontmatter.js   lit l'en-tête YAML d'un SKILL.md
+│       ├── valider.js       règles Agent Skills et limites de chaque IA
+│       ├── scanner.js       scan de sécurité
+│       ├── zip.js           ZIP déterministe, CRC-32, SHA-256
+│       └── paquet.js        télécharge, contrôle, scanne, construit le ZIP
+├── icones/                  produites par outils/icones.py
+└── tests/
+```
+
+## À venir
+
+- Publication sur le Chrome Web Store : la fiche est prête dans
+  [`STORE_LISTING.md`](STORE_LISTING.md).
+- Gemini dans Chrome (`chrome://skills`) comme cinquième cible
+  [à vérifier].
+- Un dépôt open source à part si l'outil trouve son public.
+
+Crédits : [CREDITS.md](CREDITS.md). Licence : [MIT](LICENSE).
