@@ -5,7 +5,7 @@ Mistral (Vibe)** sans ligne de commande. Ouvre le dépôt sur GitHub, clique
 sur l'icône : l'extension trouve le Skill, le scanne, construit le ZIP au
 bon format et te montre où l'importer.
 
-Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.1.0, en
+Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.1.1, en
 test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
 
 ## Ce qu'elle fait
