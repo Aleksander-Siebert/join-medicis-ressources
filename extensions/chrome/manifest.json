@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Installer un Skill (Join Médicis)",
   "short_name": "Installer un Skill",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Installe un Skill de GitHub dans Claude, ChatGPT, Gemini ou Mistral : scan de sécurité, ZIP prêt à importer, étapes guidées.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "storage"],

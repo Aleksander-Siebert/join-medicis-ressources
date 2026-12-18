@@ -358,10 +358,27 @@ try {
     await page.emulateMedia({ colorScheme: "light" });
   });
 
-  await etape("accueil : logos des quatre IA", async () => {
+  await etape("accueil : logos des quatre IA, lien vers le site, contenu centré", async () => {
     await page.goto(panneau("https://example.com/"));
     await page.locator("#etat-hors-github").waitFor({ state: "visible" });
     assert.deepEqual(await page.locator("#logos-accueil span").allTextContents(), ["Claude", "ChatGPT", "Gemini", "Mistral (Vibe)"]);
+    assert.equal(await page.locator("#lien-site").getAttribute("href"), "https://joinmedicis.com/");
+    assert.equal(await page.locator(".entete .sous-titre").textContent(), "par Join Médicis");
+    // Le bloc d'accueil est centré verticalement entre l'en-tête et le pied,
+    // le pied est collé en bas de l'écran.
+    const g = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { entete: r("header").bottom, pied: r("footer").top, basPied: r("footer").bottom, haut: r("#etat-hors-github").top, bas: r("#etat-hors-github").bottom, h: innerHeight };
+    });
+    assert.ok(Math.abs((g.haut - g.entete) - (g.pied - g.bas)) < 40, JSON.stringify(g));
+    assert.ok(Math.abs(g.basPied - g.h) < 2, JSON.stringify(g));
+    await capture("12-accueil-centre");
+    // Panneau élargi : colonne centrée de 560 px au plus.
+    await page.setViewportSize({ width: 800, height: 900 });
+    const marges = await page.evaluate(() => { const r = document.querySelector("main").getBoundingClientRect(); return [r.left, innerWidth - r.right, r.width]; });
+    assert.ok(Math.abs(marges[0] - marges[1]) < 2 && marges[2] <= 560, JSON.stringify(marges));
+    await capture("13-panneau-large");
+    await page.setViewportSize({ width: 400, height: 900 });
   });
 
   await etape("aucune erreur JavaScript dans le panneau", async () => {
