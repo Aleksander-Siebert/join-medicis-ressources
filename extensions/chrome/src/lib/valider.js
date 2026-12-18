@@ -2,6 +2,8 @@
 // Skills (agentskills.io) et règles d'import des IA, lues aux pages
 // officielles (dates dans src/donnees/ia.js).
 
+import { nombre } from "./texte.js";
+
 const NOM_VALIDE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Nom conforme proposé à partir d'un nom quelconque. */
@@ -89,7 +91,7 @@ export function valider({ frontmatter, dossier, fichiers, imbriques = [], liens 
   }
   if (liens.length) {
     c.push(constat("attention", "liens-symboliques",
-      `${liens.length} lien(s) symbolique(s) ignoré(s) : ${liens.slice(0, 3).join(", ")}.`));
+      `${nombre(liens.length, "lien symbolique ignoré", "liens symboliques ignorés")} : ${liens.slice(0, 3).join(", ")}.`));
   }
 
   // Fichiers cités par le SKILL.md mais absents du dossier.
@@ -102,7 +104,7 @@ export function valider({ frontmatter, dossier, fichiers, imbriques = [], liens 
   const manquants = [...cites].filter((p) => !presents.has(p) && ![...presents].some((x) => x.startsWith(`${p.replace(/\/$/, "")}/`)));
   if (manquants.length) {
     c.push(constat("attention", "fichiers-cites-absents",
-      `Le SKILL.md cite ${manquants.length} fichier(s) absent(s) du dossier (${manquants.slice(0, 3).join(", ")}) : le Skill risque de ne pas marcher seul.`));
+      `Le SKILL.md cite ${nombre(manquants.length, "fichier absent", "fichiers absents")} du dossier (${manquants.slice(0, 3).join(", ")}) : le Skill risque de ne pas marcher seul.`));
   }
 
   return { constats: c, nomFinal, renommerDansSkillMd };
@@ -124,10 +126,10 @@ export function verifierPourIA(paquet, ia) {
   }
   if (ia.scripts === "sans-internet" && paquet.scriptsReseau > 0) {
     c.push(constat("attention", "scripts-reseau",
-      `${ia.nom} n'exécute pas les scripts qui accèdent à Internet : ${paquet.scriptsReseau} script(s) concerné(s).`));
+      `${ia.nom} n'exécute pas les scripts qui accèdent à Internet : ${nombre(paquet.scriptsReseau, "script concerné", "scripts concernés")}.`));
   }
   if (ia.scripts === "non-documente" && paquet.scripts > 0) {
-    c.push(constat("info", "scripts-inconnus", `${ia.nom} ne documente pas l'exécution des scripts : ${paquet.scripts} script(s) dans le Skill.`));
+    c.push(constat("info", "scripts-inconnus", `${ia.nom} ne documente pas l'exécution des scripts : ${nombre(paquet.scripts, "script")} dans le Skill.`));
   }
   return c;
 }

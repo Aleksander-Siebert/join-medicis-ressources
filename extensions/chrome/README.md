@@ -13,7 +13,14 @@ test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
 1. **Trouve les Skills** d'une page GitHub (dépôt, dossier ou fichier) : tout
    dossier qui contient un `SKILL.md`, à n'importe quelle profondeur, y
    compris la structure `plugins/<pack>/skills/<nom>/` des plugins Claude
-   Code. Un dépôt à plusieurs Skills donne une liste avec leurs descriptions.
+   Code. Un dépôt à plusieurs Skills donne une liste avec leurs descriptions ;
+   un dépôt qui n'en a qu'un ouvre directement son rapport.
+   Un Skill publié en plusieurs variantes, une par outil (`.claude/`,
+   `.agents/`, `.gemini/`, `.vibe/`…), tient sur une seule ligne : la
+   variante de l'outil le plus proche de ton IA est prise d'office (Claude
+   Code pour Claude, le format commun `.agents/` pour ChatGPT, Gemini CLI
+   pour Gemini, Mistral Vibe pour Mistral), et la fiche permet d'en choisir
+   une autre. Les copies de test (`tests/`, `fixtures/`…) sont écartées.
 2. **Fige la version** : la branche réelle du dépôt (pas toujours `main`,
    y compris une branche dont le nom contient `/`), le commit exact et sa
    date. Tous les fichiers sont lus à ce commit.
@@ -33,8 +40,10 @@ test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
    Skill, `SKILL.md` en tête, fichiers de dépôt écartés (`.git/`,
    `.github/`, `.claude-plugin/`, `__pycache__/`, `.DS_Store`). Son empreinte
    SHA-256 s'affiche après le téléchargement.
-7. **Guide l'import** dans l'IA choisie : limites vérifiées, étapes datées,
-   bouton pour ouvrir l'IA, copie du `SKILL.md` pour Mistral.
+7. **Guide l'import** dans l'IA choisie : limites vérifiées, puis un seul
+   bouton qui télécharge le ZIP et ouvre la page d'import de l'IA dans un
+   nouvel onglet. Le panneau garde les étapes datées à l'écran pendant que
+   tu importes, et propose la copie du `SKILL.md` pour Mistral.
 
 Le scan cherche des signes connus. Il ne prouve pas qu'un Skill est sûr :
 lis le `SKILL.md` et les scripts avant d'installer un Skill d'un auteur que
@@ -48,6 +57,11 @@ tu ne connais pas.
 | ChatGPT | ZIP ou dossier | aucune publiée | exécutés ; scan d'OpenAI à l'import |
 | Gemini | `SKILL.md`, dossier ou ZIP, sur le web | 100 Mo | exécutés sans accès à Internet : l'extension signale les scripts qui en ont besoin |
 | Mistral (Vibe) | ZIP par « Importer » ; sinon `SKILL.md` collé dans « Nouveau skill » | aucune publiée | exécution non documentée |
+
+Pages ouvertes après le téléchargement : `claude.ai/plugins/new/upload`
+(relevée par Join Médicis le 18 décembre 2026), `chatgpt.com/skills`,
+`gemini.google.com/customize/skills` et `chat.mistral.ai/skills` (liens
+« Télécharger et importer » du site joinmedicis.com, 20 novembre 2026).
 
 Sources : pages d'aide officielles lues le 18 décembre 2026 et guides
 Join Médicis faits sur captures d'écran (12 et 20 novembre 2026). Chaque
@@ -121,21 +135,26 @@ lues le 18 décembre 2026.
 
 ```
 cd extensions/chrome
-npm test                    # 28 tests (bibliothèques et manifeste), Node 22, sans dépendance
-node tests/navigateur.mjs   # 12 étapes dans Chromium (Playwright requis)
+npm test                    # 35 tests (bibliothèques et manifeste), Node 22, sans dépendance
+node tests/navigateur.mjs   # 17 étapes dans Chromium (Playwright requis)
 ```
 
-`tests/navigateur.mjs` charge l'extension dans Chromium, sert un faux dépôt
-GitHub (aucun appel réseau réel) et parcourt tout le chemin : page hors
-GitHub, liste, rapport, téléchargement, ouverture du ZIP par Python,
-Skill piégé, très gros dépôt, limite de l'API, largeur du panneau. `CAPTURES=dossier`
-enregistre les captures d'écran.
+`tests/navigateur.mjs` charge l'extension dans Chromium, sert de faux
+dépôts GitHub et bloque tout autre appel (proxy fermé), puis parcourt tout
+le chemin : page hors GitHub, liste, rapport, téléchargement, ouverture du
+ZIP par Python et de la page d'import de l'IA, Skill piégé, très gros
+dépôt, limite de l'API, variantes par outil, onglets réels (le panneau suit
+GitHub et garde le rapport sur l'onglet de l'IA), largeur du panneau.
+`CAPTURES=dossier` enregistre les captures d'écran.
 
 Essai sur données réelles (18 décembre 2026), sur ce dépôt : 58 Skills
 trouvés sur 1 969 entrées ; le ZIP de `seo-write` contient ses 17 fichiers
 et rien d'autre ; les deux lignes de `linkedin-human` relevées par le scan
 (caractères invisibles dans les scripts qui les retirent) sont celles que
-le scan du site joinmedicis.com relève aussi.
+le scan du site joinmedicis.com relève aussi. Sur `pbakaus/impeccable`
+(commit e27f603) : 26 `SKILL.md`, une seule ligne de 22 variantes, 4 copies
+de test écartées ; chaque IA reçoit sa variante (62 à 68 fichiers), verdict
+« À lire » pour des scripts qui accèdent à Internet, signalés pour Gemini.
 
 ## Comment elle est rangée
 
@@ -149,11 +168,13 @@ extensions/chrome/
 │   └── lib/
 │       ├── github.js        adresse, branche, commit, arbre, fichiers bruts
 │       ├── decouvrir.js     trouve les SKILL.md, repère les sommaires de pack
+│       ├── versions.js      regroupe les variantes d'un Skill, choisit celle de l'IA
 │       ├── frontmatter.js   lit l'en-tête YAML d'un SKILL.md
 │       ├── valider.js       règles Agent Skills et limites de chaque IA
 │       ├── scanner.js       scan de sécurité
 │       ├── zip.js           ZIP déterministe, CRC-32, SHA-256
-│       └── paquet.js        télécharge, contrôle, scanne, construit le ZIP
+│       ├── paquet.js        télécharge, contrôle, scanne, construit le ZIP
+│       └── texte.js         accord en nombre
 ├── icones/                  produites par outils/icones.py
 └── tests/
 ```

@@ -3,6 +3,11 @@
 // français) et les pages d'aide officielles (souvent en anglais). Les
 // interfaces changent vite : quand les deux divergent, l'étape donne le
 // chemin vu en capture, puis l'autre chemin. Chaque fiche porte ses dates.
+//
+// `importer` : page ouverte juste après le téléchargement, là où l'on dépose
+// le ZIP. Claude : adresse relevée par Join Médicis le 18 décembre 2026 ;
+// les trois autres : liens « Télécharger et importer » du site joinmedicis.com
+// (src/lib/skill-install.ts, 20 novembre 2026). À retester régulièrement.
 
 export const VERIFIE_LE = "2026-12-18";
 
@@ -11,14 +16,14 @@ export const IA = [
     id: "claude",
     nom: "Claude",
     page: "https://claude.ai/plugins",
+    importer: "https://claude.ai/plugins/new/upload",
     guide: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-claude",
     etapes: [
-      "Dans Claude, ouvre « Plug-ins » dans la barre latérale, puis l'onglet « Skills ».",
-      "Clique « Ajouter », puis « Importer un plug-in » (interface anglaise : « Add », puis « Upload plugin »).",
-      "Choisis le ZIP téléchargé.",
+      "La page d'import de Claude vient de s'ouvrir : choisis le ZIP téléchargé (dossier Téléchargements).",
       "L'exécution de code doit être activée : les Skills en ont besoin.",
     ],
     notes: [
+      "Si la page ne s'ouvre pas : « Plug-ins » dans la barre latérale, onglet « Skills », « Ajouter », puis « Importer un plug-in » (interface anglaise : « Add », puis « Upload plugin »).",
       "Ancienne interface : « Personnaliser », onglet « Skills », bouton « + Ajouter ».",
       "Le dossier du ZIP porte le nom du champ name : Claude refuse le ZIP sinon.",
     ],
@@ -27,6 +32,7 @@ export const IA = [
     limites: { fichiers: 200 },
     scripts: "oui",
     sources: [
+      { libelle: "Page d'import, relevée par Join Médicis le 18 décembre 2026", url: "https://claude.ai/plugins/new/upload" },
       { libelle: "Guide Join Médicis, capture du 20 novembre 2026", url: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-claude" },
       { libelle: "Aide Claude, lue le 18 décembre 2026", url: "https://support.claude.com/en/articles/12512180-use-skills-in-claude" },
       { libelle: "Documentation Claude, lue le 18 décembre 2026", url: "https://claude.com/docs/skills/how-to" },
@@ -36,9 +42,10 @@ export const IA = [
     id: "chatgpt",
     nom: "ChatGPT",
     page: "https://chatgpt.com/",
+    importer: "https://chatgpt.com/skills",
     guide: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-chatgpt",
     etapes: [
-      "Dans ChatGPT, ouvre « Personnaliser » dans la barre latérale, puis « Skills ». Selon ton interface, la page peut se trouver dans « Plugins », onglet « Skills ».",
+      "La page Skills de ChatGPT vient de s'ouvrir. Sinon : « Personnaliser » (ou « Plugins ») dans la barre latérale, puis « Skills ».",
       "Clique « Ajouter », puis « Importer depuis votre ordinateur ».",
       "Choisis le ZIP téléchargé.",
       "ChatGPT analyse le Skill avant de l'activer : il peut le marquer « Needs Review » ou « Blocked ».",
@@ -57,14 +64,15 @@ export const IA = [
     id: "gemini",
     nom: "Gemini",
     page: "https://gemini.google.com/",
+    importer: "https://gemini.google.com/customize/skills",
     guide: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-gemini",
     etapes: [
-      "Ouvre Gemini dans le navigateur : l'import n'existe que sur le web.",
-      "Clique « Personnaliser » dans la barre latérale (sinon « Plus », puis « Personnaliser »), puis l'onglet « Compétences ».",
+      "La page « Compétences » de Gemini vient de s'ouvrir. Sinon : « Personnaliser » dans la barre latérale (ou « Plus », puis « Personnaliser »), onglet « Compétences ».",
       "Clique « Créer », puis « Importer », et choisis le ZIP téléchargé.",
+      "Vérifie la compétence, puis clique « Créer ».",
     ],
     notes: [
-      "Réservé aux comptes de 18 ans et plus.",
+      "Import sur le web seulement, pour les comptes de 18 ans et plus.",
       "Les scripts qui ont besoin d'Internet ne fonctionnent pas dans Gemini.",
     ],
     limites: { octets: 100 * 1024 * 1024 },
@@ -78,9 +86,10 @@ export const IA = [
     id: "mistral",
     nom: "Mistral (Vibe)",
     page: "https://chat.mistral.ai/",
+    importer: "https://chat.mistral.ai/skills",
     guide: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-mistral",
     etapes: [
-      "Dans Vibe (chat.mistral.ai), reste dans l'onglet « Work », puis ouvre « Contexte » et « Skills ».",
+      "La page Skills de Vibe vient de s'ouvrir. Sinon : onglet « Work », puis « Contexte » et « Skills ».",
       "Clique « Importer » et choisis le ZIP téléchargé.",
       "Si « Importer » n'apparaît pas : « Nouveau skill », puis colle le SKILL.md (bouton « Copier le SKILL.md »). Les fichiers annexes ne suivent pas.",
     ],

@@ -8,13 +8,25 @@ import { decouvrir, selectionner } from "./lib/decouvrir.js";
 import { lireFrontmatter } from "./lib/frontmatter.js";
 import { preparer } from "./lib/paquet.js";
 import { verifierPourIA } from "./lib/valider.js";
+import { grouper, meilleur, libelleOutil } from "./lib/versions.js";
 import { FAMILLES } from "./lib/scanner.js";
 import { IA, VERIFIE_LE, GUIDE, BIBLIOTHEQUE } from "./donnees/ia.js";
+import { nombre } from "./lib/texte.js";
 
 const $ = (id) => document.getElementById(id);
 const ETATS = ["etat-hors-github", "etat-chargement", "etat-erreur", "etat-liste", "etat-rapport"];
 
-let session = { cle: null, adresse: null, resolution: null, github: null, skills: [], liste: [], resultat: null, skill: null, ia: null };
+let session = nouvelleSession();
+let iaId = "claude"; // dernière IA choisie, gardée d'un dépôt à l'autre
+
+function nouvelleSession(cle = null) {
+  return {
+    cle, adresse: null, resolution: null, github: null, tronque: false,
+    skills: [], nbSkills: 0, affiches: [], horsDossier: false, // Skills de la liste affichée
+    groupe: null, skill: null, versionManuelle: false, resultat: null, ia: null, bloqueIA: false,
+    cache: new Map(), // résultats déjà calculés, par SKILL.md
+  };
+}
 let chargementEnCours = null;
 
 function montrer(id) {
@@ -73,13 +85,14 @@ async function charger(force = false) {
   const url = await urlCourante();
   const adresse = lireAdresse(url);
   if (!adresse) {
-    session.cle = null;
-    montrer("etat-hors-github");
+    // Onglet hors GitHub, souvent l'IA où l'on importe le ZIP : on garde
+    // le rapport et les étapes à l'écran.
+    if (!session.cle) montrer("etat-hors-github");
     return;
   }
   const cle = `${adresse.owner}/${adresse.repo}/${adresse.type}/${adresse.reste.join("/")}`;
   if (!force && cle === session.cle) return;
-  session = { ...session, cle, adresse, resultat: null, skill: null };
+  session = { ...nouvelleSession(cle), adresse };
   $("texte-chargement").textContent = `Lecture de ${adresse.owner}/${adresse.repo}…`;
   $("barre").hidden = true;
   montrer("etat-chargement");
@@ -89,7 +102,7 @@ async function charger(force = false) {
     const { entrees, tronque } = await github.arbre(adresse.owner, adresse.repo, resolution.sha);
     if (session.cle !== cle) return; // l'utilisateur a changé de page entre-temps
     const skills = decouvrir(entrees, adresse.repo);
-    session = { ...session, github, resolution, skills, tronque };
+    session = { ...session, github, resolution, skills, tronque, nbSkills: grouper(skills).groupes.length };
     if (!skills.length) {
       erreur(tronque
         ? "Ce dépôt est trop gros pour être lu en une fois. Ouvre directement le dossier du Skill."
@@ -98,9 +111,21 @@ async function charger(force = false) {
     }
     const choix = selectionner(skills, resolution.chemin);
     if (choix.mode === "un") {
-      await analyser(choix.skills[0], false);
+      // Dossier ouvert à la main : on respecte cet exemplaire.
+      const skill = choix.skills[0];
+      await analyser(skill, { groupe: groupeDe(skill), manuel: true });
     } else {
-      await afficherListe(choix.skills.length ? choix.skills : skills, !choix.skills.length);
+      const affiches = choix.skills.length ? choix.skills : skills;
+      const { groupes } = grouper(affiches);
+      if (groupes.length === 1 && choix.skills.length) {
+        // Un seul Skill ici (éventuellement en plusieurs variantes) : rapport
+        // direct. Les autres variantes du dépôt restent au choix ; dans un
+        // sous-dossier (ex. .claude/), sa variante est respectée.
+        const choisi = meilleur(groupes[0].exemplaires, iaId);
+        await analyser(choisi, { groupe: groupeDe(choisi), manuel: Boolean(resolution.chemin) });
+      } else {
+        await afficherListe(affiches, !choix.skills.length);
+      }
     }
   } catch (e) {
     if (session.cle === cle) erreur(e.message || "Erreur inattendue.");
@@ -109,38 +134,59 @@ async function charger(force = false) {
 
 // --- Liste des Skills d'un dépôt ------------------------------------------
 
+/** Groupe (exemplaires du même Skill) qui contient ce Skill. */
+function groupeDe(skill) {
+  const { groupes } = grouper(session.skills);
+  return groupes.find((g) => g.exemplaires.includes(skill)) || { cle: skill.dossier, nom: skill.nom, exemplaires: [skill] };
+}
+
+function resumeOutils(exemplaires) {
+  const libelles = [...new Set(exemplaires.map((s) => libelleOutil(s.dossier) || "dossier du dépôt"))];
+  return libelles.length > 4 ? `${libelles.slice(0, 4).join(", ")}…` : libelles.join(", ");
+}
+
 async function afficherListe(skills, horsDossier) {
-  session.liste = skills;
+  session.affiches = skills;
+  session.horsDossier = horsDossier;
+  session.skill = null;
   const { adresse } = session;
-  $("resume-liste").textContent = horsDossier
-    ? `Aucun Skill dans ce dossier. ${skills.length} Skill(s) ailleurs dans ${adresse.owner}/${adresse.repo} :`
-    : `${skills.length} Skill(s) dans ${adresse.owner}/${adresse.repo}. Choisis celui à installer :`;
-  if (session.tronque) {
-    $("resume-liste").textContent += " (liste partielle : le dépôt est trop gros pour être lu en une fois ; ouvre le dossier du Skill s'il manque)";
-  }
+  const { groupes, tests } = grouper(skills);
+  const exemplaires = groupes.reduce((n, g) => n + g.exemplaires.length, 0);
+  $("resume-liste").textContent = (horsDossier
+    ? `Aucun Skill dans ce dossier. ${nombre(groupes.length, "Skill")} ailleurs dans ${adresse.owner}/${adresse.repo}.`
+    : `${nombre(groupes.length, "Skill")} dans ${adresse.owner}/${adresse.repo}.`)
+    + (session.tronque ? " Liste partielle : le dépôt est trop gros pour être lu en une fois ; ouvre le dossier du Skill s'il manque." : "")
+    + " Choisis celui à installer :";
+  $("details-liste").textContent = [
+    exemplaires > groupes.length ? "Ce dépôt publie ses Skills en plusieurs variantes, une par outil : la plus adaptée à ton IA est prise d'office." : "",
+    tests ? `${nombre(tests, "copie de test ignorée", "copies de test ignorées")}.` : "",
+  ].filter(Boolean).join(" ");
   const ul = $("liste-skills");
   ul.replaceChildren();
   const descriptions = new Map();
-  for (const s of skills) {
-    const desc = el("span", { classe: "desc", texte: s.routeur ? "Sommaire d'un pack : à télécharger depuis la page du pack." : "" });
-    descriptions.set(s, desc);
+  const aLire = [];
+  for (const g of groupes) {
+    const choisi = meilleur(g.exemplaires, iaId);
+    const routeur = choisi.routeur;
+    const desc = el("span", { classe: "desc", texte: routeur ? "Sommaire d'un pack : à télécharger depuis la page du pack." : "" });
+    if (!routeur) { descriptions.set(choisi, desc); aLire.push(choisi); }
     ul.append(el("li", {},
-      el("button", { type: "button", onclick: () => analyser(s, true) },
-        el("span", { classe: "nom", texte: s.nom }),
-        el("span", { classe: "chemin", texte: s.dossier || "(racine du dépôt)" }),
+      el("button", { type: "button", onclick: () => analyser(choisi, { groupe: g, manuel: false }) },
+        el("span", { classe: "nom", texte: g.nom }),
+        el("span", { classe: "chemin", texte: choisi.dossier || "(racine du dépôt)" }),
+        g.exemplaires.length > 1 ? el("span", { classe: "versions", texte: `${g.exemplaires.length} variantes : ${resumeOutils(g.exemplaires)}` }) : null,
         desc)));
   }
   montrer("etat-liste");
   // Descriptions : lues dans les SKILL.md (fichiers bruts, hors quota de l'API).
-  const aLire = skills.filter((s) => !s.routeur).slice(0, 40);
+  const file = aLire.slice(0, 40);
   let i = 0;
   const lecteur = async () => {
-    while (i < aLire.length) {
-      const s = aLire[i++];
+    while (i < file.length) {
+      const s = file[i++];
       try {
         const octets = await session.github.fichier(session.adresse.owner, session.adresse.repo, session.resolution.sha, s.skillMd);
-        const d = lireFrontmatter(new TextDecoder().decode(octets)).data.description || "";
-        descriptions.get(s).textContent = d;
+        descriptions.get(s).textContent = lireFrontmatter(new TextDecoder().decode(octets)).data.description || "";
       } catch { /* description facultative */ }
     }
   };
@@ -149,9 +195,18 @@ async function afficherListe(skills, horsDossier) {
 
 // --- Analyse d'un Skill -----------------------------------------------------
 
-async function analyser(skill, depuisListe) {
+async function analyser(skill, { groupe, manuel }) {
   const { github, adresse, resolution } = session;
   session.skill = skill;
+  session.groupe = groupe;
+  session.versionManuelle = manuel;
+  const avecRetour = session.nbSkills > 1;
+  const enCache = session.cache.get(skill.skillMd);
+  if (enCache) {
+    session.resultat = enCache;
+    afficherRapport(skill, enCache, avecRetour);
+    return;
+  }
   $("texte-chargement").textContent = `Analyse de ${skill.nom}…`;
   const barre = $("barre");
   barre.hidden = false;
@@ -164,8 +219,9 @@ async function analyser(skill, depuisListe) {
     });
     if (session.skill !== skill) return;
     if (r.ok === false && r.raison) { erreur(r.raison); return; }
+    session.cache.set(skill.skillMd, r);
     session.resultat = r;
-    afficherRapport(skill, r, depuisListe || session.skills.length > 1);
+    afficherRapport(skill, r, avecRetour);
   } catch (e) {
     erreur(e.message || "Erreur inattendue.");
   }
@@ -185,9 +241,10 @@ function afficherRapport(skill, r, avecRetour) {
   const lienSource = `https://github.com/${adresse.owner}/${adresse.repo}/tree/${resolution.sha}/${skill.dossier}`;
   $("source").replaceChildren(el("a", { href: lienSource, target: "_blank", rel: "noopener", texte: `${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}` }));
   $("version").textContent = `${resolution.ref} · commit ${resolution.sha.slice(0, 7)}${resolution.dateCommit ? ` du ${dateFr(resolution.dateCommit)}` : ""}`;
+  afficherExemplaires(skill);
   $("licence").textContent = r.licence || resolution.licence || "non indiquée : vérifie les droits avant de partager ce Skill";
   const inv = r.scan.inventaire;
-  $("contenu").textContent = `${inv.fichiers} fichier(s), dont ${inv.scripts} script(s)${r.ecartes ? ` · ${r.ecartes} fichier(s) de dépôt écarté(s)` : ""}`;
+  $("contenu").textContent = `${nombre(inv.fichiers, "fichier")}, dont ${nombre(inv.scripts, "script")}${r.ecartes ? ` · ${nombre(r.ecartes, "fichier de dépôt écarté", "fichiers de dépôt écartés")}` : ""}`;
   $("titre-outils").hidden = $("outils").hidden = !r.outilsPreautorises;
   $("outils").textContent = r.outilsPreautorises || "";
 
@@ -205,7 +262,7 @@ function afficherRapport(skill, r, avecRetour) {
     details.append(el("details", { classe: "famille" },
       el("summary", { texte: `${titre} (${liste.length})` }),
       el("ul", {}, ...liste.slice(0, 30).map((x) => el("li", { texte: `${x.ou} · ${x.regle}` })),
-        liste.length > 30 ? el("li", { texte: `… et ${liste.length - 30} autre(s)` }) : null)));
+        liste.length > 30 ? el("li", { texte: `… et ${nombre(liste.length - 30, "autre")}` }) : null)));
   }
   if (r.scan.domaines.length) {
     details.append(el("details", { classe: "famille" },
@@ -225,6 +282,27 @@ function afficherRapport(skill, r, avecRetour) {
 
 // --- Choix de l'IA, téléchargement, étapes --------------------------------
 
+/** Exemplaires d'un même Skill (un par outil) : liste de choix dans la fiche. */
+function afficherExemplaires(skill) {
+  const exemplaires = session.groupe?.exemplaires || [skill];
+  const plusieurs = exemplaires.length > 1;
+  $("titre-exemplaire").hidden = $("exemplaire").hidden = !plusieurs;
+  if (!plusieurs) return;
+  const liste = el("select", { "aria-label": "Variante du Skill" },
+    ...exemplaires.map((s) => {
+      const libelle = libelleOutil(s.dossier);
+      const option = el("option", { value: s.skillMd, texte: `${libelle || "dossier du dépôt"} · ${s.dossier}` });
+      if (s === skill) option.selected = true;
+      return option;
+    }));
+  liste.addEventListener("change", () => {
+    const choisi = exemplaires.find((s) => s.skillMd === liste.value);
+    if (choisi) analyser(choisi, { groupe: session.groupe, manuel: true });
+  });
+  $("exemplaire").replaceChildren(liste,
+    el("p", { classe: "petit", texte: `${exemplaires.length} variantes, une par outil : celle de l'outil le plus proche de ton IA est prise d'office.` }));
+}
+
 function construireChoixIA(r) {
   const groupe = document.querySelector(".boutons-ia");
   groupe.replaceChildren(...IA.map((ia) => el("button", {
@@ -234,22 +312,39 @@ function construireChoixIA(r) {
   const avertir = r.verdict === "à éviter";
   $("confiance").hidden = !avertir;
   $("case-confiance").checked = false;
-  lireStockage("derniereIA").then((id) => choisirIA(IA.some((x) => x.id === id) ? id : "claude"));
+  choisirIA(iaId);
 }
 
 function choisirIA(id) {
   const ia = IA.find((x) => x.id === id);
   const r = session.resultat;
   if (!ia || !r) return;
+  iaId = id;
+  ecrireStockage("derniereIA", id);
+  // Un exemplaire plus adapté à cette IA existe : on le prend (sauf si
+  // l'utilisateur a choisi sa version), ou on le signale.
+  const exemplaires = session.groupe?.exemplaires || [];
+  const mieux = exemplaires.length > 1 ? meilleur(exemplaires, id) : session.skill;
+  if (mieux !== session.skill && !session.versionManuelle) {
+    analyser(mieux, { groupe: session.groupe, manuel: false });
+    return;
+  }
   session.ia = ia;
   for (const b of document.querySelectorAll(".boutons-ia button")) b.setAttribute("aria-checked", String(b.dataset.ia === id));
   const constats = verifierPourIA(r.paquet, ia);
+  if (mieux !== session.skill) {
+    constats.push({ niveau: "info", message: `Une variante prévue pour ${libelleOutil(mieux.dossier) || "le dossier principal du dépôt"} existe (${mieux.dossier}) : choisis-la dans « Variante » si tu préfères.` });
+  }
   $("controles-ia").replaceChildren(...constats.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
   session.bloqueIA = constats.some((c) => c.niveau === "bloquant");
-  $("telecharger").textContent = `Télécharger le ZIP pour ${ia.nom}`;
+  $("telecharger").textContent = `Télécharger et ouvrir ${ia.nom}`;
   majBouton();
   $("etapes").hidden = true;
-  ecrireStockage("derniereIA", id);
+}
+
+function ouvrirIA(ia) {
+  const url = ia.importer || ia.page;
+  try { chrome.tabs.create({ url, active: true }); } catch { window.open(url, "_blank", "noopener"); }
 }
 
 function majBouton() {
@@ -270,13 +365,15 @@ function telecharger() {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   $("empreinte").textContent = `${r.nom}.zip · ${Math.max(1, Math.round(r.zip.length / 1024))} Ko · SHA-256 ${r.empreinte}`;
   afficherEtapes(ia);
+  // Le ZIP est parti : on ouvre la page où le déposer.
+  ouvrirIA(ia);
 }
 
 function afficherEtapes(ia) {
   $("titre-etapes").textContent = `Importer dans ${ia.nom}`;
   $("liste-etapes").replaceChildren(...ia.etapes.map((e) => el("li", { texte: insecables(e) })));
   $("notes-ia").replaceChildren(...ia.notes.map((n) => el("li", { texte: insecables(n) })));
-  $("ouvrir-ia").textContent = `Ouvrir ${ia.nom}`;
+  $("ouvrir-ia").textContent = `Rouvrir la page d'import de ${ia.nom}`;
   $("copier-skill").hidden = ia.id !== "mistral";
   $("date-verif").textContent = dateFr(VERIFIE_LE);
   $("guide-ia").href = ia.guide;
@@ -290,14 +387,10 @@ function brancher() {
   $("lien-bibliotheque").href = BIBLIOTHEQUE;
   $("lien-guide").href = GUIDE;
   $("reessayer").addEventListener("click", () => charger(true));
-  $("retour").addEventListener("click", () => afficherListe(session.skills, false));
+  $("retour").addEventListener("click", () => afficherListe(session.affiches.length ? session.affiches : session.skills, session.horsDossier));
   $("case-confiance").addEventListener("change", majBouton);
   $("telecharger").addEventListener("click", telecharger);
-  $("ouvrir-ia").addEventListener("click", () => {
-    const page = session.ia?.page;
-    if (!page) return;
-    try { chrome.tabs.create({ url: page }); } catch { window.open(page, "_blank", "noopener"); }
-  });
+  $("ouvrir-ia").addEventListener("click", () => { if (session.ia) ouvrirIA(session.ia); });
   $("copier-skill").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(session.resultat?.texteSkill || "");
@@ -327,5 +420,11 @@ function relancer() {
   chargementEnCours = setTimeout(() => charger(false), 250);
 }
 
-brancher();
-charger(true);
+async function demarrer() {
+  const id = await lireStockage("derniereIA");
+  if (IA.some((x) => x.id === id)) iaId = id;
+  brancher();
+  await charger(true);
+}
+
+demarrer();

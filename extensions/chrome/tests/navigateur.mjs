@@ -61,6 +61,15 @@ const config = {
 };
 const depot = fauxGitHub(config);
 
+// Un Skill publié en variantes, une par outil (comme pbakaus/impeccable).
+const VARIANTES = { ".claude": "Claude Code", ".agents": "format commun", ".gemini": "Gemini CLI", ".vibe": "Mistral Vibe", "plugin": "plugin", "tests/fixtures": "test" };
+const fichiersVariantes = {};
+for (const [dossier, libelle] of Object.entries(VARIANTES)) {
+  fichiersVariantes[`${dossier}/skills/outil-demo/SKILL.md`] = `---\nname: outil-demo\ndescription: Variante ${libelle}.\n---\n\nCorps.\n`;
+}
+fichiersVariantes["skills/autre-demo/SKILL.md"] = "---\nname: autre-demo\ndescription: Un autre Skill.\n---\n";
+const depotVariantes = fauxGitHub({ owner: "exemple", repo: "multi-outils", brancheParDefaut: "main", branches: { main: SHA }, fichiers: fichiersVariantes });
+
 const dossierProfil = mkdtempSync(join(tmpdir(), "profil-ext-"));
 const dossierSortie = mkdtempSync(join(tmpdir(), "sortie-ext-"));
 const contexte = await chromium.launchPersistentContext(dossierProfil, {
@@ -69,22 +78,32 @@ const contexte = await chromium.launchPersistentContext(dossierProfil, {
   viewport: { width: 400, height: 900 },
   deviceScaleFactor: process.env.ECHELLE ? Number(process.env.ECHELLE) : 1,
   acceptDownloads: true,
-  args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+  // Proxy fermé : toute requête que le routage ci-dessous ne sert pas échoue,
+  // même celles des onglets ouverts par l'extension (aucun appel réel).
+  args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, "--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>"],
 });
 
-// Tout appel vers GitHub est servi par le faux dépôt ; le reste est refusé.
+// API et fichiers bruts de GitHub : servis par les faux dépôts. Pages
+// github.com et pages des IA : une page vide (onglets simulés). Le reste
+// est refusé. Les adresses demandées sont notées.
 let limite = false;
-await contexte.route(/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//, async (route) => {
-  const rep = limite
-    ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
-    : await depot.http(route.request().url());
-  await route.fulfill({
-    status: rep.status,
-    headers: Object.fromEntries(rep.headers),
-    body: Buffer.from(await rep.arrayBuffer()),
-  });
+const demandes = [];
+await contexte.route(/^https?:\/\//, async (route) => {
+  const url = route.request().url();
+  demandes.push(url);
+  const hote = new URL(url).hostname;
+  if (hote === "api.github.com" || hote === "raw.githubusercontent.com") {
+    const source = url.includes("/multi-outils") ? depotVariantes : depot;
+    const rep = limite
+      ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
+      : await source.http(url);
+    await route.fulfill({ status: rep.status, headers: Object.fromEntries(rep.headers), body: Buffer.from(await rep.arrayBuffer()) });
+  } else if (["github.com", "claude.ai", "chatgpt.com", "gemini.google.com", "chat.mistral.ai"].includes(hote)) {
+    await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>page simulée</title>" });
+  } else {
+    await route.abort();
+  }
 });
-await contexte.route(/^https?:\/\/(?!(api\.github\.com|raw\.githubusercontent\.com)\/)/, (route) => route.abort());
 
 const resultats = [];
 async function etape(nom, fn) {
@@ -104,6 +123,16 @@ try {
   const page = await contexte.newPage();
   const erreursConsole = [];
   page.on("pageerror", (e) => erreursConsole.push(e.message));
+  // Note les pages que le panneau demande à ouvrir (le proxy fermé les fait
+  // échouer : on vérifie l'adresse demandée, pas la page chargée).
+  const espionnerOnglets = () => page.evaluate(() => {
+    window.ouverts = [];
+    if (window.espion) return;
+    window.espion = true;
+    const creer = chrome.tabs.create.bind(chrome.tabs);
+    chrome.tabs.create = (p) => { window.ouverts.push(p.url); return creer(p); };
+  });
+  const ouverts = () => page.evaluate(() => window.ouverts);
   const capture = async (nom) => { if (CAPTURES) await page.screenshot({ path: join(CAPTURES, `${nom}.png`), fullPage: true }); };
 
   await etape("hors GitHub : invitation à ouvrir un dépôt", async () => {
@@ -130,14 +159,20 @@ try {
     assert.match(await page.locator("#verdict").getAttribute("class"), /\brien\b/);
     assert.match(await page.locator("#version").textContent(), /^main · commit aaaaaaa du 18 décembre 2026$/);
     assert.equal(await page.locator("#licence").textContent(), "MIT");
-    assert.match(await page.locator("#contenu").textContent(), /^3 fichier\(s\), dont 1 script\(s\)/);
+    assert.match(await page.locator("#contenu").textContent(), /^3 fichiers, dont 1 script/);
     assert.equal(await page.locator(".boutons-ia button[aria-checked=true]").textContent(), "Claude");
     assert.equal(await page.locator("#telecharger").isEnabled(), true);
     await capture("3-rapport-propre");
   });
 
-  await etape("téléchargement du ZIP et étapes pour Claude", async () => {
-    const [telechargement] = await Promise.all([page.waitForEvent("download"), page.locator("#telecharger").click()]);
+  await etape("téléchargement du ZIP, page d'import de Claude ouverte, étapes", async () => {
+    assert.equal(await page.locator("#telecharger").textContent(), "Télécharger et ouvrir Claude");
+    await espionnerOnglets();
+    const [telechargement, onglet] = await Promise.all([
+      page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click(),
+    ]);
+    assert.deepEqual(await ouverts(), ["https://claude.ai/plugins/new/upload"]);
+    await onglet.close();
     assert.equal(telechargement.suggestedFilename(), "demo-propre.zip");
     const chemin = join(dossierSortie, "demo-propre.zip");
     await telechargement.saveAs(chemin);
@@ -146,17 +181,21 @@ try {
     assert.deepEqual(liste, ["demo-propre/SKILL.md", "demo-propre/references/guide.md", "demo-propre/scripts/compte.py"]);
     await page.locator("#etapes").waitFor({ state: "visible" });
     assert.equal(await page.locator("#titre-etapes").textContent(), "Importer dans Claude");
-    assert.ok((await page.locator("#liste-etapes li").count()) >= 3);
+    assert.ok((await page.locator("#liste-etapes li").count()) >= 2);
     assert.equal(await page.locator("#copier-skill").isVisible(), false);
     assert.match(await page.locator("#empreinte").textContent(), /SHA-256 [0-9a-f]{64}$/);
     await capture("4-etapes-claude");
   });
 
-  await etape("Mistral : bouton de copie du SKILL.md", async () => {
+  await etape("Mistral : page Skills de Vibe ouverte, bouton de copie du SKILL.md", async () => {
     await page.locator(".boutons-ia button", { hasText: "Mistral" }).click();
     assert.equal(await page.locator("#etapes").isVisible(), false);
-    await Promise.all([page.waitForEvent("download"), page.locator("#telecharger").click()]);
+    await espionnerOnglets();
+    const [, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    assert.deepEqual(await ouverts(), ["https://chat.mistral.ai/skills"]);
+    await onglet.close();
     assert.equal(await page.locator("#copier-skill").isVisible(), true);
+    await page.locator(".boutons-ia button", { hasText: "Claude" }).click(); // retour à Claude pour la suite
   });
 
   await etape("Skill piégé : « à éviter », téléchargement après confirmation", async () => {
@@ -198,26 +237,95 @@ try {
     config.tronque = true;
     await page.goto(panneau("https://github.com/exemple/skills-demo"));
     await page.locator("#etat-liste").waitFor({ state: "visible" });
-    assert.match(await page.locator("#resume-liste").textContent(), /liste partielle/);
+    assert.match(await page.locator("#resume-liste").textContent(), /Liste partielle : le dépôt est trop gros/);
     config.tronque = false;
   });
 
   await etape("pas de défilement horizontal à 400 px", async () => {
     await page.goto(panneau("https://github.com/exemple/skills-demo/tree/main/skills/demo-propre"));
     await page.locator("#etat-rapport").waitFor({ state: "visible" });
-    await Promise.all([page.waitForEvent("download"), page.locator("#telecharger").click()]);
+    const [, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    await onglet.close();
     const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(largeur <= 400, `largeur ${largeur}`);
     await capture("7-etapes-sans-debordement");
+  });
+
+  await etape("variantes par outil : une ligne par Skill, copie de test écartée", async () => {
+    await page.goto(panneau("https://github.com/exemple/multi-outils"));
+    await page.locator("#etat-liste").waitFor({ state: "visible" });
+    assert.deepEqual(await page.locator("#liste-skills .nom").allTextContents(), ["outil-demo", "autre-demo"]);
+    assert.equal(await page.locator("#liste-skills .versions").textContent(), "5 variantes : format commun, Claude Code, Gemini CLI, Mistral Vibe…");
+    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans exemple/multi-outils. Choisis celui à installer :");
+    assert.match(await page.locator("#details-liste").textContent(), /1 copie de test ignorée\.$/);
+    await page.waitForFunction(() => document.querySelector("#liste-skills .desc").textContent);
+    assert.equal(await page.locator("#liste-skills .desc").first().textContent(), "Variante Claude Code.");
+    await capture("8-liste-variantes");
+  });
+
+  await etape("variantes : la variante suit l'IA choisie", async () => {
+    await page.locator("#liste-skills button", { hasText: "outil-demo" }).click();
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#description-skill").textContent(), "Variante Claude Code.");
+    const options = await page.locator("#exemplaire option").allTextContents();
+    assert.equal(options.length, 5);
+    assert.ok(options.every((o) => !o.includes("tests/")), options.join(" | "));
+    await page.locator(".boutons-ia button", { hasText: "Gemini" }).click();
+    await page.waitForFunction(() => document.querySelector("#description-skill").textContent === "Variante Gemini CLI.");
+    assert.equal(await page.locator(".boutons-ia button[aria-checked=true]").textContent(), "Gemini");
+    await page.locator(".boutons-ia button", { hasText: "ChatGPT" }).click();
+    await page.waitForFunction(() => document.querySelector("#description-skill").textContent === "Variante format commun.");
+    await capture("9-rapport-variante");
+  });
+
+  await etape("dossier d'un outil (.claude/) : sa variante, rapport direct, les autres au choix", async () => {
+    await page.goto(panneau("https://github.com/exemple/multi-outils/tree/main/.claude"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#description-skill").textContent(), "Variante Claude Code.");
+    assert.equal(await page.locator("#exemplaire option").count(), 5);
+    await page.locator(".boutons-ia button", { hasText: "Gemini" }).click();
+    assert.equal(await page.locator("#description-skill").textContent(), "Variante Claude Code."); // choix du dossier respecté
+    assert.match(await page.locator("#controles-ia").textContent(), /Une variante prévue pour Gemini CLI existe/);
+  });
+
+  await etape("variantes : un choix à la main est respecté et la meilleure est signalée", async () => {
+    await page.locator("#exemplaire select").selectOption("plugin/skills/outil-demo/SKILL.md");
+    await page.waitForFunction(() => document.querySelector("#description-skill").textContent === "Variante plugin.");
+    await page.locator(".boutons-ia button", { hasText: "Claude" }).click();
+    assert.equal(await page.locator("#description-skill").textContent(), "Variante plugin.");
+    assert.match(await page.locator("#controles-ia").textContent(), /Une variante prévue pour Claude Code existe/);
+  });
+
+  await etape("onglets réels : le panneau suit GitHub et garde le rapport sur l'onglet de l'IA", async () => {
+    const github = await contexte.newPage();
+    await github.goto("https://github.com/exemple/skills-demo/tree/main/skills/demo-propre");
+    const panneauOnglet = await contexte.newPage();
+    panneauOnglet.on("pageerror", (e) => erreursConsole.push(e.message));
+    await panneauOnglet.goto(`chrome-extension://${id}/src/panneau.html`);
+    await panneauOnglet.locator("#etat-hors-github").waitFor({ state: "visible" }); // l'onglet actif est le panneau lui-même
+    await github.bringToFront();
+    await panneauOnglet.locator("#etat-rapport").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await panneauOnglet.locator("#nom-skill").textContent(), "demo-propre");
+    const ia = await contexte.newPage();
+    await ia.goto("https://claude.ai/plugins/new/upload");
+    await ia.bringToFront();
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(await panneauOnglet.locator("#etat-rapport").isVisible(), true);
+    assert.equal(await panneauOnglet.locator("#nom-skill").textContent(), "demo-propre");
+    for (const p of [github, panneauOnglet, ia]) await p.close();
   });
 
   await etape("aucune erreur JavaScript dans le panneau", async () => {
     assert.deepEqual(erreursConsole, []);
   });
 
-  await etape("seuls GitHub et l'extension ont été contactés", async () => {
-    const hotes = new Set(depot.appels.map((u) => new URL(u).hostname));
+  await etape("l'extension n'appelle que GitHub", async () => {
+    const hotes = new Set([...depot.appels, ...depotVariantes.appels].map((u) => new URL(u).hostname));
     assert.deepEqual([...hotes].sort(), ["api.github.com", "raw.githubusercontent.com"]);
+    // Hors GitHub : seulement les pages d'import ouvertes en onglet (servies
+    // par une page simulée ou bloquées par le proxy fermé).
+    const autres = new Set(demandes.filter((u) => !/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com)\//.test(u)));
+    assert.ok([...autres].every((u) => ["https://claude.ai/plugins/new/upload", "https://chat.mistral.ai/skills"].includes(u)), [...autres].join(" "));
   });
 } finally {
   await contexte.close();

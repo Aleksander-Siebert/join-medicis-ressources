@@ -46,8 +46,11 @@ jour).
 > le nom si besoin ;
 > • elle scanne le contenu : texte invisible, consignes suspectes, secrets
 > oubliés, code dangereux, accès à Internet ;
+> • quand un dépôt publie le même Skill pour plusieurs outils, elle prend
+> la variante la plus adaptée à ton IA ;
 > • elle construit le ZIP au format attendu par Claude, ChatGPT, Gemini ou
-> Mistral (Vibe), et te montre où l'importer, étape par étape.
+> Mistral (Vibe), ouvre la page d'import de ton IA et te guide, étape par
+> étape.
 >
 > Gratuite, sans compte. Elle ne contacte que GitHub, ne lit aucune autre
 > page, n'envoie aucune donnée à Join Médicis ni à personne. L'import dans

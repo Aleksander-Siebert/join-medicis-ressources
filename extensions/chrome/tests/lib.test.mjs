@@ -306,3 +306,11 @@ test("preparer : manifeste de plugin écarté d'un Skill posé à la racine", as
   assert.equal(r.ecartes, 1);
   assert.ok(listerZip(r.zip).startsWith("mon-skill/SKILL.md\nmon-skill/notes.md\n---"));
 });
+
+test("nombre : 0 et 1 au singulier, pluriel irrégulier possible", async () => {
+  const { nombre } = await import("../src/lib/texte.js");
+  assert.equal(nombre(0, "script"), "0 script");
+  assert.equal(nombre(1, "fichier"), "1 fichier");
+  assert.equal(nombre(3, "fichier"), "3 fichiers");
+  assert.equal(nombre(2, "copie de test ignorée", "copies de test ignorées"), "2 copies de test ignorées");
+});
