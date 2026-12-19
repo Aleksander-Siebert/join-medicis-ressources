@@ -82,6 +82,18 @@ const depotSons = fauxGitHub({
   },
 });
 
+// Un Skill de 210 fichiers, dont 205 effets sonores (comme brag) : ZIP
+// réduit pour Claude (200 fichiers au plus), Skill complet pour Claude Code.
+const fichiersEffets = {
+  "skills/montage/SKILL.md": "---\nname: montage\ndescription: Montage avec effets sonores.\n---\n\nLis `references/style.md`.\n",
+  "skills/montage/references/style.md": "# Style\n",
+  "skills/montage/scripts/rendu.py": "print('ok')\n",
+  "skills/montage/assets/music/a.ogg": new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 1]),
+  "skills/montage/assets/music/b.ogg": new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2]),
+};
+for (let i = 0; i < 205; i += 1) fichiersEffets[`skills/montage/assets/sfx/s${i}.ogg`] = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, i % 256]);
+const depotEffets = fauxGitHub({ owner: "exemple", repo: "effets", brancheParDefaut: "main", branches: { main: SHA }, fichiers: fichiersEffets });
+
 // Un Skill posé à la racine d'un dépôt de 250 fichiers : version allégée.
 const fichiersGros = {
   "SKILL.md": "---\nname: gros-depot\ndescription: Skill à la racine d'un dépôt de code.\n---\n\nLance `scripts/run.py`.\n",
@@ -102,12 +114,16 @@ const dossierSortie = mkdtempSync(join(tmpdir(), "sortie-ext-"));
 const contexte = await chromium.launchPersistentContext(dossierProfil, {
   channel: "chromium",
   headless: true,
+  locale: process.env.LANGUE === "en" ? "en-US" : "fr-FR",
+  // Fuseau à l'ouest de Greenwich : une date seule (« 2026-12-19 ») ne doit
+  // pas reculer d'un jour.
+  timezoneId: "America/Los_Angeles",
   viewport: { width: 400, height: 900 },
   deviceScaleFactor: process.env.ECHELLE ? Number(process.env.ECHELLE) : 1,
   acceptDownloads: true,
   // Proxy fermé : toute requête que le routage ci-dessous ne sert pas échoue,
   // même celles des onglets ouverts par l'extension (aucun appel réel).
-  args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, "--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>"],
+  args: [`--lang=${process.env.LANGUE === "en" ? "en-US" : "fr-FR"}`, `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, "--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>"],
 });
 
 // API et fichiers bruts de GitHub : servis par les faux dépôts. Pages
@@ -121,7 +137,7 @@ await contexte.route(/^https?:\/\//, async (route) => {
   const hote = new URL(url).hostname;
   if (hote === "api.github.com" || hote === "raw.githubusercontent.com") {
     const source = url.includes("/multi-outils") ? depotVariantes : url.includes("/join-medicis-ressources") ? depotJoinMedicis
-      : url.includes("/sons") ? depotSons : url.includes("/gros-depot") ? depotGros : depot;
+      : url.includes("/sons") ? depotSons : url.includes("/gros-depot") ? depotGros : url.includes("/effets") ? depotEffets : depot;
     const rep = limite
       ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
       : await source.http(url);
@@ -197,7 +213,7 @@ try {
     assert.equal(await page.locator(".boutons-ia button[aria-checked=true] .nom-ia").textContent(), "Claude");
     // Logos chargés, compatibilité : Claude ✓, Mistral ? (scripts non documentés).
     const logos = await page.locator(".boutons-ia img").evaluateAll((imgs) => imgs.map((i) => i.naturalWidth > 0));
-    assert.deepEqual(logos, [true, true, true, true]);
+    assert.deepEqual(logos, [true, true, true, true, true]);
     assert.equal(await page.locator('.boutons-ia [data-ia="claude"] .compat').textContent(), "✓");
     assert.equal(await page.locator('.boutons-ia [data-ia="mistral"] .compat').textContent(), "?");
     // Police des titres chargée depuis l'extension.
@@ -239,7 +255,7 @@ try {
     assert.deepEqual(await ouverts(), ["https://chat.mistral.ai/skills"]);
     await onglet.close();
     assert.equal(await page.locator("#copier-skill").isVisible(), true);
-    await page.locator(".boutons-ia button", { hasText: "Claude" }).click(); // retour à Claude pour la suite
+    await page.locator('.boutons-ia [data-ia="claude"]').click(); // retour à Claude pour la suite
   });
 
   await etape("Skill piégé : « à éviter », téléchargement après confirmation", async () => {
@@ -283,7 +299,7 @@ try {
     config.tronque = true;
     await page.goto(panneau("https://github.com/exemple/skills-demo"));
     await page.locator("#etat-liste").waitFor({ state: "visible" });
-    assert.match(await page.locator("#resume-liste").textContent(), /Liste partielle : le dépôt est trop gros/);
+    assert.match(await page.locator("#resume-liste").textContent(), /Liste partielle\s: le dépôt est trop gros/);
     config.tronque = false;
   });
 
@@ -301,8 +317,8 @@ try {
     await page.goto(panneau("https://github.com/exemple/multi-outils"));
     await page.locator("#etat-liste").waitFor({ state: "visible" });
     assert.deepEqual(await page.locator("#liste-skills .nom").allTextContents(), ["outil-demo", "autre-demo"]);
-    assert.equal(await page.locator("#liste-skills .versions").textContent(), " · 5 variantes : format commun, Claude Code, Gemini CLI, Mistral Vibe…");
-    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans ce dépôt. Choisis celui à installer :");
+    assert.equal(await page.locator("#liste-skills .versions").textContent(), " · 5 variantes\u00a0: format commun, Claude Code, Gemini CLI, Mistral Vibe…");
+    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans ce dépôt. Choisis celui à installer\u00a0:");
     assert.match(await page.locator("#details-liste").textContent(), /1 copie de test ignorée\.$/);
     await page.waitForFunction(() => document.querySelector("#liste-skills .desc").textContent);
     assert.equal(await page.locator("#liste-skills .desc").first().textContent(), "Variante Claude Code.");
@@ -337,7 +353,7 @@ try {
   await etape("variantes : un choix à la main est respecté et la meilleure est signalée", async () => {
     await page.locator("#exemplaire select").selectOption("plugin/skills/outil-demo/SKILL.md");
     await page.waitForFunction(() => document.querySelector("#description-skill").textContent === "Variante plugin.");
-    await page.locator(".boutons-ia button", { hasText: "Claude" }).click();
+    await page.locator('.boutons-ia [data-ia="claude"]').click();
     assert.equal(await page.locator("#description-skill").textContent(), "Variante plugin.");
     assert.match(await page.locator("#controles-ia").textContent(), /Une variante prévue pour Claude Code existe/);
   });
@@ -382,7 +398,7 @@ try {
   await etape("accueil : logos des quatre IA, lien vers le site, contenu centré", async () => {
     await page.goto(panneau("https://example.com/"));
     await page.locator("#etat-hors-github").waitFor({ state: "visible" });
-    assert.deepEqual(await page.locator("#logos-accueil span").allTextContents(), ["Claude", "ChatGPT", "Gemini", "Mistral (Vibe)"]);
+    assert.deepEqual(await page.locator("#logos-accueil span").allTextContents(), ["Claude", "Claude Code", "ChatGPT", "Gemini", "Mistral (Vibe)"]);
     assert.equal(await page.locator("#lien-site").getAttribute("href"), "https://joinmedicis.com/");
     assert.equal(await page.locator(".entete .sous-titre").textContent(), "par Join Médicis");
     // Le bloc d'accueil est centré verticalement entre l'en-tête et le pied,
@@ -414,7 +430,48 @@ try {
     await telechargement.saveAs(chemin);
     const liste = JSON.parse(execFileSync("python3", ["-I", "-c", "import json,sys,zipfile; print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))", chemin]).toString());
     assert.deepEqual(liste, ["video/SKILL.md", "video/references/style.md"]);
-    await page.locator(".boutons-ia button", { hasText: "Claude" }).click();
+    await page.locator('.boutons-ia [data-ia="claude"]').click();
+  });
+
+  await etape("gros Skill : ZIP réduit pour Claude, Skill complet et commande pour Claude Code", async () => {
+    await page.goto(panneau("https://github.com/exemple/effets"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    await espionnerOnglets();
+    await page.evaluate(() => { window.copie = null; navigator.clipboard.writeText = async (t) => { window.copie = t; }; });
+    assert.equal(await page.locator(".boutons-ia button[aria-checked=true] .nom-ia").textContent(), "Claude");
+    assert.equal(await page.locator('.boutons-ia [data-ia="claude"] .compat').textContent(), "!");
+    assert.match(await page.locator("#controles-ia").textContent(), /^Claude refuse plus de 200 fichiers\s: son ZIP retire assets\/sfx\/ \(205\) et garde 5 fichiers\./);
+    assert.doesNotMatch(await page.locator("#controles").textContent(), /Version allégée/);
+    await capture("15-claude-gros-skill");
+    const lister = (chemin) => JSON.parse(execFileSync("python3", ["-I", "-c", "import json,sys,zipfile; print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))", chemin]).toString());
+    // Claude : ZIP réduit d'office, page d'import ouverte.
+    let [telechargement, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    await onglet.close();
+    await telechargement.saveAs(join(dossierSortie, "montage-claude.zip"));
+    assert.deepEqual(lister(join(dossierSortie, "montage-claude.zip")).sort(),
+      ["montage/SKILL.md", "montage/assets/music/a.ogg", "montage/assets/music/b.ogg", "montage/references/style.md", "montage/scripts/rendu.py"]);
+    // Claude Code : Skill complet, aucune page ouverte, commande et demande à copier.
+    await page.locator('.boutons-ia [data-ia="claude-code"]').click();
+    assert.equal(await page.locator('.boutons-ia [data-ia="claude-code"] .compat').textContent(), "✓");
+    assert.equal(await page.locator("#telecharger").textContent(), "Télécharger pour Claude Code");
+    await page.evaluate(() => { window.ouverts = []; });
+    [telechargement] = await Promise.all([page.waitForEvent("download"), page.locator("#telecharger").click()]);
+    assert.equal(telechargement.suggestedFilename(), "montage-aaaaaaa.zip");
+    await telechargement.saveAs(join(dossierSortie, "montage-aaaaaaa.zip"));
+    assert.equal(lister(join(dossierSortie, "montage-aaaaaaa.zip")).length, 210);
+    assert.deepEqual(await ouverts(), []);
+    assert.equal(await page.locator("#titre-etapes").textContent(), "Installer dans Claude Code");
+    assert.equal(await page.locator("#ouvrir-ia").isVisible(), false);
+    assert.match(await page.locator("#commande").textContent(), /ls -t ~\/Downloads\/montage-aaaaaaa\*\.zip .*unzip -q "\$f" -d ~\/\.claude\/skills\//);
+    assert.equal(await page.locator("#copier-commande").textContent(), "Copier la commande (Terminal)");
+    await page.locator("#copier-commande").click();
+    await page.waitForFunction(() => window.copie);
+    assert.equal(await page.evaluate(() => window.copie), await page.locator("#commande").textContent());
+    await page.locator("#copier-demande").click();
+    await page.waitForFunction(() => window.copie.startsWith("Installe"));
+    assert.match(await page.evaluate(() => window.copie), /^Installe le Skill « montage » dans Claude Code : prends le fichier montage-aaaaaaa\*\.zip/);
+    await capture("17-claude-code");
+    await page.locator('.boutons-ia [data-ia="claude"]').click();
   });
 
   await etape("Skill à la racine d'un gros dépôt : version allégée", async () => {
@@ -437,12 +494,53 @@ try {
     assert.match(await page.locator("#relire-ok").textContent(), /^Copié/);
   });
 
+  await etape("anglais : choix dans « Réglages », panneau traduit, retour au français", async () => {
+    await page.goto(panneau("https://github.com/exemple/effets"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("html").getAttribute("lang"), "fr");
+    await page.locator("footer summary").click();
+    await Promise.all([page.waitForEvent("load"), page.locator("#langue").selectOption("en")]);
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await page.locator("h1").textContent(), "Install a Skill");
+    assert.equal(await page.locator("#langue").inputValue(), "en");
+    assert.equal(await page.locator("#verdict").textContent(), "Nothing to report");
+    assert.equal(await page.locator("#contenu").textContent(), "210 files · 1 script");
+    assert.equal(await page.locator("#licence").textContent(), "MIT license");
+    assert.equal(await page.locator("#maj").textContent(), "Updated Dec 18, 2026");
+    assert.equal(await page.locator("#choix-ia h3").textContent(), "Which AI?");
+    assert.match(await page.locator("#controles-ia").textContent(), /^Claude rejects more than 200 files: its ZIP leaves out assets\/sfx\/ \(205\) and keeps 5 files\./);
+    assert.equal(await page.locator("#telecharger").textContent(), "Download and open Claude");
+    await capture("16-anglais");
+    const [, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    await onglet.close();
+    assert.equal(await page.locator("#titre-etapes").textContent(), "Import into Claude");
+    assert.match(await page.locator("#liste-etapes").textContent(), /^Claude's import page has just opened/);
+    assert.equal(await page.locator("#guide-ia").getAttribute("href"), "https://support.claude.com/en/articles/12512180-use-skills-in-claude");
+    assert.match(await page.locator("#date-verif").textContent(), /^December 19, 2026$/);
+    // Scan en anglais : familles et règles traduites.
+    await page.goto(panneau("https://github.com/exemple/skills-demo/tree/main/skills/demo-piege"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#verdict").textContent(), "Avoid");
+    assert.match(await page.locator("#details-scan").textContent(), /Suspicious instructions/);
+    assert.match(await page.locator("#details-scan").textContent(), /ignore the instructions/);
+    // Retour au français
+    await page.locator("footer summary").click();
+    await Promise.all([page.waitForEvent("load"), page.locator("#langue").selectOption("fr")]);
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#verdict").textContent(), "À éviter");
+    await page.locator("footer summary").click();
+    await Promise.all([page.waitForEvent("load"), page.locator("#langue").selectOption("")]);
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#verdict").textContent(), "À éviter"); // navigateur en français
+  });
+
   await etape("aucune erreur JavaScript dans le panneau", async () => {
     assert.deepEqual(erreursConsole, []);
   });
 
   await etape("l'extension n'appelle que GitHub", async () => {
-    const hotes = new Set([...depot.appels, ...depotVariantes.appels, ...depotSons.appels, ...depotGros.appels].map((u) => new URL(u).hostname));
+    const hotes = new Set([...depot.appels, ...depotVariantes.appels, ...depotSons.appels, ...depotGros.appels, ...depotEffets.appels].map((u) => new URL(u).hostname));
     assert.deepEqual([...hotes].sort(), ["api.github.com", "raw.githubusercontent.com"]);
     // Hors GitHub : seulement les pages d'import ouvertes en onglet (servies
     // par une page simulée ou bloquées par le proxy fermé).

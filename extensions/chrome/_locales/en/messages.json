@@ -1,0 +1,14 @@
+{
+  "nom": {
+    "message": "Install a Skill (Join Médicis)",
+    "description": "Extension name"
+  },
+  "nomCourt": {
+    "message": "Install a Skill",
+    "description": "Short name and toolbar button title"
+  },
+  "description": {
+    "message": "Install a GitHub Skill in Claude, ChatGPT, Gemini or Mistral: security scan, ready-to-import ZIP, guided steps.",
+    "description": "Chrome Web Store description, 132 characters at most"
+  }
+}

@@ -1,12 +1,17 @@
 # Installer un Skill · extension Chrome
 
-Un Skill trouvé sur GitHub, installé dans **Claude, ChatGPT, Gemini ou
-Mistral (Vibe)** sans ligne de commande. Ouvre le dépôt sur GitHub, clique
-sur l'icône : l'extension trouve le Skill, le scanne, construit le ZIP au
-bon format et te montre où l'importer.
+Un Skill trouvé sur GitHub, installé dans **Claude, Claude Code, ChatGPT,
+Gemini ou Mistral (Vibe)**. Ouvre le dépôt sur GitHub, clique sur l'icône :
+l'extension trouve le Skill, le scanne, construit le ZIP au bon format et
+te montre où l'importer. Pour Claude Code (et l'onglet « Code » de Claude
+Desktop), elle donne la commande ou la demande qui l'installe.
 
-Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.3.0, en
-test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
+Gratuite, sans compte, sans serveur Join Médicis. En français et en
+anglais (langue du navigateur, ou choix dans « Réglages »). **Version
+1.0.0**, prête pour le Chrome Web Store (paquet, captures et fiche dans
+[`STORE_LISTING.md`](STORE_LISTING.md)) ; en attendant, à charger en mode
+développeur. Page de présentation :
+[joinmedicis.com/ressources/outils/extension-chrome](https://joinmedicis.com/ressources/outils/extension-chrome).
 
 ## Ce qu'elle fait
 
@@ -44,7 +49,11 @@ test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
 7. **Guide l'import** dans l'IA choisie : limites vérifiées, puis un seul
    bouton qui télécharge le ZIP et ouvre la page d'import de l'IA dans un
    nouvel onglet. Le panneau garde les étapes datées à l'écran pendant que
-   tu importes, et propose la copie du `SKILL.md` pour Mistral.
+   tu importes, et propose la copie du `SKILL.md` pour Mistral. Pour Claude
+   Code, rien ne s'ouvre : le ZIP (nommé `<nom>-<commit>.zip`) se télécharge
+   et le panneau affiche la commande qui l'installe dans
+   `~/.claude/skills/<nom>/` (Terminal, ou PowerShell sous Windows), et une
+   demande à coller dans Claude Code, qui fait l'installation lui-même.
 
 ## À quoi ressemble le panneau
 
@@ -62,7 +71,8 @@ en sombre selon le réglage du système. Un rapport tient sur un écran :
   code du site (`outils/maj-relus.mjs`) ;
 - **les quatre IA en tuiles**, avec leur logo et leur compatibilité :
   ✓ rien à signaler, ! à vérifier (ex. scripts qui ont besoin d'Internet
-  pour Gemini), ✕ refusé (trop de fichiers ou trop lourd), ? non documenté ;
+  pour Gemini, version réduite pour Claude), ✕ refusé (trop lourd pour
+  Gemini, trop de fichiers texte pour Claude), ? non documenté ;
 - **repliés** : le détail du scan (ouvert d'office si le Skill est « À
   éviter »), l'aperçu du `SKILL.md` en texte brut, la source et la version
   figée.
@@ -92,25 +102,28 @@ mon IA »).
   audit GEO qui cite une consigne cachée en exemple, et last30days, qui lit
   les cookies du navigateur pour se connecter à X et Reddit. Les deux sont
   relus et expliqués.
-- **Les passages relus.** Pour un Skill de la bibliothèque Join Médicis, les
-  alertes relues sur le site (même fichier, même ligne, même règle) sont
-  marquées avec leur raison et ne comptent plus dans le verdict.
+- **Les passages relus.** Pour un Skill de la bibliothèque Join Médicis,
+  dans la version relue (un Skill externe au commit relu), les alertes
+  relues sur le site (même fichier, même ligne, même règle) sont marquées
+  avec leur raison et ne comptent plus dans le verdict. Un Skill externe
+  modifié depuis sa relecture garde toutes ses alertes.
 - **La relecture par IA.** Le bouton « Faire relire par mon IA » copie un
   prompt d'audit et les fichiers texte du Skill, à coller dans l'IA de ton
   choix. Le Skill y est encadré par des balises tirées au hasard et présenté
   comme une donnée à analyser : une consigne cachée dans le Skill ne peut pas
   se faire passer pour la fin du texte. L'extension n'envoie rien.
 
-## Les quatre IA (vérifié le 18 décembre 2026)
+## Les cinq cibles (vérifié le 19 décembre 2026)
 
 | IA | Ce qu'elle importe | Limites contrôlées | Scripts |
 |---|---|---|---|
-| Claude | ZIP dont le dossier porte le nom du Skill | 200 fichiers au plus (observation Join Médicis, la page d'aide ne donne pas de chiffre) | exécutés, si l'exécution de code est activée |
+| Claude | ZIP dont le dossier porte le nom du Skill | 200 fichiers (message de la page d'import, relevé le 19 décembre 2026) : au-delà, ZIP réduit d'office | exécutés, si l'exécution de code est activée |
+| Claude Code (et l'onglet « Code » de Claude Desktop) | dossier `~/.claude/skills/<nom>/`, installé par une commande ou par Claude Code | aucune publiée : Skill complet | exécutés |
 | ChatGPT | ZIP ou dossier | aucune publiée | exécutés ; scan d'OpenAI à l'import |
 | Gemini | `SKILL.md`, dossier ou ZIP, sur le web | 100 Mo | exécutés sans accès à Internet : l'extension signale les scripts qui en ont besoin |
 | Mistral (Vibe) | ZIP par « Importer » ; sinon `SKILL.md` collé dans « Nouveau skill » | aucune publiée | exécution non documentée |
 
-Pages ouvertes après le téléchargement : `claude.ai/plugins/new/upload`
+Pages ouvertes après le téléchargement (aucune pour Claude Code) : `claude.ai/plugins/new/upload`
 (relevée par Join Médicis le 18 décembre 2026), `chatgpt.com/skills`,
 `gemini.google.com/customize/skills` et `chat.mistral.ai/skills` (liens
 « Télécharger et importer » du site joinmedicis.com, 20 novembre 2026).
@@ -144,7 +157,7 @@ Chrome 123 ou plus récent.
 | Permission | Pourquoi |
 |---|---|
 | `sidePanel` | afficher le panneau latéral |
-| `storage` | garder dans ce navigateur la dernière IA choisie et le jeton GitHub facultatif |
+| `storage` | garder dans ce navigateur la dernière IA choisie, la langue choisie et le jeton GitHub facultatif |
 | `https://github.com/*` | lire l'adresse de l'onglet GitHub ouvert, et seulement celle-là |
 | `https://api.github.com/*` | branche par défaut, commit, licence et liste des fichiers du dépôt |
 | `https://raw.githubusercontent.com/*` | télécharger les fichiers du Skill au commit figé |
@@ -177,12 +190,28 @@ lues le 18 décembre 2026.
 - Pensée pour les dépôts **publics**.
 - Un très gros dépôt peut dépasser ce que GitHub renvoie en une fois : ouvre
   alors directement le dossier du Skill.
-- **Version allégée.** Au-delà de 200 fichiers ou 100 Mo (la limite la plus
-  basse connue des IA), souvent un Skill posé à la racine d'un dépôt de
-  code, l'extension ne garde que le `SKILL.md`, ses dossiers (`scripts/`,
-  `references/`, `assets/`…), la licence et les fichiers qu'il cite ; le reste
-  est listé comme écarté. Au-delà de 600 fichiers ou 150 Mo une fois
-  allégé, le Skill est refusé.
+- **Version allégée.** Au-delà de 200 fichiers ou 100 Mo, souvent un Skill
+  posé à la racine d'un dépôt de code, l'extension ne garde que le
+  `SKILL.md`, ses dossiers (`scripts/`, `references/`, `assets/`…), la
+  licence et les fichiers qu'il cite ; le reste est listé comme écarté. Si
+  tout fait partie du Skill, le dossier est pris en entier. Au-delà de 600
+  fichiers ou 150 Mo une fois allégé, le Skill est refusé.
+- **Gros Skills sur Claude.** La page d'import de claude.ai refuse un ZIP de
+  plus de 200 fichiers (« Zip contains too many files (maximum 200) »,
+  relevé le 19 décembre 2026 sur brag, 291 fichiers ; les pages d'aide ne
+  donnent pas de chiffre). Au-delà, la tuile Claude passe à « ! » et son
+  ZIP retire en entier les dossiers de médias les plus fournis (ex. 262
+  effets sonores) ; textes et scripts restent. Si cela ne suffit pas (trop
+  de fichiers texte), la tuile passe à « ✕ ». Dans les deux cas, la tuile
+  Claude Code installe le Skill complet.
+- **Claude Code.** La commande remplace `~/.claude/skills/<nom>/` par le ZIP
+  le plus récent de `~/Downloads` qui porte ce nom et ce commit (Chrome
+  ajoute « (1) » à un nom déjà pris : la commande le retrouve) ; si le ZIP
+  est introuvable, rien n'est effacé. Version Terminal (macOS, Linux)
+  essayée par `tests/claude-code.test.mjs` ; version PowerShell non essayée
+  sous Windows [à vérifier]. Si les téléchargements vont ailleurs que dans
+  `~/Downloads` (par exemple `~/Téléchargements` sous Linux en français),
+  changer ce chemin dans la commande.
 - **Gemini** refuse certains types de fichiers (sons, vidéos, archives,
   `.ts`, `.php`… d'après sa page d'aide du 18 décembre 2026) : son ZIP les
   retire, et la tuile Gemini le signale. Gemini ne publie pas de nombre
@@ -192,12 +221,38 @@ lues le 18 décembre 2026.
 - Pas de version Firefox ni Safari : le panneau latéral utilise une API
   propre à Chrome.
 
+## Les deux langues
+
+Français si la langue du navigateur commence par « fr », anglais sinon ;
+« Réglages » permet de choisir. Les textes sont dans
+[`src/donnees/textes.js`](src/donnees/textes.js) (une clé par texte, mêmes
+clés dans les deux langues, vérifiées par `tests/textes.test.mjs`), le nom
+et la description de la fiche dans `_locales/`. Les étapes d'import en
+anglais reprennent les libellés des pages d'aide officielles, lues le
+19 décembre 2026. Les règles du scan sont traduites par identifiant :
+`regles-scan.json`, partagé avec le site, reste en français. Les raisons
+des passages relus par Join Médicis restent en français.
+
+## Publier sur le Chrome Web Store
+
+```
+node outils/paquet.mjs     # dist/installer-un-skill-<version>.zip, à envoyer au Store
+node outils/visuels.mjs    # visuels/fr/ et visuels/en/ : 5 captures 1280 × 800 et la vignette 440 × 280
+```
+
+Le paquet ne contient que ce que l'extension charge et ses licences
+(`manifest.json`, `_locales/`, `icones/`, `src/`, `LICENSE`,
+`CREDITS.md`) : ni tests, ni outils, ni README. Il est déterministe (même
+contenu, même empreinte). Les captures montrent le vrai panneau, ouvert sur
+des dépôts fictifs. Textes de la fiche, justification des permissions et
+politique de confidentialité : [`STORE_LISTING.md`](STORE_LISTING.md).
+
 ## Essais
 
 ```
 cd extensions/chrome
-npm test                    # 130 tests (bibliothèques, manifeste, banc de sécurité), Node 22, sans dépendance
-node tests/navigateur.mjs   # 23 étapes dans Chromium (Playwright requis)
+npm test                    # 146 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
+node tests/navigateur.mjs   # 25 étapes dans Chromium (Playwright requis)
 node outils/banc-securite.mjs   # rejoue le banc d'essai, écrit tests/securite/RESULTATS.md
 ```
 
@@ -207,8 +262,9 @@ le chemin : page hors GitHub, liste, rapport, téléchargement, ouverture du
 ZIP par Python et de la page d'import de l'IA, Skill piégé, très gros
 dépôt, limite de l'API, variantes par outil, onglets réels (le panneau suit
 GitHub et garde le rapport sur l'onglet de l'IA), logos et police chargés,
-badge « Skill Join Médicis », mode sombre, ZIP propre à Gemini, version
-allégée d'un gros dépôt, prompt de relecture, largeur du panneau.
+badge « Skill Join Médicis », mode sombre, ZIP propre à Gemini, gros Skill
+pour Claude (ZIP complet et version réduite), version allégée d'un gros
+dépôt, prompt de relecture, largeur du panneau, passage en anglais.
 `CAPTURES=dossier` enregistre les captures d'écran.
 
 Essai sur données réelles (18 décembre 2026), sur ce dépôt : 58 Skills
@@ -225,10 +281,12 @@ de test écartées ; chaque IA reçoit sa variante (62 à 68 fichiers), verdict
 ```
 extensions/chrome/
 ├── manifest.json
+├── _locales/fr, _locales/en  nom et description de la fiche
 ├── src/
 │   ├── arriere-plan.js      ouvre le panneau au clic sur l'icône
 │   ├── panneau.html/.css/.js
-│   ├── donnees/ia.js        étapes, limites et sources des 4 IA, datées
+│   ├── donnees/ia.js        étapes (FR et EN), limites et sources des 4 IA, datées
+│   ├── donnees/textes.js    textes de l'interface, en français et en anglais
 │   ├── donnees/relus.js     Skills et passages relus par Join Médicis (produit par outils/maj-relus.mjs)
 │   ├── donnees/regles-scan.json  règles du scan, partagées avec le site
 │   ├── logos/               logos des IA (Lobe Icons, MIT)
@@ -246,9 +304,10 @@ extensions/chrome/
 │       ├── zip.js           ZIP déterministe, CRC-32, SHA-256
 │       ├── paquet.js        télécharge, contrôle, scanne, construit le ZIP
 │       ├── relus.js         reconnaît un Skill relu par Join Médicis
-│       └── texte.js         accord en nombre
+│       └── langue.js        langue de l'interface, textes, pluriels
 ├── icones/                  produites par outils/icones.py
-├── outils/                  icones.py, maj-relus.mjs, banc-securite.mjs
+├── visuels/                 captures et vignette du Store (outils/visuels.mjs), hors paquet
+├── outils/                  icones.py, maj-relus.mjs, banc-securite.mjs, paquet.mjs, visuels.mjs
 └── tests/
 ```
 

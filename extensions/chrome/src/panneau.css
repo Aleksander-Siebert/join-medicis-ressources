@@ -98,6 +98,8 @@ button { font: inherit; color: inherit; }
 .bouton.principal:hover:not(:disabled) { filter: brightness(1.15); }
 .bouton.secondaire { background: transparent; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
+.commande { white-space: pre-wrap; word-break: break-all; font-size: 11.5px; line-height: 1.45; background: var(--creux); border: 1px solid var(--bord); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
+.boutons-ia button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 button.lien { border: none; background: none; padding: 0 0 8px; color: var(--accent); cursor: pointer; font-size: 13px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -230,5 +232,5 @@ details.famille .raison { color: var(--vert); }
 /* Pied */
 footer { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 footer summary { cursor: pointer; font-size: 13px; color: var(--doux); }
-footer input { width: 100%; padding: 7px 8px; margin: 4px 0; font: inherit; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: var(--texte); }
+footer input, footer select { width: 100%; padding: 7px 8px; margin: 4px 0; font: inherit; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: var(--texte); }
 footer label { font-size: 12.5px; display: block; margin-top: 6px; }

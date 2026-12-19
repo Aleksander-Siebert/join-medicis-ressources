@@ -1,9 +1,11 @@
 {
   "name": "join-medicis-installer-un-skill",
   "private": true,
+  "version": "1.0.0",
   "type": "module",
-  "description": "Extension Chrome : installer un Skill GitHub sur Claude, ChatGPT, Gemini ou Mistral.",
+  "description": "Extension Chrome : installer un Skill GitHub sur Claude, ChatGPT, Gemini ou Mistral, en français et en anglais.",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "paquet": "node outils/paquet.mjs"
   }
 }

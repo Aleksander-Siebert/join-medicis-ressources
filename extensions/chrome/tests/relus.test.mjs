@@ -66,3 +66,21 @@ test("relectures : un passage relu par Join Médicis ne compte plus dans le verd
   assert.equal(appliquerRelectures(autre, "skills/autre", liste), 0);
   assert.equal(verdict(autre), "à éviter");
 });
+
+test("relectures : seulement sur la version relue, chemins entiers", async () => {
+  const { appliquerRelectures } = await import("../src/lib/relus.js");
+  const { scanner } = await import("../src/lib/scanner.js");
+  // Skill externe modifié depuis sa relecture : pas de passage relu.
+  const autre = trouverRelu({ owner: "Leonxlnx", repo: "taste-skill", dossier: "skills/taste-skill", sha: "0".repeat(40) }, liste);
+  assert.equal(autre.versionRelue, false);
+  assert.equal(trouverRelu({ owner: "Leonxlnx", repo: "taste-skill", dossier: "skills/taste-skill", sha: SHA }, liste).versionRelue, true);
+  assert.equal(trouverRelu({ owner: "Aleksander-Siebert", repo: "join-medicis-ressources", dossier: "plugins/seo-skills/skills/seo-write", sha: "abc" }, liste).versionRelue, true);
+  // Externe sans commit connu : badge possible, passages relus non.
+  assert.equal(trouverRelu({ owner: "x", repo: "y", dossier: "", sha: SHA }, [{ depot: "x/y", dossier: "" }]).versionRelue, false);
+  // Chemin relu « scripts/a.py:1 » : ne marque pas « xscripts/a.py:1 ».
+  const relectures = [{ fichier: "scripts/a.py:1", regle: "eval", raison: "r" }];
+  const scan = scanner([{ chemin: "xscripts/a.py", octets: new TextEncoder().encode("eval(x)\n") }]);
+  assert.equal(appliquerRelectures(scan, "", relectures), 0);
+  const bon = scanner([{ chemin: "scripts/a.py", octets: new TextEncoder().encode("eval(x)\n") }]);
+  assert.equal(appliquerRelectures(bon, "", relectures), 1);
+});
