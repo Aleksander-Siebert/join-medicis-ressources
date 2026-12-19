@@ -39,7 +39,7 @@ def test_bloc_de_code_intact():
 
 
 def test_tiret_cadratin_et_pourcentage():
-    assert "—" not in CLEAN and "10%" in CLEAN and ";" not in CLEAN.split("\n")[2]
+    assert "—" not in CLEAN and "10\u00a0%" in CLEAN and ";" not in CLEAN.split("\n")[2]
 
 
 def test_remplacement_de_site():

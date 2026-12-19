@@ -172,9 +172,12 @@ ENCADREMENTS = [
         ],
         "contrainte": "Comparer des offres qui répondent au même besoin, sur des "
                       "caractéristiques vérifiables, datées (« au 12 oct. 2026 »), avec la "
-                      "source de chaque donnée concurrente. « Non trouvé sur leur site » n'est "
-                      "pas « n'existe pas ». Cadre : art. L. 122-1 et suivants du Code de la "
-                      "consommation [à vérifier].",
+                      "source de chaque donnée concurrente. Tableau : critères identiques, "
+                      "formulés de la même façon des deux côtés, dans la même unité. Le "
+                      "concurrent est cité brièvement et factuellement, jamais dans une "
+                      "question de FAQ. Chaque page comparatif a un texte qui lui est propre. "
+                      "« Non trouvé sur leur site » n'est pas « n'existe pas ». Cadre : "
+                      "art. L. 122-1 et suivants du Code de la consommation [à vérifier].",
     },
     {
         "id": "E4-YMYL",
@@ -196,6 +199,18 @@ ENCADREMENTS = [
         "contrainte": "Un humain relit et signe. Dire comment le contenu a été produit là où "
                       "le lecteur peut se le demander (guide Google, « Comment »). L'IA ne "
                       "fournit aucun fait non vérifié.",
+    },
+    {
+        "id": "E7-REFONTE",
+        "titre": "Refonte ou mise à jour d'un article publié",
+        "motifs": [
+            r"\b(refon\w+|reecri\w*|remanie\w*|mettre a jour|mise a jour|rafraich\w+|actualis\w+)\b.{0,30}\b(articles?|pages?|contenus?|textes?)\b",
+            r"\b(chang\w*|modifi\w*)\b.{0,15}\b(le |l')?(slug|url)\b",
+        ],
+        "contrainte": "Ne jamais changer le slug sans demande explicite. Garder le H1 et le "
+                      "sujet d'une page qui performe (Search Console, AI Overviews). Garder "
+                      "toutes les URL des liens et améliorer leurs ancres. Livrer seulement "
+                      "les passages modifiés, en avant / après, sans toucher au texte non cité.",
     },
     {
         "id": "E6-PARTENARIAT",

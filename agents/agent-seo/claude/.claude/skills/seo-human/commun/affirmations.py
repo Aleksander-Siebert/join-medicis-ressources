@@ -12,6 +12,13 @@ il dit si elle a une source :
                ce n'est pas une source
   sans source  rien
   trou         {{à compléter}} : assumé, listé pour l'utilisateur
+  secondaire   seule source : Wikipédia (une date ou un montant exige une
+               source primaire : organisme public, texte officiel)
+
+Une source nommée plus tôt dans le même paragraphe vaut pour les phrases
+suivantes (« selon la même source », « cette étude »). Les dates et les
+nombres seuls sont relevés (à vérifier). L'en-tête du fichier et le bloc
+méta (après « --- ») sont ignorés.
 
 En mode --ymyl (santé, argent, assurance, droit), une affirmation chiffrée,
 légale ou une promesse sans source bloque la publication.
@@ -57,7 +64,9 @@ TYPES = [
                             r"n°\s?1\b|num[ée]ro 1\b|leader (?:du|de|en)|imbattable|z[ée]ro reste à charge)", re.I)),
     ("chiffre", re.compile(r"\b\d{1,3}(?:[\u202f\u00a0 ]\d{3})+\b|\b\d{5,}\b|\b\d{2,}\s+(?:clients?|personnes|patients|assur[ée]s|entreprises|salari[ée]s|"
                            r"utilisateurs|ind[ée]pendants|dossiers|sinistres|contrats|adh[ée]rents|fois)\b", re.I)),
-    ("date", re.compile(r"\b(?:depuis|en|au|du|le|à partir du)\s+(?:(?:1er|\d{1,2})\s+" + MOIS + r"\s+)?(?:19|20)\d{2}\b", re.I)),
+    ("date", re.compile(r"\b(?:depuis|en|au|du|le|à partir du|jusqu'au|avant le|d'ici)\s+(?:(?:1er|\d{1,2})\s+)?(?:" + MOIS + r"\s+)?(?:19|20)\d{2}\b"
+                        r"|\b(?:1er|\d{1,2})\s+" + MOIS + r"\b", re.I)),
+    ("nombre", re.compile(r"(?<![\w/.-])(?!(?:19|20)\d{2}\b)\d{2,}(?:[.,]\d+)?(?![\w/-])|(?<![\w/.-])\d+[.,]\d+(?![\w/-])")),
 ]
 
 VAGUE = re.compile(r"\b(?:selon|d'apr[èe]s)\s+(?:une|des|certaines?|plusieurs|de nombreuses|r[ée]centes?)\s+(?:[ée]tudes?|enqu[êe]tes?|sources?|experts?|sp[ée]cialistes?|recherches?)"
@@ -66,7 +75,7 @@ VAGUE = re.compile(r"\b(?:selon|d'apr[èe]s)\s+(?:une|des|certaines?|plusieurs|d
                    r"|\bon (?:estime|sait|dit) que\b|\bil est (?:prouv[ée]|d[ée]montr[ée]|bien connu) que\b|\bselon (?:certains|les sp[ée]cialistes|les experts)\b"
                    r"|\b(?:la plupart|la majorit[ée]) des (?:fran[çc]ais|gens|personnes|entreprises|ind[ée]pendants)\b", re.I)
 
-SOURCE = re.compile(r"\]\(https?://|https?://\S+|\[\^\w+\]|\[\d+\]|\(\s*sources?\s*:|\bsources?\s*:\s*\S"
+SOURCE = re.compile(r"\]\(https?://|https?://\S+|\[\^\w+\]|\[\d+\]|\[source\]|\(\s*sources?\s*:|\bsources?\s*:\s*\S"
                     r"|\b[a-z0-9\-]+\.(?:gouv\.fr|fr|org|com|eu|int)\b"
                     r"|\b(?:service-public|legifrance|ameli|insee|drees|urssaf|cnil|has-sante|ansm|acpr|amf|dgccrf|eurostat|oms)\b", re.I)
 # Un nom propre après « selon », « d'après »… (sensible à la casse : « selon une étude » n'en est pas un)
@@ -74,8 +83,21 @@ NOMME = re.compile(r"\b(?:[Ss]elon|[Dd]'apr[èe]s|[Dd]’apr[èe]s|[Ss]ource|[Pp
                    r"(?:l'|l’|la |le |les )?[A-ZÉÈÀ][\w\-’']+")
 
 
+SECONDAIRE = re.compile(r"wikip[ée]dia", re.I)
+MEME_SOURCE = re.compile(r"\b(?:selon|d'apr[èe]s)\s+(?:la m[êe]me source|cette (?:[ée]tude|source|enqu[êe]te|recherche)|ce (?:rapport|document)|"
+                         r"le m[êe]me (?:rapport|document)|elle|eux|ces donn[ée]es)\b|\b(?:cette|la m[êe]me) [ée]tude\b|\bce rapport\b", re.I)
+
+
 def a_source(p):
     return bool(SOURCE.search(p) or NOMME.search(p))
+
+
+def source_secondaire(p):
+    """Vrai si la seule source de la phrase est Wikipédia."""
+    if not SECONDAIRE.search(p):
+        return False
+    reste = SECONDAIRE.sub(" ", re.sub(r"https?://\S*wikipedia\S*", " ", p))
+    return not a_source(reste)
 
 
 TROU = re.compile(r"\{\{[^}]*\}\}")
@@ -115,26 +137,39 @@ def quantites(texte):
     return out
 
 
-def lignes_de(texte):
-    """(numéro de ligne, phrase) pour le texte hors blocs de code et hors bloc méta."""
+def lignes_de(texte, avec_paragraphe=False):
+    """(numéro de ligne, phrase[, paragraphe]) hors code, hors en-tête et hors bloc méta."""
+    corps, _ = tf.separer_meta(texte)
+    decal = texte[:texte.find(corps)].count("\n") if corps and corps in texte else 0
     out = []
     dans_code = False
-    for n, ligne in enumerate(texte.splitlines(), 1):
+    para = 0
+    for n, ligne in enumerate(corps.splitlines(), 1 + decal):
         if ligne.strip().startswith("```"):
             dans_code = not dans_code
             continue
-        if dans_code or not ligne.strip() or re.match(r"^\s{0,3}#{1,6}\s", ligne):
-            continue  # un titre annonce, il n'affirme pas
+        if dans_code:
+            continue
+        if not ligne.strip() or re.match(r"^\s{0,3}#{1,6}\s", ligne):
+            para += 1  # un titre annonce, il n'affirme pas ; il ouvre un nouveau paragraphe
+            continue
+        # Un lien externe est une source : on le marque avant que le découpage retire l'URL.
+        ligne = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1 [source]", ligne)
         for p in tf.phrases(ligne):
-            out.append((n, p))
+            out.append((n, p, para) if avec_paragraphe else (n, p))
     return out
 
 
 def analyser(texte, ymyl=False, faits=""):
     faits_q = quantites(faits)
     resultats = []
-    toutes = lignes_de(texte)
-    for i, (n, p) in enumerate(toutes):
+    toutes = lignes_de(texte, avec_paragraphe=True)
+    source_du_paragraphe = {}
+    for i, (n, p, para) in enumerate(toutes):
+        propre_source = a_source(p) and not source_secondaire(p)
+        herite = source_du_paragraphe.get(para, False) or (MEME_SOURCE.search(p) and any(source_du_paragraphe.values()))
+        if propre_source:
+            source_du_paragraphe[para] = True
         types = [nom for nom, rx in TYPES if rx.search(p)]
         vague = bool(VAGUE.search(p))
         if vague and "étude" not in types:
@@ -147,19 +182,24 @@ def analyser(texte, ymyl=False, faits=""):
             types.remove("promesse")
         if not types:
             continue
-        if types == ["date"]:
-            continue  # une date seule situe, elle n'affirme pas
+        if "nombre" in types and len(types) > 1:
+            types.remove("nombre")  # déjà relevé comme pourcentage, montant, délai ou chiffre
         if types == ["étude"] and not vague and not re.search(r"\d", p):
             continue  # « une étude de cas », « l'étude de votre dossier »
         voisine = toutes[i + 1][1] if i + 1 < len(toutes) and toutes[i + 1][0] == n else ""
+        secondaire = source_secondaire(p)
         q = {x for x in quantites(p) if not (x[1] == "" and x[0] in {"1", "2", "3", "4"})}
         q = {x for x in q if not (x[1] == "" and len(x[0]) == 4 and x[0].startswith(("19", "20")))}
         if TROU.search(p):
             statut = "trou"
         elif vague and not a_source(p):
             statut = "vague"
-        elif a_source(p) or (voisine and re.match(r"^\(?\s*sources?\s*:", voisine, re.I)):
+        elif secondaire:
+            statut = "secondaire"
+        elif propre_source or (voisine and re.match(r"^\(?\s*sources?\s*:", voisine, re.I)):
             statut = "sourcée"
+        elif herite:
+            statut = "sourcée plus haut"
         elif q and faits_q and q <= faits_q:
             statut = "fournie"
         else:
@@ -167,7 +207,9 @@ def analyser(texte, ymyl=False, faits=""):
         sensible = bool(set(types) & SENSIBLES) or vague
         if statut in ("sans source", "vague") and ymyl and sensible:
             gravite = "bloquant"
-        elif statut in ("sans source", "vague"):
+        elif statut == "secondaire" and ymyl and set(types) & {"montant", "date", "pourcentage", "loi"}:
+            gravite = "bloquant"
+        elif statut in ("sans source", "vague", "secondaire"):
             gravite = "à vérifier"
         elif statut == "trou":
             gravite = "trou"
@@ -185,6 +227,7 @@ def analyser(texte, ymyl=False, faits=""):
 
 
 CONSEILS = {
+    "secondaire": "Wikipédia seule ne suffit pas pour une date ou un montant : citer la source primaire (organisme public, texte officiel).",
     "vague": "Nommer la source (organisme, date, lien) ou retirer l'affirmation. « Une étude » n'est pas une source.",
     "sans source": "Ajouter la source (lien ou « selon X, date »), ou la donnée dans site-context.md, "
                    "ou remplacer par une formulation sans chiffre, ou {{à compléter : source}}.",

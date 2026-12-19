@@ -65,8 +65,12 @@ python3 scripts/detect.py article.md propre.md --affirmatif     # 6 signaux, den
 python3 scripts/fidelite.py article.md propre.md               # faits ajoutés (bloquant) ou perdus
 ```
 
-Options : `--profil article|court` (court : texte sans Markdown, pour un
-extrait ou une publication sociale), `--niveau forensique|strict|esthetique`,
+Options : `--profil article|glossaire|encyclopedique|court` (glossaire et
+encyclopédique : registre sans « je » ni « vous », gras des termes définis
+permis, bloc méta ignoré ; court : texte sans Markdown, pour un extrait ou
+une publication sociale), `--niveau forensique|strict|esthetique`,
+`--pourcentage insecable|colle|libre` (réglage `pourcentage` du fichier de
+site : « 11 % » insécable par défaut, `colle` pour joinmedicis.com),
 `--json`. `tics-ia.json` est fait pour être modifié : si un mot fait partie
 de la voix du site, retire-le du fichier plutôt que de le combattre.
 
@@ -84,7 +88,7 @@ Détail, exemples et cas limites : `references/passes.md`.
 
 1. **NETTOYER.** `humanize.py` corrige seul ce qui ne peut pas casser le
    sens (invisibles, tirets cadratins supprimés ou remplacés par une
-   virgule, « 15% », guillemets « », espaces avant `: ; ! ?`, majuscules
+   virgule, pourcentage selon le site, guillemets « », espaces avant `: ; ! ?`, majuscules
    accentuées, formules sûres, remplacements du site) et laisse intacts
    titres, gras, code et URL. Puis il **signale** le reste : réécris par
    paragraphe selon la densité. Un marqueur fort (révélation, parallélisme,

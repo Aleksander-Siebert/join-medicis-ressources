@@ -91,7 +91,9 @@ Lesquelles j'applique ? (ex. « 1, 2 »)
 
 Exemple fictif tiré des données de test. Puis réécris **seulement** les
 passages acceptés, contrôlés comme un article neuf (`/seo-write`,
-`/seo-human` profil article). Les règles :
+`/seo-human` profil article), et livre-les **en avant / après**, passage par
+passage, chacun avec sa raison. Le texte que l'utilisateur n'a pas cité ne
+bouge pas, et un ajout demandé ne réécrit pas le reste. Les règles :
 
 - **Clic faible** : title et description seulement, sinon l'effet ne
   s'attribue à rien.
@@ -99,6 +101,20 @@ passages acceptés, contrôlés comme un article neuf (`/seo-write`,
   signaux qui valent d'être gardés.
 - **Réponse en tête** : la question de la requête traitée dans les deux
   premières phrases de la section.
+- **Garder ce qui se classe** : même URL, même slug, même H1 sauf demande ;
+  **toutes les URL de liens de l'ancien article restent**, leurs ancres
+  s'améliorent (règles de lien : `commun/regles.md` §7 ter). Contrôle sur
+  l'article mis à jour :
+
+  ```bash
+  python3 commun/liens.py nouveau.md --site <domaine> --ancien ancien.md
+  python3 ../seo-write/scripts/controle.py nouveau.md --site <domaine> --origine ancien.md --ancien ancien.md
+  ```
+
+  (Sur claude.ai : `modules/seo-write/scripts/controle.py`.) `--ancien` signale chaque
+  URL perdue ; `--origine` liste à part les verbes modaux déjà présents dans
+  le texte de l'auteur, pour ne pas les compter comme des fautes de la mise
+  à jour.
 - **La date de mise à jour** ne change que si le contenu a vraiment changé.
   Changer la date sans changer le fond est une pratique que Google
   déconseille (`commun/preuves.md`).
@@ -141,6 +157,8 @@ chiffre ou cas cité [à vérifier] :
 | Moins de 5 lignes par position | Pas de verdict « clic faible » sur ces positions : le script le dit. |
 | Page à 404 ou redirigée | Hors de ce Skill : `/seo-audit`. |
 | L'utilisateur veut tout réécrire | Le dire : une page qui se classe perd parfois ses positions après une réécriture complète. Proposer une section, puis mesurer. |
+| Refonte demandée (nouveau plan, nouvelles sections) | Garde-fou E7-REFONTE : slug, H1 et URL gardés, livraison en avant / après ; `controle.py --ancien`. |
+| Lien de l'ancien article sans URL, ou vers une URL inconnue | Retiré et signalé, ou remplacé par « (lien) » et signalé : jamais une URL devinée. |
 | Chiffre périmé sans source nouvelle | Formulation sans chiffre ou `{{à compléter : quoi, source attendue}}`. |
 | Pas d'exécution de code | Paniers à la lecture de l'export ; journal tenu dans la conversation. |
 
@@ -148,6 +166,7 @@ chiffre ou cas cité [à vérifier] :
 
 - `scripts/positions.py` : paniers, journal, bilan.
 - `commun/affirmations.py` : affirmations datées et leurs sources.
+- `commun/liens.py` : URL perdues en refonte, ancres, doublons (`--ancien`).
 
 ## Skills liés
 

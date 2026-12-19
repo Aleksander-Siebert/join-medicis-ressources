@@ -83,7 +83,7 @@ URL. C'est la base du maillage.
 - **Remplacements obligatoires :**
 - **Mots interdits en plus de la liste anti-IA :**
 - **Références à éviter :** (ex. ne pas présenter un système national comme la norme si l'audience est internationale)
-- **Longueur par défaut d'un article :** (défaut du pack : 1 000 à 1 500 mots ; c'est une préférence, Google n'a pas de nombre de mots préféré)
+- **Longueur par défaut d'un article :** (défaut du pack : 800 à 1 500 mots selon le besoin ; c'est une préférence, Google n'a pas de nombre de mots préféré)
 - **Résumé en tête d'article :** (défaut : oui, 3 lignes maximum)
 - **Cadre par défaut si le type de page est clair :** (PAS, AIDA, MECE, pyramide inversée)
 - **Title et description :** (défaut : title de 55 à 60 caractères, description de 150 à 160 ; la largeur en pixels décide)
@@ -131,3 +131,46 @@ Ce qui est disponible (les Skills s'en servent s'ils sont connectés, et
 marchent sans) : Search Console, Semrush, Ahrefs, Google Analytics, HubSpot.
 
 -
+
+## 12. Réglages des contrôles
+
+Les scripts du pack lisent ce bloc (`--site site-context.md`, ou
+`sites/<domaine>.md`). Une clé laissée vide garde le défaut du pack.
+
+| Clé | Défaut du pack | Valeurs |
+|---|---|---|
+| `domaine` | | domaine sans https:// |
+| `marques` | | « à Marque », jamais « chez Marque » ; plusieurs séparées par « \| » |
+| `pourcentage` | `insecable` (« 11 % ») | `insecable`, `colle` (« 15% »), `libre` |
+| `etc_suspension` | `non` | `oui` : « etc... » est la règle du site |
+| `modaux` | `interdits` | `interdits`, `autorises` |
+| `longueur` | `800-1500` | nombre de mots du corps ; la cible précise vient du brief |
+| `liens_internes` | `5-9` | nombre de liens internes d'un article |
+| `domaines_liens` | (tous) | seuls domaines permis dans les liens |
+| `liens_externes` | `oui` | `non` : aucun lien hors de `domaines_liens` |
+| `resume` | `oui` | résumé « > » de 3 lignes après l'introduction |
+| `encadre_essentiel` | | titre de l'encadré qui remplace le résumé |
+| `cta_bouton` | | texte du bouton après la question de fin |
+| `etapes` | `non` | `oui` : structure en étapes ou checklist permise |
+| `interdits` | | formulations interdites |
+| `entreprises_interdites` | | entreprises à ne jamais citer |
+| `prix_marque` | `autorise` | `interdit` : aucun prix de la marque |
+
+```reglages
+domaine :
+marques :
+pourcentage :
+etc_suspension :
+modaux :
+longueur :
+liens_internes :
+domaines_liens :
+liens_externes :
+resume :
+encadre_essentiel :
+cta_bouton :
+etapes :
+interdits :
+entreprises_interdites :
+prix_marque :
+```

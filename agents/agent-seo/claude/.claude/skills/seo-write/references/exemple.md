@@ -5,6 +5,13 @@
 > elles viennent des fichiers `evals/seo-write/` du pack, lancés le
 > 12 octobre 2026. Le plan est celui de `/seo-brief` (`references/exemple.md`
 > de ce Skill-là).
+>
+> **Version 2 du pack.** Depuis la version 3 (décembre 2026), les contrôles
+> lisent le fichier de site, comptent 5 à 9 liens internes, signalent les
+> verbes modaux par défaut et la typographie selon le site : relancées
+> aujourd'hui, ces sorties ne seraient pas identiques. Pour les règles
+> actuelles sur de vraies pages, voir `modele-article-blog.md` et
+> `modele-glossaire.md`.
 
 ## 1. Ce qu'un brouillon « IA » donne aux contrôles
 

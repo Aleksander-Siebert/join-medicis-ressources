@@ -52,7 +52,7 @@ import sys
 import unicodedata
 
 from humanize import LEX, load_lexicon, protect_urls
-from marqueurs import densite, find_flags, formulations_retirees, masquer_article, rythme
+from marqueurs import PROFILS_ARTICLE, densite, find_flags, formulations_retirees, masquer_article, masquer_meta, rythme
 
 WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿœŒ0-9]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿœŒ]+)?")
 NUMBERS = re.compile(r"\d+(?:[ \u00a0\u202f.,]\d+)*\s?(?:%|€|k€|M€|K|k|h|min|j|ans?|mois|semaines?|jours?|x)?")
@@ -138,10 +138,17 @@ def check_empreinte(text, flags, dens, ryt):
     return scale(per1k, human=0.0, machine=12.0), detail
 
 
-def check_voix(text, flags, dens, ryt):
+def check_voix(text, flags, dens, ryt, profil="article"):
     w = words(text)
     if len(w) < 25:
         return None, "trop court pour juger (non compté)"
+    if profil in ("glossaire", "encyclopedique"):
+        # Registre encyclopédique : l'absence de « je » et de « vous » est normale.
+        tells = [f for f in flags if f["famille"] in STRUCTURES]
+        detail = f"profil {profil} : pronoms non comptés, {len(tells)} structure(s) type"
+        if tells:
+            detail += " [" + ", ".join(sorted({t['famille'] for t in tells})[:4]) + "]"
+        return clamp(100 - len(tells) * 22), detail
     per100 = 100 / len(w)
     person = len(PRONOUNS.findall(text)) * per100
     oral = len(ORAL.findall(text)) * per100
@@ -157,12 +164,13 @@ def check_voix(text, flags, dens, ryt):
 
 def run(text, lex, niveau="strict", retirees=None, profil="article", affirmatif=False, interdire=()):
     flags = find_flags(text, lex, niveau, retirees, profil, affirmatif, interdire)
-    if profil == "article":
-        # Titres, code et gras sont voulus dans un article : hors de l'analyse de la prose.
-        text = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", masquer_article(text))
+    if profil in PROFILS_ARTICLE:
+        # Titres, code, gras et bloc méta sont voulus dans un article : hors de l'analyse de la prose.
+        text = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", masquer_article(masquer_meta(text)))
     dens = densite(text, flags)
     ryt = rythme(text, flags)
-    fns = [check_forensique, check_densite, check_rythme, check_concret, check_empreinte, check_voix]
+    fns = [check_forensique, check_densite, check_rythme, check_concret, check_empreinte,
+           lambda t, f, d, r: check_voix(t, f, d, r, profil)]
     results = {name: fn(text, flags, dens, ryt) for name, fn in zip(CHECKS, fns)}
     scores = [results[c][0] for c in CHECKS if results[c][0] is not None]
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
@@ -239,7 +247,8 @@ def main():
     ap.add_argument("--lexique", default=LEX)
     ap.add_argument("--niveau", choices=["forensique", "strict", "esthetique"], default="strict")
     ap.add_argument("--contexte", help="fichier de contexte : signale les formulations retirées")
-    ap.add_argument("--profil", choices=["article", "court"], default="article")
+    ap.add_argument("--profil", choices=["article", "glossaire", "encyclopedique", "court"], default="article",
+                    help="glossaire : gras des termes ignoré, pronoms non comptés ; encyclopedique : pronoms non comptés")
     ap.add_argument("--affirmatif", action="store_true")
     ap.add_argument("--interdire", action="append", default=[], metavar="MOT")
     args = ap.parse_args()

@@ -1,7 +1,7 @@
 {
   "name": "seo-skills",
   "description": "Quatorze Skills SEO en français : stratégie et option programmatique, contexte du site, mots-clés et cannibalisation, SERP et concurrents, plan mesuré (MECE), rédaction sans invention, article complet en étapes validées avec portail qualité, humaniseur, audit (robots.txt RFC 9309, title en pixels, photo avant / après), maillage interne, mise à jour d'articles depuis Search Console, veille et rapport mensuel, SEO local (NAP mesuré), SEO des réseaux sociaux (chapitres YouTube).",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "author": {
     "name": "Aleksander Siebert",
     "url": "https://joinmedicis.com/auteurs/aleksander-siebert"

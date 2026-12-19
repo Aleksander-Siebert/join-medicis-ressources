@@ -4,6 +4,11 @@
 > inventés pour montrer la méthode. Les sorties des scripts, elles, sont
 > réelles : elles viennent des fichiers de `evals/seo-brief/` du pack, lancés
 > le 12 octobre 2026.
+>
+> **Version 2 du pack.** Depuis la version 3 (décembre 2026), le brief prévoit
+> 5 à 9 liens internes ancrés sur le H1 de la cible et une longueur de 800 à
+> 1 500 mots selon le besoin, et `couverture.py` ignore les recouvrements de
+> la FAQ et lit des synonymes (`--synonymes`).
 
 ## La demande
 

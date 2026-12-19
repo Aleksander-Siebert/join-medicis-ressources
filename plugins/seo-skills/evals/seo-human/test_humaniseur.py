@@ -71,8 +71,19 @@ def tiret_cadratin_jamais_en_point_virgule():
 
 
 @case
-def pourcentage_colle_au_nombre():
-    assert clean("Plus 15 % de réponses, puis 23\u00a0% et 4\u202f%.") == "Plus 15% de réponses, puis 23% et 4%."
+def pourcentage_insecable_par_defaut():
+    # Pack SEO v3 : « 11 % » avec une espace insécable par défaut.
+    assert clean("Plus 15 % de réponses, puis 23% et 4\u202f%.") == "Plus 15\u00a0% de réponses, puis 23\u00a0% et 4\u00a0%."
+
+
+@case
+def pourcentage_colle_si_le_site_le_veut():
+    assert clean("Plus 15 % de réponses, puis 23\u00a0% et 4\u202f%.", pourcentage="colle") == "Plus 15% de réponses, puis 23% et 4%."
+
+
+@case
+def etc_suspension_jamais_touche():
+    assert "etc..." in clean("France, Espagne, Italie, etc... et le reste.")
 
 
 @case

@@ -76,7 +76,7 @@ Quinze Skills en français pour tenir une présence LinkedIn, de la stratégie a
 | [`/linkedin-repurpose`](plugins/linkedin-skills/skills/linkedin-repurpose/SKILL.md) | Tire des posts LinkedIn d'un contenu existant (vidéo, podcast, webinaire, conférence, article, newsletter, tweet ou fil, légende Instagram, compte rendu d'appel) |
 | [`/linkedin-strategie`](plugins/linkedin-skills/skills/linkedin-strategie/SKILL.md) | Construit la stratégie LinkedIn d'une personne ou d'un dirigeant avant d'écrire le moindre post |
 
-### [SEO Skills](plugins/seo-skills/) · v2.0.0
+### [SEO Skills](plugins/seo-skills/) · v3.0.0
 
 Quatorze Skills SEO en français.
 
@@ -97,7 +97,7 @@ Quatorze Skills SEO en français.
 | [`/seo-serp`](plugins/seo-skills/skills/seo-serp/SKILL.md) | Lit la SERP d'une requête à rebours pour savoir quelle page construire |
 | [`/seo-social`](plugins/seo-skills/skills/seo-social/SKILL.md) | SEO des plateformes qui sont aussi des moteurs |
 | [`/seo-veille`](plugins/seo-skills/skills/seo-veille/SKILL.md) | Deux veilles SEO : les nouvelles pages publiées par les concurrents (leurs sitemaps comparés d'une fois sur l'autre), et le rapport mensuel Search Console (gagnants… |
-| [`/seo-write`](plugins/seo-skills/skills/seo-write/SKILL.md) | Rédige l'article sur un plan validé par /seo-brief, dans la voix du site |
+| [`/seo-write`](plugins/seo-skills/skills/seo-write/SKILL.md) | Rédige l'article sur un plan validé par /seo-brief, dans la voix du site et selon son fichier sites/<domaine>.md, lu d'office |
 
 ### [Tone of Voice](plugins/tone-of-voice-skills/) · v0.1.0
 

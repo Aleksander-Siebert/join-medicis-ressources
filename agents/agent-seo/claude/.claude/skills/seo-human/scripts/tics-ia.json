@@ -1,6 +1,6 @@
 {
- "version": "4",
- "note": "Lexique des tics d'écriture IA en français, pour LinkedIn. Sources : Wikipédia, « Aide:Identifier l'usage d'une IA générative » ; Boileau (alxbd/boileau, MIT) ; slop.json de Jake Schincariol (MIT) pour la structure. Fichier fait pour être modifié : si un mot fait partie de ta voix, retire-le. Version 4 (octobre 2026) : force (fort = une occurrence suffit, faible = compte par densité), niveau (forensique, strict, esthétique), époque datée quand un équivalent anglais est daté par Wikipédia EN (inférence pour le français) ; listes forensique, sincérité, staccato, couche LinkedIn 2026 et triades creuses, d'après Serge Bulaev (humanizer V3, MIT), blader/humanizer (MIT) et Boileau (MIT). Profil article (pack SEO) : clés « article » et « modaux ».",
+ "version": "5",
+ "note": "Lexique des tics d'écriture IA en français, pour LinkedIn. Sources : Wikipédia, « Aide:Identifier l'usage d'une IA générative » ; Boileau (alxbd/boileau, MIT) ; slop.json de Jake Schincariol (MIT) pour la structure. Fichier fait pour être modifié : si un mot fait partie de ta voix, retire-le. Version 4 (octobre 2026) : force (fort = une occurrence suffit, faible = compte par densité), niveau (forensique, strict, esthétique), époque datée quand un équivalent anglais est daté par Wikipédia EN (inférence pour le français) ; listes forensique, sincérité, staccato, couche LinkedIn 2026 et triades creuses, d'après Serge Bulaev (humanizer V3, MIT), blader/humanizer (MIT) et Boileau (MIT). Profil article (pack SEO) : clés « article » et « modaux ». Version 5 (décembre 2026) : liste noire du pack SEO v3 (incroyable, spectre de garanties, tissu, souligner, paysage en évolution, vibrant, révolutionnaire, naviguer, pivotal) ; fuite « assistant » limitée à « en tant qu'assistant » et « en tant qu'IA ».",
  "accents_majuscules": {
   "Etat": "État",
   "Etats": "États",
@@ -815,6 +815,60 @@
    "conseil": "Formule toute faite (« les clés du succès ») : dis ce qui a marché, avec un fait.",
    "force": "fort",
    "niveau": "strict"
+  },
+  {
+   "motif": "\\bincroyables?\\b",
+   "famille": "exageration",
+   "conseil": "« incroyable » : donne le fait plutôt que l'adjectif.",
+   "force": "faible"
+  },
+  {
+   "motif": "\\bspectre (?:de|des) garanties\\b",
+   "famille": "jargon-ia",
+   "conseil": "« spectre de garanties » : écris « garanties ».",
+   "force": "faible"
+  },
+  {
+   "motif": "\\btissus? (?:économique|social|associatif|industriel|local|entrepreneurial)\\b",
+   "famille": "jargon-ia",
+   "conseil": "« tissu » au sens figuré : nomme les entreprises, les gens.",
+   "force": "faible"
+  },
+  {
+   "motif": "\\bsoulign(?:e|es|ent|er|ant|é|ée|és|ées)\\b",
+   "famille": "verbe-vide",
+   "conseil": "« souligner » : dis le fait directement.",
+   "force": "faible"
+  },
+  {
+   "motif": "\\bpaysage (?:en (?:constante |perpétuelle )?évolution|en mutation|changeant)\\b",
+   "famille": "cliche",
+   "conseil": "« paysage en évolution » : dis ce qui change.",
+   "force": "faible"
+  },
+  {
+   "motif": "\\bvibrant(?:e|s|es)?\\b",
+   "famille": "calque",
+   "conseil": "« vibrant » : calque de l'anglais.",
+   "force": "faible"
+  },
+  {
+   "motif": "\\brévolutionnaires?\\b",
+   "famille": "exageration",
+   "conseil": "« révolutionnaire » : donne le fait.",
+   "force": "faible"
+  },
+  {
+   "motif": "\\bnavigu(?:er|e|ent|ant) (?:dans|à travers|entre)\\b",
+   "famille": "calque",
+   "conseil": "« naviguer dans » au sens figuré : « s'y retrouver », « choisir ».",
+   "force": "faible"
+  },
+  {
+   "motif": "\\bpivota(?:l|le|ls|les|ux)\\b",
+   "famille": "calque",
+   "conseil": "« pivotal » : anglicisme, écris « central » ou « décisif ».",
+   "force": "faible"
   }
  ],
  "structures": [
@@ -949,8 +1003,8 @@
    "conseil": "Lien copié depuis un assistant (utm_source) : retire le paramètre."
   },
   {
-   "motif": "\\b(?:en tant qu'|comme )(?:IA|intelligence artificielle|assistant|modèle de langage)\\b",
-   "conseil": "Phrase d'assistant : supprime-la."
+   "motif": "\\ben tant qu'(?:IA|intelligence artificielle|assistant(?:e)?(?: IA| virtuel(?:le)?| conversationnel(?:le)?)?|modèle de langage)\\b",
+   "conseil": "Phrase d'assistant (« en tant qu'IA », « en tant qu'assistant ») : supprime-la."
   },
   {
    "motif": "\\b(?:à|selon) (?:la date de )?ma dernière mise à jour\\b|\\bma date limite de connaissances?\\b|\\bmes données s'arrêtent\\b|\\bje n'ai pas accès à (?:internet|des données en temps réel)\\b",
