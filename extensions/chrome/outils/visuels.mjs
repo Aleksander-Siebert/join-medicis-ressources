@@ -200,7 +200,8 @@ try {
     const dossier = join(SORTIE, langue);
     mkdirSync(dossier, { recursive: true });
     const ouvrir = async (chemin, { sombre = false } = {}) => {
-      await page.emulateMedia({ colorScheme: sombre ? "dark" : "light" });
+      // Thème du panneau, comme le règle l'interrupteur des réglages.
+      await page.evaluate((theme) => chrome.storage.local.set({ theme }), sombre ? "sombre" : "clair").catch(() => {});
       await page.goto(`chrome-extension://${id}/src/panneau.html?url=${encodeURIComponent(`https://github.com/${owner}/${repo}${chemin}`)}`);
     };
     const prendre = async () => `data:image/png;base64,${(await page.screenshot()).toString("base64")}`;

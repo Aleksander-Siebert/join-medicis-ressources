@@ -36,10 +36,13 @@ développeur. Page de présentation :
    et de 1 024 caractères au plus, un seul `SKILL.md` par Skill, liens
    symboliques écartés, fichiers cités mais absents. Le sommaire d'un pack
    (`claude-ai/SKILL.md` des packs Join Médicis) est reconnu et refusé seul.
-5. **Scanne le contenu** avec 51 règles (voir « La sécurité » plus bas) :
+5. **Scanne le contenu** avec 57 règles (voir « La sécurité » plus bas) :
    consignes suspectes en anglais et en français, fuites de données, texte
-   invisible ou encodé, secrets oubliés, code dangereux, commandes et
-   paquets, accès à Internet, programmes compilés. Verdict « Rien à
+   invisible ou encodé, secrets oubliés, code dangereux ou obfusqué,
+   téléchargement puis exécution d'un fichier, commandes et paquets, accès à
+   Internet, programmes compilés. Les sept contrôles s'affichent toujours,
+   avec ✓ (rien trouvé), ! (à lire) ou ✕ (à éviter), et la liste des paquets
+   que le Skill installe renvoie à leur page PyPI ou npm. Verdict « Rien à
    signaler », « À lire » ou « À éviter » ; dans ce dernier cas, le
    téléchargement demande de cocher « J'ai lu les alertes ».
 6. **Construit le ZIP** dans le navigateur : un seul dossier au nom du
@@ -58,8 +61,9 @@ développeur. Page de présentation :
 ## À quoi ressemble le panneau
 
 Aux couleurs et aux polices du site joinmedicis.com (crème, encre, vert
-forêt ; titres en IM Fell English, incluse dans l'extension), en clair et
-en sombre selon le réglage du système. Un rapport tient sur un écran :
+forêt ; titres en IM Fell English, incluse dans l'extension), en clair ou
+en sombre : interrupteur dans les réglages, derrière le rouage en bas à
+droite, avec la langue et le jeton GitHub. Un rapport tient sur un écran :
 
 - **la carte du Skill** : nom, verdict du scan en pastille, description,
   licence, nombre de fichiers et de scripts, étoiles du dépôt et date de
@@ -84,18 +88,26 @@ mon IA »).
 
 ## La sécurité
 
-- **Les mêmes règles que le site.** Les 51 règles sont dans
+- **Les mêmes règles que le site.** Les 57 règles sont dans
   [`src/donnees/regles-scan.json`](src/donnees/regles-scan.json), lues telles
   quelles par l'extension et par le scan du site joinmedicis.com (pop-up
   « Sécurité » des fiches), qui les copie avec `scripts/sync-scan-rules.sh`.
 - **Un banc d'essai public.** [`tests/securite/pieges.json`](tests/securite/pieges.json)
   réunit des Skills piégés d'après des attaques connues (consignes
   reformulées, commentaires cachés, base64, caractères Unicode invisibles,
-  `child_process`, PowerShell, lecture de clés SSH, persistance…) et des
+  `child_process`, PowerShell, lecture de clés SSH, persistance,
+  téléchargement puis exécution, code en `\x` ou reconstruit morceau par
+  morceau, code décompressé puis exécuté…) et des
   passages légitimes qui ne doivent pas déclencher d'alerte. Les résultats,
   cas par cas, sont dans [`tests/securite/RESULTATS.md`](tests/securite/RESULTATS.md),
   rejoués par les tests de l'extension et par ceux du site (même verdict des
   deux côtés).
+- **Les paquets installés.** Le panneau liste les paquets que le Skill
+  installe ou utilise (`requirements.txt`, `pyproject.toml`, `package.json`,
+  commandes `pip`, `uv`, `npm`, `npx`, `yarn`, `pnpm`, `bun`), avec un lien
+  vers leur page PyPI ou npm, pour vérifier qu'ils sont connus. L'extension
+  ne contacte pas ces sites ; un faux paquet au nom presque identique à
+  celui d'un paquet célèbre reste à repérer à l'œil.
 - **Essai sur des Skills réels** (18 décembre 2026) : sur les 58 Skills
   Join Médicis, les 14 Skills externes du site et 6 variantes
   d'impeccable, deux seulement restent « À éviter » avant relecture : un
@@ -157,7 +169,7 @@ Chrome 123 ou plus récent.
 | Permission | Pourquoi |
 |---|---|
 | `sidePanel` | afficher le panneau latéral |
-| `storage` | garder dans ce navigateur la dernière IA choisie, la langue choisie et le jeton GitHub facultatif |
+| `storage` | garder dans ce navigateur la dernière IA choisie, la langue, le thème et le jeton GitHub facultatif |
 | `https://github.com/*` | lire l'adresse de l'onglet GitHub ouvert, et seulement celle-là |
 | `https://api.github.com/*` | branche par défaut, commit, licence et liste des fichiers du dépôt |
 | `https://raw.githubusercontent.com/*` | télécharger les fichiers du Skill au commit figé |

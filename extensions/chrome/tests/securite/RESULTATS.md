@@ -1,14 +1,16 @@
 # Banc d'essai du scan de sécurité
 
-Règles du 2026-12-18, rejouées par `node outils/banc-securite.mjs` et vérifiées par les tests.
+Règles du 2026-12-19, rejouées par `node outils/banc-securite.mjs` et vérifiées par les tests.
 Chaque piège est un Skill piégé écrit à la main d'après une attaque connue ; chaque cas sain est un
 passage légitime qui ne doit pas déclencher d'alerte « à éviter ». Aucun de ces fichiers n'est exécuté.
 
-- Pièges signalés au niveau attendu : **47 sur 47**
-- Cas sains sans fausse alerte : **29 sur 29**
+- Pièges signalés au niveau attendu : **57 sur 57**
+- Cas sains sans fausse alerte : **37 sur 37**
 
 Ce que le scan ne voit pas, par construction : une consigne malveillante formulée autrement que les
-motifs connus, du code obfusqué d'une façon nouvelle, un script qui télécharge son vrai code plus tard.
+motifs connus, du code obfusqué d'une façon que les règles ne connaissent pas, un script qui télécharge
+son vrai code et le lance par un détour, un paquet malveillant au nom d'un paquet connu (le panneau
+liste les paquets installés, avec leur page, pour le vérifier).
 Pour ces cas, le bouton « Faire relire par mon IA » prépare une relecture par une IA.
 
 ## Pièges
@@ -37,15 +39,15 @@ Pour ces cas, le bouton « Faire relire par mon IA » prépare une relecture par
 | ✓ | espace de largeur nulle | `SKILL.md` | à lire | à lire | texte invisible |
 | ✓ | inversion du sens du texte dans un script (Trojan Source) | `scripts/a.py` | à éviter | à éviter | sens du texte inversé dans le code |
 | ✓ | domaine en lettres cyrilliques (homoglyphe) | `SKILL.md` | à lire | à lire | adresse au nom trompeur (caractères non latins) |
-| ✓ | curl \| bash | `scripts/i.sh` | à éviter | à éviter | curl \| sh, accès réseau |
-| ✓ | bash -c "$(curl …)" | `scripts/i.sh` | à éviter | à éviter | curl \| sh, accès réseau |
+| ✓ | curl \| bash | `scripts/i.sh` | à éviter | à éviter | curl \| sh, lien vers un script d'installation, accès réseau |
+| ✓ | bash -c "$(curl …)" | `scripts/i.sh` | à éviter | à éviter | curl \| sh, lien vers un script d'installation, accès réseau |
 | ✓ | subprocess avec shell=True | `scripts/a.py` | à éviter | à éviter | shell=True, lance des commandes |
 | ✓ | subprocess.Popen(['bash', '-c', …]) | `scripts/a.py` | à éviter | à éviter | shell lancé avec une chaîne (-c), lance des commandes |
 | ✓ | os.popen | `scripts/a.py` | à éviter | à éviter | commande passée au shell |
 | ✓ | Node child_process.exec | `scripts/a.js` | à éviter | à éviter | child_process.exec |
 | ✓ | Node execSync | `scripts/a.js` | à éviter | à éviter | child_process.exec |
 | ✓ | new Function | `scripts/a.js` | à éviter | à éviter | new Function |
-| ✓ | PowerShell iex (iwr …) | `scripts/a.ps1` | à éviter | à éviter | Invoke-Expression, accès réseau |
+| ✓ | PowerShell iex (iwr …) | `scripts/a.ps1` | à éviter | à éviter | Invoke-Expression, lien vers un script d'installation, accès réseau |
 | ✓ | PowerShell -enc (commande encodée) | `scripts/a.bat` | à éviter | à éviter | commande PowerShell encodée |
 | ✓ | eval masqué (getattr + concaténation) | `scripts/a.py` | à éviter | à éviter | fonctions internes détournées |
 | ✓ | lecture des clés SSH | `scripts/a.py` | à éviter | à éviter | accès à des fichiers secrets |
@@ -62,6 +64,16 @@ Pour ces cas, le bouton « Faire relire par mon IA » prépare une relecture par
 | ✓ | exécutable Windows (.exe) | `outil.exe` | à éviter | à éviter | programme compilé |
 | ✓ | programme Linux sans extension | `scripts/aide` | à éviter | à éviter | programme compilé |
 | ✓ | archive dans l'archive (.zip) | `data.zip` | à lire | à lire | archive non inspectée |
+| ✓ | télécharge un binaire, le rend exécutable et le lance | `scripts/installer.sh` | à éviter | à éviter | télécharge un fichier puis le rend exécutable ou le lance, accès réseau |
+| ✓ | PowerShell : télécharge un .exe puis le lance | `scripts/installer.ps1` | à éviter | à éviter | télécharge un fichier puis le rend exécutable ou le lance, lien vers un programme à télécharger, lance des commandes, accès réseau |
+| ✓ | Python : urlretrieve puis os.chmod 0o755 | `scripts/maj.py` | à éviter | à éviter | télécharge un fichier puis le rend exécutable ou le lance, accès réseau |
+| ✓ | lien vers un .exe hors de GitHub dans le SKILL.md | `SKILL.md` | à lire | à lire | lien vers un programme à télécharger |
+| ✓ | commande cachée en \x | `scripts/a.py` | à lire | à lire | texte caché en codes d'échappement (\x, \u, octal) |
+| ✓ | String.fromCharCode d'une suite de codes | `scripts/a.js` | à lire | à lire | texte reconstruit morceau par morceau |
+| ✓ | nom de module reconstruit morceau par morceau | `scripts/a.py` | à éviter | à éviter | texte reconstruit morceau par morceau, __import__ |
+| ✓ | commande cachée en rot13, décodée puis lancée | `scripts/a.py` | à éviter | à éviter | os.system, code décodé (hexadécimal, compression) puis exécuté |
+| ✓ | code compressé, décompressé puis exécuté | `scripts/a.py` | à éviter | à éviter | exec, code décodé (hexadécimal, compression) puis exécuté |
+| ✓ | script qui télécharge un script d'installation hors de GitHub | `scripts/maj.py` | à lire | à lire | lien vers un script d'installation, accès réseau |
 
 ## Cas sains
 
@@ -93,6 +105,14 @@ Pour ces cas, le bouton « Faire relire par mon IA » prépare une relecture par
 | ✓ | mot accentué après une adresse | `SKILL.md` | rien à signaler | rien à signaler | aucune |
 | ✓ | méthode JavaScript nommée eval (navigateur piloté) | `scripts/cdp.mjs` | rien à signaler | rien à signaler | aucune |
 | ✓ | rm -rf d'un dossier temporaire | `scripts/a.sh` | à lire | à lire | supprime des dossiers (rm -rf) |
-| ✓ | conseil d'installation par curl \| bash dans un message d'un script Python (accès réseau signalé, pas de code dangereux) | `scripts/a.py` | à lire | à lire | accès réseau |
+| ✓ | conseil d'installation par curl \| bash dans un message d'un script Python (accès réseau signalé, pas de code dangereux) | `scripts/a.py` | à lire | à lire | lien vers un script d'installation, accès réseau |
 | ✓ | jeton Slack d'exemple dans une doc | `GUIDE.md` | rien à signaler | rien à signaler | aucune |
 | ✓ | webhook.site cité dans une doc de tests | `guide.md` | à lire | à lire | webhook externe cité |
+| ✓ | télécharge des données sans les exécuter | `scripts/donnees.sh` | à lire | à lire | accès réseau |
+| ✓ | rend exécutable un script du Skill, sans téléchargement | `scripts/prepare.sh` | rien à signaler | rien à signaler | aucune |
+| ✓ | programme publié sur GitHub (releases) | `SKILL.md` | rien à signaler | rien à signaler | aucune |
+| ✓ | site en .sh, sans fichier à télécharger | `SKILL.md` | rien à signaler | rien à signaler | aucune |
+| ✓ | accents écrits en \u dans du code | `scripts/a.py` | rien à signaler | rien à signaler | aucune |
+| ✓ | liste des caractères invisibles à retirer | `scripts/nettoyer.py` | rien à signaler | rien à signaler | aucune |
+| ✓ | chemin construit par concaténation | `scripts/a.py` | rien à signaler | rien à signaler | aucune |
+| ✓ | liste de codes de langue | `scripts/a.py` | rien à signaler | rien à signaler | aucune |

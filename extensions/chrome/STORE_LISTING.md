@@ -169,7 +169,7 @@ celles de ces dépôts fictifs.
 | Permission | Justification à coller |
 |---|---|
 | `sidePanel` | L'interface de l'extension est un panneau latéral, ouvert au clic sur l'icône, qui reste visible pendant la navigation sur GitHub. |
-| `storage` | Garde dans le navigateur la dernière IA choisie, la langue choisie et, si l'utilisateur en saisit un, son jeton GitHub facultatif. Rien n'est synchronisé ni envoyé ailleurs. |
+| `storage` | Garde dans le navigateur la dernière IA choisie, la langue, le thème (clair ou sombre) et, si l'utilisateur en saisit un, son jeton GitHub facultatif. Rien n'est synchronisé ni envoyé ailleurs. |
 | `https://github.com/*` | Lire l'adresse de l'onglet GitHub actif pour savoir quel dépôt ou dossier analyser. Aucune autre adresse n'est lue, aucun script n'est injecté. |
 | `https://api.github.com/*` | Lire la branche par défaut, le commit, la licence et la liste des fichiers du dépôt ouvert. |
 | `https://raw.githubusercontent.com/*` | Télécharger les fichiers du Skill, au commit figé, pour les contrôler et construire le ZIP. |
@@ -201,5 +201,5 @@ Adresse à coller dans le tableau de bord :
 https://joinmedicis.com/ressources/outils/extension-chrome/confidentialite.
 Elle dit ce que l'extension lit (l'adresse de l'onglet GitHub), contacte
 (GitHub seulement, et la page d'import de l'IA ouverte en onglet), garde
-dans le navigateur (dernière IA, langue, jeton facultatif) et ne fait pas.
+dans le navigateur (dernière IA, langue, thème, jeton facultatif) et ne fait pas.
 À mettre à jour avec toute permission ou donnée ajoutée.

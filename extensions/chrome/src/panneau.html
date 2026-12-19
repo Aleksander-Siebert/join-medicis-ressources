@@ -132,8 +132,15 @@
   </main>
 
   <footer class="conteneur">
-    <details>
-      <summary data-t="reglages.titre">Réglages</summary>
+    <section id="reglages" class="reglages" hidden>
+      <h3 class="titre-reglages serif" data-t="reglages.titre">Réglages</h3>
+      <div class="ligne-reglage">
+        <span id="libelle-theme" data-t="reglages.theme">Thème</span>
+        <div class="interrupteur" role="radiogroup" aria-labelledby="libelle-theme">
+          <button type="button" role="radio" aria-checked="true" data-choix="clair" data-t="reglages.clair">Clair</button>
+          <button type="button" role="radio" aria-checked="false" data-choix="sombre" data-t="reglages.sombre">Sombre</button>
+        </div>
+      </div>
       <label for="langue" data-t="reglages.langue">Langue</label>
       <select id="langue">
         <option value="" data-t="reglages.auto">Automatique (langue du navigateur)</option>
@@ -145,8 +152,13 @@
       <p class="petit" data-t="reglages.jetonAide">Utile seulement si GitHub limite les consultations. Crée un jeton « fine-grained » sans aucune permission : il suffit pour lire les dépôts publics. Il reste dans ce navigateur.</p>
       <button type="button" id="enregistrer-jeton" class="bouton secondaire" data-t="reglages.enregistrer">Enregistrer</button>
       <span id="jeton-ok" class="petit" role="status"></span>
-    </details>
-    <a id="lien-guide" class="petit" target="_blank" rel="noopener" data-t="pied.guide">Comment installer un Skill sur ton IA</a>
+    </section>
+    <div class="pied">
+      <a id="lien-guide" class="petit" target="_blank" rel="noopener" data-t="pied.guide">Comment installer un Skill sur ton IA</a>
+      <button type="button" id="ouvrir-reglages" class="rouage" aria-expanded="false" aria-controls="reglages" aria-label="Réglages" title="Réglages" data-t-aria-label="reglages.titre" data-t-title="reglages.titre">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19.32 9.97 L21.77 9.86 L21.77 14.14 L19.32 14.03 L18.61 15.75 L20.42 17.39 L17.39 20.42 L15.75 18.61 L14.03 19.32 L14.14 21.77 L9.86 21.77 L9.97 19.32 L8.25 18.61 L6.61 20.42 L3.58 17.39 L5.39 15.75 L4.68 14.03 L2.23 14.14 L2.23 9.86 L4.68 9.97 L5.39 8.25 L3.58 6.61 L6.61 3.58 L8.25 5.39 L9.97 4.68 L9.86 2.23 L14.14 2.23 L14.03 4.68 L15.75 5.39 L17.39 3.58 L20.42 6.61 L18.61 8.25 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
   </footer>
 </body>
 </html>

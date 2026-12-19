@@ -10,6 +10,7 @@ import { alleger, SEUIL_ALLEGEMENT } from "./allegement.js";
 import { filtrerPourIA, reduire, estTexte } from "./formats.js";
 import { trouverRelu, appliquerRelectures } from "./relus.js";
 import { t } from "./langue.js";
+import { paquetsInstalles } from "./paquets.js";
 
 // Jamais dans un paquet : métadonnées de dépôt et manifeste de plugin
 // (claude.ai refuse le manifeste de plugin).
@@ -149,6 +150,7 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     empreinte,
     texteSkill: texteFinal,
     entrees,
+    paquets: paquetsInstalles(entrees.filter((e) => estTexte(e.octets)).map((e) => ({ chemin: e.chemin, texte: new TextDecoder().decode(e.octets) }))),
     paquet: {
       octets: zip ? zip.length : 0,
       fichiers: fichiers.length,

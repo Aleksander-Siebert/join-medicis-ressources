@@ -11,7 +11,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --fond: #FAF7F2;          /* cream-100 */
   --carte: #FEFCF8;         /* cream-50 */
   --creux: #F2EDE4;         /* cream-200 */
@@ -29,8 +29,9 @@
   --or: #8E6A2A;            /* gold-700 */
   --ombre: 0 1px 2px rgba(15, 14, 12, 0.06), 0 2px 8px rgba(15, 14, 12, 0.04);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Thème sombre : choisi dans « Réglages » (attribut data-theme). */
+:root[data-theme="sombre"] {
+    color-scheme: dark;
     --fond: #141311;
     --carte: #1D1C19;
     --creux: #26241F;
@@ -47,9 +48,8 @@
     --rouge-doux: #2F1A18;
     --or: #D4B681;
     --ombre: none;
-  }
-  .logo-chatgpt { filter: invert(0.95); }
 }
+:root[data-theme="sombre"] .logo-chatgpt { filter: invert(0.95); }
 
 * { box-sizing: border-box; }
 html, body { overflow-x: hidden; }
@@ -111,7 +111,8 @@ button.lien { border: none; background: none; padding: 0 0 8px; color: var(--acc
 .parcours li::before {
   content: counter(etape); position: absolute; left: 0; top: 0;
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  font: 17px/1 "IM Fell English", Georgia, serif; color: var(--accent); border: 1px solid var(--accent);
+  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums lining-nums;
+  color: var(--accent); border: 1px solid var(--accent);
 }
 .parcours strong { display: block; font-weight: 500; }
 .parcours span { color: var(--doux); font-size: 13px; }
@@ -214,6 +215,9 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 3px
 .replis details[open] > summary { padding-bottom: 6px; }
 details.famille { margin: 2px 0 6px; font-size: 13px; }
 details.famille summary { padding: 2px 0; font-weight: 400; }
+.famille .compat { display: inline-grid; vertical-align: -3px; margin-right: 6px; }
+p.famille.vide { margin: 2px 0 6px; padding-left: 15px; font-size: 13px; color: var(--doux); }
+.aide-paquets { margin: 4px 0 4px 18px; }
 details.famille ul { margin: 4px 0 4px 18px; padding: 0; font-size: 12px; color: var(--doux); overflow-wrap: anywhere; }
 details.famille li.grave { color: var(--rouge); }
 details.famille li.relu { color: var(--doux); }
@@ -231,6 +235,14 @@ details.famille .raison { color: var(--vert); }
 
 /* Pied */
 footer { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
-footer summary { cursor: pointer; font-size: 13px; color: var(--doux); }
+.pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rouage { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--bord); border-radius: 50%; background: var(--carte); color: var(--doux); cursor: pointer; }
+.rouage:hover, .rouage[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.reglages { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px; box-shadow: var(--ombre); }
+.titre-reglages { font-size: 18px; font-weight: 400; margin: 0 0 8px; }
+.ligne-reglage { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; margin: 2px 0 6px; }
+.interrupteur { display: inline-flex; border: 1px solid var(--bord); border-radius: 999px; padding: 2px; background: var(--creux); }
+.interrupteur button { border: none; background: none; color: var(--doux); font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.interrupteur button[aria-checked="true"] { background: var(--accent); color: var(--accent-texte); }
 footer input, footer select { width: 100%; padding: 7px 8px; margin: 4px 0; font: inherit; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: var(--texte); }
 footer label { font-size: 12.5px; display: block; margin-top: 6px; }

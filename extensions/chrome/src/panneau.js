@@ -74,6 +74,14 @@ function traduirePage() {
   document.documentElement.lang = langue();
   for (const n of document.querySelectorAll("[data-t]")) n.textContent = insecables(t(n.dataset.t));
   for (const n of document.querySelectorAll("[data-t-aria-label]")) n.setAttribute("aria-label", t(n.dataset.tAriaLabel));
+  for (const n of document.querySelectorAll("[data-t-title]")) n.setAttribute("title", t(n.dataset.tTitle));
+}
+
+/** Thème clair ou sombre (choix gardé dans ce navigateur, clair par défaut). */
+function appliquerTheme(theme) {
+  const sombre = theme === "sombre";
+  document.documentElement.dataset.theme = sombre ? "sombre" : "clair";
+  for (const b of document.querySelectorAll(".interrupteur button")) b.setAttribute("aria-checked", String(b.dataset.choix === (sombre ? "sombre" : "clair")));
 }
 
 const logoIA = (ia) => el("img", { src: `logos/${ia.id}.svg`, alt: "", width: "20", height: "20", classe: `logo-${ia.id}` });
@@ -327,13 +335,19 @@ function afficherRapport(skill, r, avecRetour) {
   let relus = 0;
   for (const [famille, francais] of Object.entries(FAMILLES)) {
     const liste = r.scan.constats[famille];
-    if (!liste.length) continue;
+    // Les sept contrôles toujours affichés : ✓ rien trouvé, ! à lire, ✕ à éviter.
     const titre = titreFamille(famille, francais);
-    const ouverts = liste.filter((x) => !x.relu).length;
-    relus += liste.length - ouverts;
-    if (ouverts) resume.push(`${titre} (${ouverts})`);
+    const ouverts = liste.filter((x) => !x.relu);
+    const etat = ouverts.some((x) => x.niveau === "eviter") ? "bloque" : ouverts.length ? "attention" : "ok";
+    const icone = el("span", { classe: `compat ${etat}`, role: "img", "aria-label": t(`scan.etat.${etat}`), title: t(`scan.etat.${etat}`), texte: { ok: "✓", attention: "!", bloque: "✕" }[etat] });
+    relus += liste.length - ouverts.length;
+    if (ouverts.length) resume.push(`${titre} (${ouverts.length})`);
+    if (!liste.length) {
+      details.append(el("p", { classe: "famille vide" }, icone, el("span", { texte: titre })));
+      continue;
+    }
     details.append(el("details", { classe: "famille" },
-      el("summary", { texte: t("scan.famille", titre, liste.length, liste.length - ouverts) }),
+      el("summary", {}, icone, el("span", { texte: t("scan.famille", titre, liste.length, liste.length - ouverts.length) })),
       el("ul", {}, ...liste.slice(0, 30).map((x) => el("li", { classe: x.relu ? "relu" : x.niveau === "eviter" ? "grave" : "" },
         el("span", { texte: `${x.ou} · ${libelleRegle(x)}` }),
         x.relu ? el("span", { classe: "raison", texte: insecables(t("scan.raison", x.relu)) }) : null)),
@@ -343,6 +357,15 @@ function afficherRapport(skill, r, avecRetour) {
     details.append(el("details", { classe: "famille" },
       el("summary", { texte: t("scan.adresses", r.scan.domaines.length) }),
       el("ul", {}, ...r.scan.domaines.slice(0, 40).map((d) => el("li", { texte: d })))));
+  }
+  // Paquets que le Skill installe : à vérifier sur leur page (aucun appel ici).
+  if (r.paquets?.length) {
+    details.append(el("details", { classe: "famille" },
+      el("summary", { texte: t("scan.paquets", r.paquets.length) }),
+      el("p", { classe: "petit aide-paquets", texte: insecables(t("scan.paquetsAide")) }),
+      el("ul", {}, ...r.paquets.slice(0, 40).map((p) => el("li", {},
+        el("a", { href: p.lien, target: "_blank", rel: "noopener", texte: p.nom }),
+        el("span", { texte: ` · ${p.registre}` }))))));
   }
   $("resume-scan").textContent = (resume.length ? `· ${resume.join(", ")}` : t("scan.rien"))
     + (relus ? t("scan.relus", relus) : "");
@@ -571,6 +594,16 @@ function brancher() {
     charger(true);
   });
   lireStockage("jeton").then((j) => { if (j) $("jeton").value = j; });
+  // Réglages derrière le rouage ; thème clair ou sombre.
+  $("ouvrir-reglages").addEventListener("click", () => {
+    const ouvert = $("reglages").hidden;
+    $("reglages").hidden = !ouvert;
+    $("ouvrir-reglages").setAttribute("aria-expanded", String(ouvert));
+    if (ouvert) $("reglages").scrollIntoView({ block: "nearest" });
+  });
+  for (const b of document.querySelectorAll(".interrupteur button")) {
+    b.addEventListener("click", () => { appliquerTheme(b.dataset.choix); ecrireStockage("theme", b.dataset.choix); });
+  }
 
   // Suivre l'onglet actif (changement d'onglet, navigation dans GitHub).
   try {
@@ -588,6 +621,7 @@ function relancer() {
 
 /** Langue de l'interface : choix enregistré, sinon celle du navigateur. */
 async function choisirLangueInterface() {
+  appliquerTheme(await lireStockage("theme"));
   const choix = (await lireStockage("langue")) || "";
   let navigateur = navigator.language;
   try { navigateur = chrome.i18n.getUILanguage() || navigateur; } catch { /* hors extension */ }
