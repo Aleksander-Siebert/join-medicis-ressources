@@ -119,11 +119,19 @@ mon IA »).
   relues sur le site (même fichier, même ligne, même règle) sont marquées
   avec leur raison et ne comptent plus dans le verdict. Un Skill externe
   modifié depuis sa relecture garde toutes ses alertes.
-- **La relecture par IA.** Le bouton « Faire relire par mon IA » copie un
-  prompt d'audit et les fichiers texte du Skill, à coller dans l'IA de ton
-  choix. Le Skill y est encadré par des balises tirées au hasard et présenté
-  comme une donnée à analyser : une consigne cachée dans le Skill ne peut pas
-  se faire passer pour la fin du texte. L'extension n'envoie rien.
+- **La relecture par IA.** Sous « Faire relire par mon IA », un bouton par
+  IA (Claude, ChatGPT, Gemini, Mistral) prépare un prompt d'audit avec les
+  fichiers texte du Skill, le copie et ouvre une nouvelle conversation.
+  Quand le prompt est court (adresse de 12 000 caractères au plus), Claude,
+  ChatGPT et Mistral s'ouvrent avec le prompt déjà saisi par l'adresse
+  (`?q=`) : il reste à le relire et à l'envoyer. Sinon, et toujours pour
+  Gemini, on colle le prompt copié. Ce pré-remplissage n'est pas documenté
+  par les éditeurs [à vérifier sur chaque IA] ; le site joinmedicis.com
+  s'en sert déjà pour son audit GEO. Le Skill y est encadré par des balises
+  tirées au hasard et présenté comme une donnée à analyser : une consigne
+  cachée dans le Skill ne peut pas se faire passer pour la fin du texte.
+  Rien ne part sans ton clic ; un prompt pré-rempli est transmis à l'IA dans
+  l'adresse de sa page, au moment où elle s'ouvre.
 
 ## Les cinq cibles (vérifié le 19 décembre 2026)
 
@@ -178,7 +186,9 @@ Chrome 123 ou plus récent.
   pas l'adresse d'un onglet hors de GitHub.
 - Aucun script injecté dans les pages, aucun code téléchargé.
 - Aucune donnée envoyée à Join Médicis ni à un tiers : pas de compte, pas de
-  mesure d'audience. Seul GitHub est contacté.
+  mesure d'audience. Seul GitHub est contacté. Exception, à ta demande :
+  « Faire relire par mon IA » ouvre la page de l'IA choisie, et un prompt
+  court (le texte public du Skill) y est placé dans l'adresse.
 - L'import dans l'IA, c'est toi qui le fais : l'extension ne se connecte à
   aucun compte.
 

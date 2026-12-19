@@ -500,16 +500,28 @@ try {
     await capture("14-version-allegee");
   });
 
-  await etape("relecture par IA : prompt copié, Skill encadré", async () => {
+  await etape("relecture par IA : un bouton par IA, prompt pré-rempli ou copié", async () => {
+    await espionnerOnglets();
     await page.evaluate(() => { window.copie = null; navigator.clipboard.writeText = async (t) => { window.copie = t; }; });
     await page.locator("#repli-scan summary").click();
-    await page.locator("#relire").click();
-    await page.waitForFunction(() => window.copie);
+    assert.deepEqual(await page.locator("#boutons-relire button").allTextContents(), ["Claude", "ChatGPT", "Gemini", "Mistral"]);
+    // Claude : petit Skill, prompt dans l'adresse de la nouvelle conversation.
+    await page.locator('#boutons-relire [data-ia="claude"]').click();
+    await page.waitForFunction(() => window.copie && window.ouverts.length === 1);
     const texte = await page.evaluate(() => window.copie);
     assert.match(texte, /^Tu es un relecteur de sécurité/);
     assert.match(texte, /<<<SKILL-[0-9a-f]{12}>>>\n=== SKILL\.md ===/);
     assert.match(texte, /=== scripts\/run\.py ===/);
-    assert.match(await page.locator("#relire-ok").textContent(), /^Copié/);
+    const [adresse] = await ouverts();
+    assert.ok(adresse.startsWith("https://claude.ai/new?q="), adresse);
+    assert.equal(decodeURIComponent(adresse.slice("https://claude.ai/new?q=".length)), texte);
+    assert.match(await page.locator("#relire-ok").textContent(), /^Claude s'ouvre avec le prompt déjà saisi/);
+    // Gemini : pas de pré-remplissage, nouvelle conversation où coller.
+    await page.locator('#boutons-relire [data-ia="gemini"]').click();
+    await page.waitForFunction(() => window.ouverts.length === 2);
+    assert.equal((await ouverts())[1], "https://gemini.google.com/app");
+    assert.match(await page.locator("#relire-ok").textContent(), /^Prompt copié\. Dans la conversation Gemini qui s'ouvre, colle-le/);
+    await capture("18-relecture");
   });
 
   await etape("anglais : choix dans « Réglages », panneau traduit, retour au français", async () => {
@@ -563,7 +575,8 @@ try {
     // Hors GitHub : seulement les pages d'import ouvertes en onglet (servies
     // par une page simulée ou bloquées par le proxy fermé).
     const autres = new Set(demandes.filter((u) => !/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com)\//.test(u)));
-    assert.ok([...autres].every((u) => ["https://claude.ai/plugins/new/upload", "https://chat.mistral.ai/skills"].includes(u)), [...autres].join(" "));
+    assert.ok([...autres].every((u) => ["https://claude.ai/plugins/new/upload", "https://chat.mistral.ai/skills", "https://gemini.google.com/app"].includes(u)
+      || u.startsWith("https://claude.ai/new?q=")), [...autres].join(" "));
   });
 } finally {
   await contexte.close();

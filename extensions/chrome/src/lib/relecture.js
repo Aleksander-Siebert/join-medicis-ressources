@@ -6,7 +6,22 @@
 
 import { langue } from "./langue.js";
 
-export const LIMITES = { parFichier: 20000, total: 80000 };
+export const LIMITES = { parFichier: 20000, total: 80000, adresse: 12000 };
+
+/**
+ * Page à ouvrir pour la relecture : avec le prompt dans l'adresse si l'IA le
+ * permet et si l'adresse reste courte (les serveurs refusent les adresses
+ * trop longues), sinon la page d'une nouvelle conversation, où l'on colle
+ * le prompt copié.
+ * @param {{page: string, parametre?: string}} relecture
+ */
+export function adresseRelecture(relecture, texte, max = LIMITES.adresse) {
+  if (relecture.parametre) {
+    const url = `${relecture.page}?${relecture.parametre}=${encodeURIComponent(texte)}`;
+    if (url.length <= max) return { url, prerempli: true };
+  }
+  return { url: relecture.page, prerempli: false };
+}
 
 // Consignes du relecteur, dans la langue de l'interface (l'IA répond dans
 // cette langue).

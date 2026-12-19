@@ -186,6 +186,7 @@ d'`eval`, de `new Function`, d'`innerHTML` et de script distant.
 |---|---|---|
 | Informations d'authentification | Jeton GitHub facultatif, saisi par l'utilisateur, gardé dans le navigateur, envoyé seulement à api.github.com pour lever la limite de consultation | à décider [à vérifier] : la cocher est le choix prudent, la FAQ « User Data » dit si une donnée qui ne quitte le navigateur que vers le service auquel elle appartient compte comme « collectée » |
 | Historique web | Lit l'adresse de l'onglet GitHub actif, sans la garder ni l'envoyer ailleurs qu'à GitHub (propriétaire et nom du dépôt) | non [à vérifier], même raison |
+| Contenu du site web | « Faire relire par mon IA », au clic : ouvre la page de l'IA choisie ; un prompt court (texte public du Skill et consignes de relecture) est placé dans l'adresse de cette page, donc transmis à l'IA à son ouverture | à décider [à vérifier] : ce n'est pas une donnée de l'utilisateur, mais un contenu transmis à un tiers à sa demande |
 | Toutes les autres | rien | non |
 
 **Certifications** : cocher celles qui attestent l'« usage limité » des
