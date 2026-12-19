@@ -80,7 +80,7 @@ function depotGros() {
   return fauxGitHub({ owner: "o", repo: "r", brancheParDefaut: "main", branches: { main: "d".repeat(40) }, fichiers });
 }
 
-test("Claude : au-delà de 200 fichiers, avertissement sans blocage, ZIP complet et version réduite", async () => {
+test("Claude : au-delà de 200 fichiers, ZIP réduit d'office ; Claude Code reçoit le Skill complet", async () => {
   const { http } = depotGros();
   const github = creerGitHub({ http });
   const [skill] = decouvrir((await github.arbre("o", "r", "d".repeat(40))).entrees, "r");
@@ -89,29 +89,29 @@ test("Claude : au-delà de 200 fichiers, avertissement sans blocage, ZIP complet
   assert.equal(r.paquet.fichiers, 211);
   assert.equal(r.allegement, null); // tout fait partie du Skill : rien à alléger
   const constats = verifierPourIA(r.paquet, claude);
-  assert.deepEqual(constats.map((c) => [c.niveau, c.code]), [["attention", "fichiers-nombreux"]]);
-  assert.match(constats[0].message, /211 fichiers : Claude ne publie pas de limite/);
-  // ZIP complet : le même que celui du Skill.
-  assert.equal((await zipPourIA(r, claude)).zip, r.zip);
-  // Version réduite : sans assets/sfx/, le reste intact.
-  const { reduction } = fichiersPourIA(r, claude, { reduit: true });
+  assert.deepEqual(constats.map((c) => [c.niveau, c.code]), [["attention", "version-reduite"]]);
+  assert.match(constats[0].message, /^Claude refuse plus de 200 fichiers : son ZIP retire assets\/sfx\/ \(205\) et garde 6 fichiers\..*choisis Claude Code\.$/);
+  // ZIP pour Claude : sans assets/sfx/, le reste intact.
+  const { reduction } = fichiersPourIA(r, claude);
   assert.deepEqual(reduction.parDossier, [{ dossier: "assets/sfx/", fichiers: 205 }]);
-  const z = await zipPourIA(r, claude, { reduit: true });
+  const z = await zipPourIA(r, claude);
   assert.equal(z.fichiers, 6);
   const noms = lireZip(z.zip).map((e) => e.nom).sort();
   assert.deepEqual(noms, ["video/SKILL.md", "video/assets/music/m0.ogg", "video/assets/music/m1.ogg", "video/assets/music/m2.ogg", "video/references/styles.md", "video/scripts/rendu.py"]);
-  // Les autres IA n'ont pas de seuil : pas de version réduite.
-  assert.equal(fichiersPourIA(r, IA.find((x) => x.id === "chatgpt"), { reduit: true }).reduction, null);
+  // Claude Code et ChatGPT : pas de limite de fichiers, le Skill complet.
+  const claudeCode = IA.find((x) => x.id === "claude-code");
+  assert.deepEqual(verifierPourIA(r.paquet, claudeCode), []);
+  assert.equal((await zipPourIA(r, claudeCode)).zip, r.zip);
+  assert.equal(fichiersPourIA(r, IA.find((x) => x.id === "chatgpt")).reduction, null);
 });
 
-test("Claude : sans version réduite possible, le message ne la propose pas", () => {
+test("Claude : trop de fichiers texte pour réduire, refus qui renvoie à Claude Code", () => {
   const textes = Array.from({ length: 250 }, (_, i) => ({ chemin: i ? `references/r${i}.md` : "SKILL.md", taille: 1, texte: true }));
   const [c] = verifierPourIA({ octets: 1, fichiers: 250, scripts: 0, scriptsReseau: 0, liste: textes }, claude);
-  assert.equal(c.code, "fichiers-nombreux");
-  assert.match(c.message, /aucune version réduite n'est possible/);
-  assert.doesNotMatch(c.message, /prends la version réduite/);
-  // Sans liste de fichiers, rien ne permet de promettre une version réduite.
-  assert.match(verifierPourIA({ octets: 1, fichiers: 250, scripts: 0, scriptsReseau: 0 }, claude)[0].message, /aucune version réduite/);
+  assert.deepEqual([c.niveau, c.code], ["bloquant", "nombre-fichiers"]);
+  assert.match(c.message, /ne peut pas être réduit assez.*Choisis Claude Code/);
+  // Sans liste de fichiers, rien ne permet de réduire : refus aussi.
+  assert.equal(verifierPourIA({ octets: 1, fichiers: 250, scripts: 0, scriptsReseau: 0 }, claude)[0].code, "nombre-fichiers");
 });
 
 test("téléchargement : plusieurs fichiers à la fois, ordre d'origine gardé", async () => {

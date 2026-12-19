@@ -6,7 +6,8 @@
 import { lireAdresse, creerGitHub } from "./lib/github.js";
 import { decouvrir, selectionner } from "./lib/decouvrir.js";
 import { lireFrontmatter } from "./lib/frontmatter.js";
-import { preparer, zipPourIA, fichiersPourIA } from "./lib/paquet.js";
+import { preparer, zipPourIA } from "./lib/paquet.js";
+import { commande, demande, nomFichier, systeme } from "./lib/claude-code.js";
 import { promptRelecture } from "./lib/relecture.js";
 import { estTexte } from "./lib/formats.js";
 import { verifierPourIA } from "./lib/valider.js";
@@ -437,26 +438,14 @@ function choisirIA(id) {
   }
   $("controles-ia").replaceChildren(...constats.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
   session.bloqueIA = constats.some((c) => c.niveau === "bloquant");
-  $("telecharger").textContent = t("ia.telecharger", ia.nom);
-  afficherSecours(r, ia, constats);
+  $("telecharger").textContent = ia.importer ? t("ia.telecharger", ia.nom) : t("ia.telechargerSeul", ia.nom);
   majBouton();
   $("etapes").hidden = true;
 }
 
-/** Version réduite, proposée quand le Skill dépasse le seuil constaté d'une IA. */
-function afficherSecours(r, ia, constats) {
-  const { garde, reduction } = constats.some((c) => c.code === "fichiers-nombreux")
-    ? fichiersPourIA(r, ia, { reduit: true }) : { garde: [], reduction: null };
-  const utile = Boolean(reduction?.suffit && reduction.parDossier.length);
-  $("secours").hidden = !utile;
-  if (!utile) return;
-  const detail = reduction.parDossier.slice(0, 3).map((d) => `${d.dossier} (${d.fichiers})`).join(", ");
-  $("texte-secours").textContent = insecables(t("ia.secours", ia.nom, garde.length, `${detail}${reduction.parDossier.length > 3 ? "…" : ""}`));
-  $("telecharger-reduit").textContent = t("ia.telechargerReduit", garde.length);
-}
-
 function ouvrirIA(ia) {
-  const url = ia.importer || ia.page;
+  if (!ia.importer) return; // Claude Code : rien à ouvrir, le panneau donne la commande
+  const url = ia.importer;
   try { chrome.tabs.create({ url, active: true }); } catch { window.open(url, "_blank", "noopener"); }
 }
 
@@ -465,18 +454,18 @@ function majBouton() {
   const confianceRequise = r?.verdict === "à éviter";
   const interdit = !r?.zip || session.bloqueIA || (confianceRequise && !$("case-confiance").checked);
   $("telecharger").disabled = interdit;
-  $("telecharger-reduit").disabled = interdit;
 }
 
-async function telecharger(reduit = false) {
+async function telecharger() {
   const r = session.resultat;
   const ia = session.ia;
   if (!r?.zip || !ia) return;
-  // Gemini refuse certains types de fichiers : ZIP filtré pour lui ;
-  // version réduite à la demande, sous le seuil constaté de l'IA.
-  const { zip, empreinte } = await zipPourIA(r, ia, { reduit });
+  // Gemini refuse certains types de fichiers, Claude plus de 200 fichiers :
+  // ZIP filtré ou réduit pour eux.
+  const { zip, empreinte } = await zipPourIA(r, ia);
   const url = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
-  const a = el("a", { href: url, download: `${r.nom}.zip` });
+  const fichier = ia.importer ? `${r.nom}.zip` : nomFichier(r.nom, session.resolution.sha);
+  const a = el("a", { href: url, download: fichier });
   document.body.append(a);
   a.click();
   a.remove();
@@ -489,14 +478,24 @@ async function telecharger(reduit = false) {
 }
 
 function afficherEtapes(ia) {
-  $("titre-etapes").textContent = t("etapes.titre", ia.nom);
+  $("titre-etapes").textContent = t(ia.importer ? "etapes.titre" : "etapes.titreInstaller", ia.nom);
   $("logo-etapes").src = `logos/${ia.id}.svg`;
   $("logo-etapes").className = `logo-${ia.id}`;
   $("liste-etapes").replaceChildren(...choisir(ia.etapes).map((e) => el("li", { texte: insecables(e) })));
   $("notes-ia").replaceChildren(...choisir(ia.notes).map((n) => el("li", { texte: insecables(n) })));
   $("ouvrir-ia").textContent = t("etapes.rouvrir", ia.nom);
+  $("ouvrir-ia").hidden = !ia.importer;
   $("copier-skill").hidden = ia.id !== "mistral";
   $("copier-skill").textContent = t("etapes.copierSkill");
+  // Claude Code : commande à coller dans le terminal, ou demande pour Claude Code.
+  const parDossier = !ia.importer;
+  $("commande").hidden = $("copier-commande").hidden = $("copier-demande").hidden = !parDossier;
+  if (parDossier) {
+    const os = systeme();
+    $("commande").textContent = commande({ nom: session.resultat.nom, sha: session.resolution.sha, systeme: os });
+    $("copier-commande").textContent = t("cc.commande", os === "windows" ? "PowerShell" : "Terminal");
+    $("copier-demande").textContent = t("cc.demande.bouton");
+  }
   $("date-verif").textContent = dateLongue(VERIFIE_LE);
   $("guide-ia").href = choisir(ia.guide);
   $("sources-ia").replaceChildren(...ia.sources.map((s) => el("li", {}, el("a", { href: choisir(s.url), target: "_blank", rel: "noopener", texte: choisir(s.libelle) }))));
@@ -517,8 +516,28 @@ function brancher() {
   $("reessayer").addEventListener("click", () => charger(true));
   $("retour").addEventListener("click", () => afficherListe(session.affiches.length ? session.affiches : session.skills, session.horsDossier));
   $("case-confiance").addEventListener("change", majBouton);
-  $("telecharger").addEventListener("click", () => telecharger(false));
-  $("telecharger-reduit").addEventListener("click", () => telecharger(true));
+  $("telecharger").addEventListener("click", telecharger);
+  // Le libellé redevient lisible après deux secondes : les deux boutons
+  // restent reconnaissables.
+  const copier = async (bouton, texte) => {
+    const libelle = bouton.textContent;
+    try {
+      await navigator.clipboard.writeText(texte);
+      bouton.textContent = t("cc.copie");
+    } catch {
+      bouton.textContent = t("copie.impossible");
+    }
+    setTimeout(() => { bouton.textContent = libelle; }, 2000);
+  };
+  $("copier-commande").addEventListener("click", () => copier($("copier-commande"), $("commande").textContent));
+  $("copier-demande").addEventListener("click", () => {
+    const { adresse, skill, resolution, resultat } = session;
+    if (!resultat) return;
+    copier($("copier-demande"), demande({
+      nom: resultat.nom, sha: resolution.sha,
+      source: `github.com/${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}`,
+    }));
+  });
   $("ouvrir-ia").addEventListener("click", () => { if (session.ia) ouvrirIA(session.ia); });
   $("relire").addEventListener("click", async () => {
     const r = session.resultat;

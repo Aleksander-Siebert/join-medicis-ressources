@@ -1,9 +1,10 @@
 # Installer un Skill · extension Chrome
 
-Un Skill trouvé sur GitHub, installé dans **Claude, ChatGPT, Gemini ou
-Mistral (Vibe)** sans ligne de commande. Ouvre le dépôt sur GitHub, clique
-sur l'icône : l'extension trouve le Skill, le scanne, construit le ZIP au
-bon format et te montre où l'importer.
+Un Skill trouvé sur GitHub, installé dans **Claude, Claude Code, ChatGPT,
+Gemini ou Mistral (Vibe)**. Ouvre le dépôt sur GitHub, clique sur l'icône :
+l'extension trouve le Skill, le scanne, construit le ZIP au bon format et
+te montre où l'importer. Pour Claude Code (et l'onglet « Code » de Claude
+Desktop), elle donne la commande ou la demande qui l'installe.
 
 Gratuite, sans compte, sans serveur Join Médicis. En français et en
 anglais (langue du navigateur, ou choix dans « Réglages »). **Version
@@ -48,7 +49,11 @@ développeur. Page de présentation :
 7. **Guide l'import** dans l'IA choisie : limites vérifiées, puis un seul
    bouton qui télécharge le ZIP et ouvre la page d'import de l'IA dans un
    nouvel onglet. Le panneau garde les étapes datées à l'écran pendant que
-   tu importes, et propose la copie du `SKILL.md` pour Mistral.
+   tu importes, et propose la copie du `SKILL.md` pour Mistral. Pour Claude
+   Code, rien ne s'ouvre : le ZIP (nommé `<nom>-<commit>.zip`) se télécharge
+   et le panneau affiche la commande qui l'installe dans
+   `~/.claude/skills/<nom>/` (Terminal, ou PowerShell sous Windows), et une
+   demande à coller dans Claude Code, qui fait l'installation lui-même.
 
 ## À quoi ressemble le panneau
 
@@ -66,8 +71,8 @@ en sombre selon le réglage du système. Un rapport tient sur un écran :
   code du site (`outils/maj-relus.mjs`) ;
 - **les quatre IA en tuiles**, avec leur logo et leur compatibilité :
   ✓ rien à signaler, ! à vérifier (ex. scripts qui ont besoin d'Internet
-  pour Gemini, plus de 200 fichiers pour Claude), ✕ refusé (trop lourd
-  pour Gemini), ? non documenté ;
+  pour Gemini, version réduite pour Claude), ✕ refusé (trop lourd pour
+  Gemini, trop de fichiers texte pour Claude), ? non documenté ;
 - **repliés** : le détail du scan (ouvert d'office si le Skill est « À
   éviter »), l'aperçu du `SKILL.md` en texte brut, la source et la version
   figée.
@@ -108,16 +113,17 @@ mon IA »).
   comme une donnée à analyser : une consigne cachée dans le Skill ne peut pas
   se faire passer pour la fin du texte. L'extension n'envoie rien.
 
-## Les quatre IA (vérifié le 18 décembre 2026)
+## Les cinq cibles (vérifié le 19 décembre 2026)
 
 | IA | Ce qu'elle importe | Limites contrôlées | Scripts |
 |---|---|---|---|
-| Claude | ZIP dont le dossier porte le nom du Skill | aucune publiée ; au-delà de 200 fichiers (refus relevé par Join Médicis en octobre 2026), avertissement et version réduite en secours | exécutés, si l'exécution de code est activée |
+| Claude | ZIP dont le dossier porte le nom du Skill | 200 fichiers (message de la page d'import, relevé le 19 décembre 2026) : au-delà, ZIP réduit d'office | exécutés, si l'exécution de code est activée |
+| Claude Code (et l'onglet « Code » de Claude Desktop) | dossier `~/.claude/skills/<nom>/`, installé par une commande ou par Claude Code | aucune publiée : Skill complet | exécutés |
 | ChatGPT | ZIP ou dossier | aucune publiée | exécutés ; scan d'OpenAI à l'import |
 | Gemini | `SKILL.md`, dossier ou ZIP, sur le web | 100 Mo | exécutés sans accès à Internet : l'extension signale les scripts qui en ont besoin |
 | Mistral (Vibe) | ZIP par « Importer » ; sinon `SKILL.md` collé dans « Nouveau skill » | aucune publiée | exécution non documentée |
 
-Pages ouvertes après le téléchargement : `claude.ai/plugins/new/upload`
+Pages ouvertes après le téléchargement (aucune pour Claude Code) : `claude.ai/plugins/new/upload`
 (relevée par Join Médicis le 18 décembre 2026), `chatgpt.com/skills`,
 `gemini.google.com/customize/skills` et `chat.mistral.ai/skills` (liens
 « Télécharger et importer » du site joinmedicis.com, 20 novembre 2026).
@@ -190,13 +196,22 @@ lues le 18 décembre 2026.
   licence et les fichiers qu'il cite ; le reste est listé comme écarté. Si
   tout fait partie du Skill, le dossier est pris en entier. Au-delà de 600
   fichiers ou 150 Mo une fois allégé, le Skill est refusé.
-- **Gros Skills sur Claude.** Claude ne publie pas de limite de fichiers
-  (aide lue le 19 décembre 2026 : « ZIP file exceeds size limits », sans
-  chiffre). Join Médicis a relevé un refus au-delà de 200 fichiers en
-  octobre 2026 : au-delà, la tuile Claude passe à « ! », le ZIP complet
-  reste téléchargeable, et une version réduite est proposée en secours. Elle
-  retire en entier les dossiers de médias les plus fournis (ex. 262 effets
-  sonores) ; textes et scripts restent.
+- **Gros Skills sur Claude.** La page d'import de claude.ai refuse un ZIP de
+  plus de 200 fichiers (« Zip contains too many files (maximum 200) »,
+  relevé le 19 décembre 2026 sur brag, 291 fichiers ; les pages d'aide ne
+  donnent pas de chiffre). Au-delà, la tuile Claude passe à « ! » et son
+  ZIP retire en entier les dossiers de médias les plus fournis (ex. 262
+  effets sonores) ; textes et scripts restent. Si cela ne suffit pas (trop
+  de fichiers texte), la tuile passe à « ✕ ». Dans les deux cas, la tuile
+  Claude Code installe le Skill complet.
+- **Claude Code.** La commande remplace `~/.claude/skills/<nom>/` par le ZIP
+  le plus récent de `~/Downloads` qui porte ce nom et ce commit (Chrome
+  ajoute « (1) » à un nom déjà pris : la commande le retrouve) ; si le ZIP
+  est introuvable, rien n'est effacé. Version Terminal (macOS, Linux)
+  essayée par `tests/claude-code.test.mjs` ; version PowerShell non essayée
+  sous Windows [à vérifier]. Si les téléchargements vont ailleurs que dans
+  `~/Downloads` (par exemple `~/Téléchargements` sous Linux en français),
+  changer ce chemin dans la commande.
 - **Gemini** refuse certains types de fichiers (sons, vidéos, archives,
   `.ts`, `.php`… d'après sa page d'aide du 18 décembre 2026) : son ZIP les
   retire, et la tuile Gemini le signale. Gemini ne publie pas de nombre

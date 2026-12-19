@@ -19,20 +19,21 @@ const TELECHARGEMENTS_SIMULTANES = 6;
 
 /**
  * Fichiers du ZIP pour une IA : le Skill entier, moins les types qu'elle
- * refuse ; `reduit` : version réduite sous son seuil de fichiers (voir
- * `seuils` dans src/donnees/ia.js).
+ * refuse ; au-delà de son nombre maximal de fichiers, version réduite si
+ * l'IA le prévoit (`reduire` dans src/donnees/ia.js) et si elle suffit.
  */
-export function fichiersPourIA(resultat, ia, { reduit = false } = {}) {
+export function fichiersPourIA(resultat, ia) {
   const { garde, ecartes } = filtrerPourIA(resultat.paquet.liste, ia);
-  const max = ia.seuils?.fichiers;
-  if (!reduit || !max) return { garde, ecartes, reduction: null };
+  const max = ia.limites?.fichiers;
+  if (!ia.reduire || !max || garde.length <= max) return { garde, ecartes, reduction: null };
   const reduction = reduire(garde, max);
+  if (!reduction.suffit) return { garde, ecartes, reduction: null };
   return { garde: reduction.garde, ecartes: [...ecartes, ...reduction.ecartes], reduction };
 }
 
 /** ZIP pour une IA : celui du Skill entier, ou sa version filtrée ou réduite. */
-export async function zipPourIA(resultat, ia, options = {}) {
-  const { garde, ecartes } = fichiersPourIA(resultat, ia, options);
+export async function zipPourIA(resultat, ia) {
+  const { garde, ecartes } = fichiersPourIA(resultat, ia);
   if (!ecartes.length) return { zip: resultat.zip, empreinte: resultat.empreinte, fichiers: garde.length };
   const gardes = new Set(garde.map((x) => x.chemin));
   const contenu = resultat.entrees.filter((e) => gardes.has(e.chemin)).map((e) => ({ chemin: `${resultat.nom}/${e.chemin}`, octets: e.octets }));

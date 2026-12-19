@@ -92,18 +92,17 @@
           <span data-t="ia.confiance">J'ai lu les alertes et je fais confiance à ce Skill.</span>
         </label>
         <button type="button" id="telecharger" class="bouton principal" disabled data-t="ia.telechargerZip">Télécharger le ZIP</button>
-        <div id="secours" class="secours" hidden>
-          <p id="texte-secours" class="petit"></p>
-          <button type="button" id="telecharger-reduit" class="bouton secondaire"></button>
-        </div>
       </section>
 
       <section id="etapes" class="carte etapes" hidden>
         <h3 class="titre-etapes serif"><img id="logo-etapes" alt="" width="20" height="20"><span id="titre-etapes"></span></h3>
         <ol id="liste-etapes"></ol>
+        <pre id="commande" class="commande" hidden></pre>
         <div class="actions">
           <button type="button" id="ouvrir-ia" class="bouton secondaire"></button>
           <button type="button" id="copier-skill" class="bouton secondaire" data-t="etapes.copierSkill">Copier le SKILL.md</button>
+          <button type="button" id="copier-commande" class="bouton secondaire" hidden></button>
+          <button type="button" id="copier-demande" class="bouton secondaire" hidden data-t="cc.demande.bouton">Copier la demande pour Claude Code</button>
         </div>
         <p class="petit"><span data-t="etapes.verifiees">Étapes vérifiées le</span> <span id="date-verif"></span> · <a id="guide-ia" target="_blank" rel="noopener" data-t="etapes.guide">guide complet</a></p>
         <details class="aide petit">

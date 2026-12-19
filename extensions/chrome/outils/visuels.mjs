@@ -204,7 +204,7 @@ try {
       await page.goto(`chrome-extension://${id}/src/panneau.html?url=${encodeURIComponent(`https://github.com/${owner}/${repo}${chemin}`)}`);
     };
     const prendre = async () => `data:image/png;base64,${(await page.screenshot()).toString("base64")}`;
-    const choisirIA = async (nom) => { await page.locator(".boutons-ia button", { hasText: nom }).click(); };
+    const choisirIA = async (id) => { await page.locator(`.boutons-ia [data-ia="${id}"]`).click(); };
     const telecharger = async () => {
       const [, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
       await onglet.close();
@@ -224,7 +224,7 @@ try {
     // 2. Rapport d'un Skill propre, Claude choisi
     await ouvrir(`/tree/main/skills/${noms.brief}`);
     await page.locator("#etat-rapport").waitFor({ state: "visible" });
-    await choisirIA("Claude");
+    await choisirIA("claude");
     await page.evaluate(() => { document.querySelector("#choix-ia").scrollIntoView({ block: "end" }); });
     scenes.push({ panneau: await prendre() });
     // 3. Skill piégé, sécurité ouverte
@@ -236,14 +236,14 @@ try {
     // 4. Téléchargement pour Claude : étapes
     await ouvrir(`/tree/main/skills/${noms.brief}`);
     await page.locator("#etat-rapport").waitFor({ state: "visible" });
-    await choisirIA("Claude");
+    await choisirIA("claude");
     await telecharger();
     await page.evaluate(() => document.querySelector("#etapes").scrollIntoView({ block: "center" }));
     scenes.push({ panneau: await prendre() });
     // 5. Gemini, mode sombre : ZIP sans les sons
     await ouvrir(`/tree/main/skills/${noms.sons}`, { sombre: true });
     await page.locator("#etat-rapport").waitFor({ state: "visible" });
-    await choisirIA("Gemini");
+    await choisirIA("gemini");
     await page.evaluate(() => document.querySelector("#choix-ia").scrollIntoView({ block: "center" }));
     scenes.push({ panneau: await prendre(), sombre: true });
 

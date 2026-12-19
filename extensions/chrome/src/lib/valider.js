@@ -107,7 +107,7 @@ export function valider({ frontmatter, dossier, fichiers, imbriques = [], liens 
 /**
  * Limites propres à une IA (src/donnees/ia.js).
  * @param {{octets: number, fichiers: number, scriptsReseau: number}} paquet
- * @param {{limites?: {octets?: number, fichiers?: number}, seuils?: {fichiers?: number}, scripts?: string, nom: string}} ia
+ * @param {{limites?: {octets?: number, fichiers?: number}, reduire?: boolean, scripts?: string, nom: string}} ia
  */
 export function verifierPourIA(paquet, ia) {
   const c = [];
@@ -134,17 +134,14 @@ export function verifierPourIA(paquet, ia) {
     c.push(constat("bloquant", "taille", t("c.taille", ia.nom, mo(octets), mo(lim.octets))));
   }
   if (lim.fichiers && fichiers > lim.fichiers) {
-    c.push(constat("bloquant", "nombre-fichiers", t("c.nombreFichiers", ia.nom, fichiers, lim.fichiers)));
-  }
-  // Seuil constaté mais non publié par l'IA : on avertit, le ZIP complet
-  // reste téléchargeable, avec une version réduite en secours.
-  const seuil = ia.seuils?.fichiers;
-  if (seuil && fichiers > seuil) {
-    // Même calcul que la version réduite du panneau (paquet.js, fichiersPourIA).
-    const r = liste ? reduire(liste, seuil) : null;
-    const reductionPossible = Boolean(r?.suffit && r.parDossier.length);
-    c.push(constat("attention", "fichiers-nombreux",
-      t(reductionPossible ? "c.fichiersNombreux" : "c.fichiersNombreuxSansReduction", ia.nom, fichiers, seuil)));
+    // Même calcul que le ZIP de l'IA (paquet.js, fichiersPourIA).
+    const r = ia.reduire && liste ? reduire(liste, lim.fichiers) : null;
+    if (r?.suffit && r.parDossier.length) {
+      const detail = r.parDossier.slice(0, 3).map((d) => `${d.dossier} (${d.fichiers})`).join(", ") + (r.parDossier.length > 3 ? "…" : "");
+      c.push(constat("attention", "version-reduite", t("c.versionReduite", ia.nom, lim.fichiers, detail, r.garde.length)));
+    } else {
+      c.push(constat("bloquant", "nombre-fichiers", t("c.nombreFichiers", ia.nom, fichiers, lim.fichiers)));
+    }
   }
   if (ia.scripts === "sans-internet" && paquet.scriptsReseau > 0) {
     c.push(constat("attention", "scripts-reseau", t("c.scriptsReseau", ia.nom, paquet.scriptsReseau)));

@@ -38,27 +38,72 @@ export const IA = [
         "Ancienne interface : « Personnaliser », onglet « Skills », bouton « + Ajouter ».",
         "Le dossier du ZIP porte le nom du champ name : Claude refuse le ZIP sinon.",
         "Skills disponibles avec les offres Free, Pro, Max, Ultra, Team et Enterprise (aide Claude lue le 19 décembre 2026).",
+        "Au-delà de 200 fichiers, Claude refuse le ZIP : l'extension retire les plus gros dossiers de médias. Pour le Skill complet, choisis Claude Code.",
       ],
       en: [
         "If the page does not open: “Plugins” in the sidebar (or claude.ai/plugins), “Add”, then “Upload plugin”. The Skill appears under “Your plugins”.",
         "Older layout: “Customize > Skills”, the “+” button, “+ Create skill”, then “Upload a skill”.",
         "The folder in the ZIP is named after the name field: Claude rejects the ZIP otherwise.",
         "Skills are available on the Free, Pro, Max, Ultra, Team and Enterprise plans (Claude help, read on 19 December 2026).",
+        "Above 200 files, Claude rejects the ZIP: the extension leaves out the largest media folders. For the full Skill, pick Claude Code.",
       ],
     },
-    // Pas de limite publiée (pages d'aide lues le 19 décembre 2026 : « ZIP
-    // file exceeds size limits », sans chiffre). Join Médicis a relevé une
-    // limite de 200 fichiers en octobre 2026 (ZIP de 205 fichiers du pack
-    // SEO, voir claude-ai/build.sh). `seuils` avertit sans bloquer : le ZIP
-    // complet reste proposé, avec une version réduite en secours.
-    limites: {},
-    seuils: { fichiers: 200 },
+    // 200 fichiers au plus : message de la page d'import, « Zip contains too
+    // many files (maximum 200) », relevé par Join Médicis le 19 décembre
+    // 2026 (les pages d'aide ne donnent pas de chiffre). `reduire` : au-delà,
+    // le ZIP pour Claude retire les plus gros dossiers de médias ; Claude
+    // Code reçoit le Skill complet.
+    limites: { fichiers: 200 },
+    reduire: true,
     scripts: "oui",
     sources: [
-      { libelle: { fr: "Page d'import, relevée par Join Médicis le 18 décembre 2026", en: "Import page, noted by Join Médicis on 18 December 2026" }, url: "https://claude.ai/plugins/new/upload" },
+      { libelle: { fr: "Page d'import, relevée par Join Médicis le 18 décembre 2026 (limite de 200 fichiers le 19)", en: "Import page, noted by Join Médicis on 18 December 2026 (200-file limit on the 19th)" }, url: "https://claude.ai/plugins/new/upload" },
       { libelle: { fr: "Guide Join Médicis, capture du 20 novembre 2026", en: "Join Médicis guide (in French), screenshot of 20 November 2026" }, url: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-claude" },
       { libelle: { fr: "Aide Claude, lue le 19 décembre 2026", en: "Claude help, read on 19 December 2026" }, url: "https://support.claude.com/en/articles/12512180-use-skills-in-claude" },
       { libelle: { fr: "Documentation Claude, lue le 18 décembre 2026", en: "Claude documentation, read on 18 December 2026" }, url: "https://claude.com/docs/skills/how-to" },
+    ],
+  },
+  {
+    id: "claude-code",
+    nom: "Claude Code",
+    page: "https://code.claude.com/docs/en/skills",
+    // Pas de page d'import : le Skill s'installe dans ~/.claude/skills/<nom>/
+    // (lib/claude-code.js). Le même dossier sert l'onglet « Code » de Claude
+    // Desktop.
+    importer: null,
+    guide: { fr: "https://code.claude.com/docs/en/skills", en: "https://code.claude.com/docs/en/skills" },
+    etapes: {
+      fr: [
+        "Le ZIP est téléchargé. Copie la commande et colle-la dans le Terminal (PowerShell sous Windows) : elle installe le Skill dans ~/.claude/skills/, le dossier des Skills de tous tes projets.",
+        "Ou copie la demande et colle-la dans Claude Code : il fait l'installation lui-même.",
+        "Dans Claude Code, tape /skills : le Skill apparaît sans redémarrer (sinon, tape /reload-skills).",
+      ],
+      en: [
+        "The ZIP is downloaded. Copy the command and paste it into Terminal (PowerShell on Windows): it installs the Skill in ~/.claude/skills/, the Skills folder for all your projects.",
+        "Or copy the request and paste it into Claude Code: it does the install itself.",
+        "In Claude Code, type /skills: the Skill shows up without a restart (otherwise, type /reload-skills).",
+      ],
+    },
+    notes: {
+      fr: [
+        "Claude Desktop : l'onglet « Code » est Claude Code et lit le même dossier ~/.claude/skills/.",
+        "La documentation de Claude Code ne fixe pas de nombre maximal de fichiers : le Skill est installé en entier.",
+        "Un Skill importé sur claude.ai arrive aussi dans Claude Code (version 2.1.273 ou plus, connecté avec le même compte Claude).",
+        "Si ton navigateur enregistre les téléchargements ailleurs que dans Téléchargements (~/Downloads), change ce chemin dans la commande.",
+      ],
+      en: [
+        "Claude Desktop: the “Code” tab is Claude Code and reads the same ~/.claude/skills/ folder.",
+        "The Claude Code documentation sets no maximum number of files: the Skill is installed in full.",
+        "A Skill uploaded on claude.ai also reaches Claude Code (version 2.1.273 or later, signed in with the same Claude account).",
+        "If your browser saves downloads somewhere other than Downloads (~/Downloads), change that path in the command.",
+      ],
+    },
+    limites: {},
+    scripts: "oui",
+    sources: [
+      { libelle: { fr: "Documentation Claude Code (Skills), lue le 19 décembre 2026", en: "Claude Code documentation (Skills), read on 19 December 2026" }, url: "https://code.claude.com/docs/en/skills" },
+      { libelle: { fr: "Documentation Claude Code (application de bureau), lue le 19 décembre 2026", en: "Claude Code documentation (desktop app), read on 19 December 2026" }, url: "https://code.claude.com/docs/en/desktop" },
+      { libelle: { fr: "Aide Claude (synchronisation avec Claude Code), lue le 19 décembre 2026", en: "Claude help (sync with Claude Code), read on 19 December 2026" }, url: "https://support.claude.com/en/articles/12512180-use-skills-in-claude" },
     ],
   },
   {

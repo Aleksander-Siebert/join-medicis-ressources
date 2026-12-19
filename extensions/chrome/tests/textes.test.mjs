@@ -74,7 +74,7 @@ test("langue : contrôles, scan et prompt de relecture en anglais", () => {
     const claude = IA.find((x) => x.id === "claude");
     const medias = [{ chemin: "SKILL.md", taille: 1, texte: true }, ...Array.from({ length: 249 }, (_, i) => ({ chemin: `assets/sfx/s${i}.ogg`, taille: 1, texte: false }))];
     const c = verifierPourIA({ octets: 1, fichiers: 250, scripts: 0, scriptsReseau: 0, liste: medias }, claude);
-    assert.equal(c[0].message, "250 files: Claude publishes no limit, but Join Médicis saw a rejection above 200 files (October 2026). The full ZIP is offered; if Claude rejects it, take the reduced version.");
+    assert.equal(c[0].message, "Claude rejects more than 200 files: its ZIP leaves out assets/sfx/ (249) and keeps 1 file. Text files and scripts stay; the part of the Skill that uses the removed files will not work. For the full Skill, pick Claude Code.");
     const gemini = IA.find((x) => x.id === "gemini");
     const g = verifierPourIA({ octets: 200 * 1024 * 1024, fichiers: 2, scripts: 0, scriptsReseau: 0, liste: [{ chemin: "SKILL.md", taille: 1, texte: true }, { chemin: "a/b", taille: 1, texte: false }] }, gemini);
     assert.match(g[0].message, /^Gemini does not accept 1 file of this Skill \(1 no extension\)/);

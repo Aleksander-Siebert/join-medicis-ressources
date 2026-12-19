@@ -26,7 +26,9 @@ jour).
   (voir « Visuels »).
 - **À essayer à la main avant d'envoyer** : un import réel dans chaque IA
   avec ton compte (Claude, ChatGPT, Gemini, Mistral), dont un gros Skill
-  dans Claude (ZIP complet, puis version réduite si Claude le refuse).
+  dans Claude (version réduite) et dans Claude Code (commande et demande,
+  sous macOS et sous Windows). Fait le 19 décembre 2026 : claude.ai refuse
+  un ZIP de 291 fichiers (« maximum 200 »).
 
 ## Langues
 
@@ -65,7 +67,10 @@ longue et les captures se saisissent par langue dans le tableau de bord
 > la variante la plus adaptée à ton IA ;
 > • elle construit le ZIP au format attendu par Claude, ChatGPT, Gemini ou
 > Mistral (Vibe), avec une version réduite pour les très gros Skills,
-> ouvre la page d'import de ton IA et te guide, étape par étape.
+> ouvre la page d'import de ton IA et te guide, étape par étape ;
+> • pour Claude Code (et l'onglet « Code » de Claude Desktop), elle donne
+> la commande qui installe le Skill complet, ou une demande à coller dans
+> Claude Code.
 >
 > Gratuite, sans compte, en français et en anglais. Elle ne contacte que
 > GitHub, ne lit aucune autre page, n'envoie aucune donnée à Join Médicis
@@ -110,7 +115,10 @@ déjà dans la politique de confidentialité, ou les issues GitHub du dépôt)
 > the variant that best fits your AI;
 > • it builds the ZIP in the format Claude, ChatGPT, Gemini or Mistral
 > (Vibe) expects, with a reduced version for very large Skills, opens your
-> AI's import page and guides you step by step.
+> AI's import page and guides you step by step;
+> • for Claude Code (and the “Code” tab of Claude Desktop), it gives the
+> command that installs the full Skill, or a request to paste into Claude
+> Code.
 >
 > Free, no account, in English and French. It only talks to GitHub, reads
 > no other page and sends no data to Join Médicis or anyone else. You do
@@ -151,9 +159,10 @@ celles de ces dépôts fictifs.
 
 **Objectif unique** :
 
-> Installer dans une IA (Claude, ChatGPT, Gemini ou Mistral) un Skill publié
-> sur GitHub : l'extension lit le dossier du Skill sur GitHub, le contrôle,
-> construit le fichier ZIP à importer et affiche les étapes d'import.
+> Installer dans une IA (Claude, Claude Code, ChatGPT, Gemini ou Mistral) un
+> Skill publié sur GitHub : l'extension lit le dossier du Skill sur GitHub,
+> le contrôle, construit le fichier ZIP à importer et affiche les étapes
+> d'import.
 
 **Justification des permissions** :
 

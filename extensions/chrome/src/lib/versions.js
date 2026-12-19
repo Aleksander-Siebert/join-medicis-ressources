@@ -32,6 +32,7 @@ export const OUTILS = {
 // puis le format commun, puis le dossier ordinaire du dépôt ("").
 const PREFERENCES = {
   claude: [".claude", "", ".agents"],
+  "claude-code": [".claude", "", ".agents"],
   chatgpt: [".agents", ".codex", ""],
   gemini: [".gemini", ".agents", ""],
   mistral: [".vibe", ".agents", ""],
