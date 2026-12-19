@@ -1,5 +1,5 @@
 # Vérifie tout le dépôt sur chaque pull request : les tests de chaque pack,
-# le catalogue et les outils. L'agent SEO a son propre contrôle
+# le catalogue, les outils et l'extension Chrome. L'agent SEO a son propre contrôle
 # (tests-agent-seo.yml, sur Linux, macOS et Windows).
 name: Tests des packs
 
@@ -41,3 +41,14 @@ jobs:
         run: |
           python3 outils/catalogue.py --verifier
           python3 -m unittest outils/test_catalogue.py outils/visuels/test_visuels.py -v
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Tests de l'extension Chrome (sans dépendance)
+        working-directory: extensions/chrome
+        run: node --test tests/*.test.mjs

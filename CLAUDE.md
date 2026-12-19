@@ -118,6 +118,23 @@ sessions par pack, c'est normal.
   `agents/grok/agent-google-ads/`). Chaque agent a son README (ce qu'il fait,
   installation, limites, sources) et figure dans `agents/README.md` et le
   tableau des agents du README racine.
+- **Les outils pour le navigateur** (18 décembre 2026) dans
+  **`extensions/<navigateur>/`** : `extensions/chrome/`, l'extension
+  « Installer un Skill » (JavaScript sans dépendance, tests
+  `node --test tests/*.test.mjs` dans la CI, essai Chromium
+  `node tests/navigateur.mjs`). Elle ne contacte que GitHub ; toute
+  permission ajoutée se justifie dans son README et `STORE_LISTING.md`, et
+  `tests/manifest.test.mjs` doit suivre. Les étapes d'import des IA sont
+  datées dans `src/donnees/ia.js` : les revérifier aux pages d'aide quand
+  le guide du site change. Le badge « Relu par Join Médicis » lit
+  `src/donnees/relus.js` : relancer `node outils/maj-relus.mjs <site>`
+  après l'ajout d'une fiche ou un changement de commit (il copie aussi les
+  passages relus du site). Les règles du scan (`src/donnees/regles-scan.json`)
+  et leur banc d'essai (`tests/securite/pieges.json`) sont la version de
+  référence, partagée avec le scan du site : après un changement, relancer
+  `node outils/banc-securite.mjs`, puis côté site
+  `scripts/sync-scan-rules.sh ../join-medicis-ressources` et
+  `python3 scripts/scan-skills.py`. Elle pourra partir dans un dépôt à part.
 - **Catalogue** : `CATALOGUE.md` est écrit par `outils/catalogue.py` (packs,
   Skills, agents). Relance-le après chaque ajout, renommage ou suppression ;
   `outils/test_catalogue.py` vérifie qu'il est à jour, que les noms de Skills

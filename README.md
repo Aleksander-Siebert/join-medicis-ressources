@@ -24,7 +24,7 @@ Des Skills autour de LinkedIn, du SEO/GEO, des Ads, et des agents IA qui travail
 
 ## Explorer le dépôt
 
-Deux rayons, et un catalogue qui liste tout :
+Deux rayons, une extension Chrome, et un catalogue qui liste tout :
 
 ```
 join-medicis-ressources/
@@ -39,6 +39,8 @@ join-medicis-ressources/
 │   │   ├── claude/          version Claude Code
 │   │   └── dust/            version Dust, 5 agents
 │   └── grok/                agents Google Ads et Google Analytics
+├── extensions/      les outils pour le navigateur
+│   └── chrome/              « Installer un Skill » : de GitHub à ton IA
 ├── recherche/       les matrices et l'analyse des Skills de référence
 ├── outils/          les outils du dépôt (catalogue, visuels)
 └── CONTRIBUTING.md  signaler une erreur, proposer une correction
@@ -95,6 +97,15 @@ propose, et n'agit qu'avec ton accord. Tous sont rangés dans
 
 Tous sont en test. Leur page d'installation pas à pas est sur
 [joinmedicis.com/ressources/agents](https://joinmedicis.com/ressources/agents).
+
+## L'extension Chrome
+
+[**Installer un Skill**](extensions/chrome/) : sur n'importe quel dépôt
+GitHub, elle trouve le Skill, le scanne (texte invisible, consignes
+suspectes, secrets, code dangereux), construit le ZIP au format de Claude,
+ChatGPT, Gemini ou Mistral et te guide jusqu'à l'import. Gratuite, sans
+compte, elle ne contacte que GitHub. Prototype en test, à charger en mode
+développeur.
 
 ## Installer
 
