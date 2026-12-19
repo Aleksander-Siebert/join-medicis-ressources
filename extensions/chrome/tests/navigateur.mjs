@@ -114,12 +114,13 @@ const dossierSortie = mkdtempSync(join(tmpdir(), "sortie-ext-"));
 const contexte = await chromium.launchPersistentContext(dossierProfil, {
   channel: "chromium",
   headless: true,
+  locale: process.env.LANGUE === "en" ? "en-US" : "fr-FR",
   viewport: { width: 400, height: 900 },
   deviceScaleFactor: process.env.ECHELLE ? Number(process.env.ECHELLE) : 1,
   acceptDownloads: true,
   // Proxy fermé : toute requête que le routage ci-dessous ne sert pas échoue,
   // même celles des onglets ouverts par l'extension (aucun appel réel).
-  args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, "--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>"],
+  args: [`--lang=${process.env.LANGUE === "en" ? "en-US" : "fr-FR"}`, `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, "--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>"],
 });
 
 // API et fichiers bruts de GitHub : servis par les faux dépôts. Pages
@@ -295,7 +296,7 @@ try {
     config.tronque = true;
     await page.goto(panneau("https://github.com/exemple/skills-demo"));
     await page.locator("#etat-liste").waitFor({ state: "visible" });
-    assert.match(await page.locator("#resume-liste").textContent(), /Liste partielle : le dépôt est trop gros/);
+    assert.match(await page.locator("#resume-liste").textContent(), /Liste partielle\s: le dépôt est trop gros/);
     config.tronque = false;
   });
 
@@ -313,8 +314,8 @@ try {
     await page.goto(panneau("https://github.com/exemple/multi-outils"));
     await page.locator("#etat-liste").waitFor({ state: "visible" });
     assert.deepEqual(await page.locator("#liste-skills .nom").allTextContents(), ["outil-demo", "autre-demo"]);
-    assert.equal(await page.locator("#liste-skills .versions").textContent(), " · 5 variantes : format commun, Claude Code, Gemini CLI, Mistral Vibe…");
-    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans ce dépôt. Choisis celui à installer :");
+    assert.equal(await page.locator("#liste-skills .versions").textContent(), " · 5 variantes\u00a0: format commun, Claude Code, Gemini CLI, Mistral Vibe…");
+    assert.equal(await page.locator("#resume-liste").textContent(), "2 Skills dans ce dépôt. Choisis celui à installer\u00a0:");
     assert.match(await page.locator("#details-liste").textContent(), /1 copie de test ignorée\.$/);
     await page.waitForFunction(() => document.querySelector("#liste-skills .desc").textContent);
     assert.equal(await page.locator("#liste-skills .desc").first().textContent(), "Variante Claude Code.");
@@ -477,6 +478,48 @@ try {
     assert.match(texte, /<<<SKILL-[0-9a-f]{12}>>>\n=== SKILL\.md ===/);
     assert.match(texte, /=== scripts\/run\.py ===/);
     assert.match(await page.locator("#relire-ok").textContent(), /^Copié/);
+  });
+
+  await etape("anglais : choix dans « Réglages », panneau traduit, retour au français", async () => {
+    await page.goto(panneau("https://github.com/exemple/effets"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("html").getAttribute("lang"), "fr");
+    await page.locator("footer summary").click();
+    await Promise.all([page.waitForEvent("load"), page.locator("#langue").selectOption("en")]);
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await page.locator("h1").textContent(), "Install a Skill");
+    assert.equal(await page.locator("#langue").inputValue(), "en");
+    assert.equal(await page.locator("#verdict").textContent(), "Nothing to report");
+    assert.equal(await page.locator("#contenu").textContent(), "210 files · 1 script");
+    assert.equal(await page.locator("#licence").textContent(), "MIT license");
+    assert.equal(await page.locator("#maj").textContent(), "Updated Dec 18, 2026");
+    assert.equal(await page.locator("#choix-ia h3").textContent(), "Which AI?");
+    assert.match(await page.locator("#controles-ia").textContent(), /^210 files: Claude publishes no limit/);
+    assert.equal(await page.locator("#telecharger").textContent(), "Download and open Claude");
+    assert.equal(await page.locator("#telecharger-reduit").textContent(), "Download the reduced version (5 files)");
+    await capture("16-anglais");
+    const [, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    await onglet.close();
+    assert.equal(await page.locator("#titre-etapes").textContent(), "Import into Claude");
+    assert.match(await page.locator("#liste-etapes").textContent(), /^Claude's import page has just opened/);
+    assert.equal(await page.locator("#guide-ia").getAttribute("href"), "https://support.claude.com/en/articles/12512180-use-skills-in-claude");
+    assert.match(await page.locator("#date-verif").textContent(), /^December 19, 2026$/);
+    // Scan en anglais : familles et règles traduites.
+    await page.goto(panneau("https://github.com/exemple/skills-demo/tree/main/skills/demo-piege"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#verdict").textContent(), "Avoid");
+    assert.match(await page.locator("#details-scan").textContent(), /Suspicious instructions/);
+    assert.match(await page.locator("#details-scan").textContent(), /ignore the instructions/);
+    // Retour au français
+    await page.locator("footer summary").click();
+    await Promise.all([page.waitForEvent("load"), page.locator("#langue").selectOption("fr")]);
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#verdict").textContent(), "À éviter");
+    await page.locator("footer summary").click();
+    await Promise.all([page.waitForEvent("load"), page.locator("#langue").selectOption("")]);
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#verdict").textContent(), "À éviter"); // navigateur en français
   });
 
   await etape("aucune erreur JavaScript dans le panneau", async () => {

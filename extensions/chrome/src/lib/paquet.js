@@ -9,6 +9,7 @@ import { creerZip, sha256 } from "./zip.js";
 import { alleger, SEUIL_ALLEGEMENT } from "./allegement.js";
 import { filtrerPourIA, reduire, estTexte } from "./formats.js";
 import { trouverRelu, appliquerRelectures } from "./relus.js";
+import { t } from "./langue.js";
 
 // Jamais dans un paquet : métadonnées de dépôt et manifeste de plugin
 // (claude.ai refuse le manifeste de plugin).
@@ -75,9 +76,7 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
   if (aPrendre.length > PLAFOND.fichiers || octetsPrevus > PLAFOND.octets) {
     return {
       ok: false,
-      raison: allegement
-        ? `Même en ne gardant que le SKILL.md, ses dossiers et les fichiers qu'il cite, ce Skill compte ${aPrendre.length} fichiers (${mo(octetsPrevus)} Mo) : trop pour l'importer dans une IA.`
-        : `Ce dossier compte ${aPrendre.length} fichiers (${mo(octetsPrevus)} Mo) : trop pour un Skill. Ouvre le dossier du Skill lui-même.`,
+      raison: t(allegement ? "paquet.tropGrosAllege" : "paquet.tropGros", aPrendre.length, mo(octetsPrevus)),
     };
   }
 

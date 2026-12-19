@@ -1,11 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Installer un Skill (Join Médicis)",
-  "short_name": "Installer un Skill",
+  "name": "__MSG_nom__",
+  "short_name": "__MSG_nomCourt__",
   "version": "0.3.0",
-  "description": "Installe un Skill de GitHub dans Claude, ChatGPT, Gemini ou Mistral : scan de sécurité, ZIP prêt à importer, étapes guidées.",
+  "description": "__MSG_description__",
+  "default_locale": "en",
   "minimum_chrome_version": "123",
-  "permissions": ["sidePanel", "storage"],
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
   "host_permissions": [
     "https://github.com/*",
     "https://api.github.com/*",
@@ -19,7 +23,7 @@
     "default_path": "src/panneau.html"
   },
   "action": {
-    "default_title": "Installer un Skill",
+    "default_title": "__MSG_nomCourt__",
     "default_icon": {
       "16": "icones/icone-16.png",
       "32": "icones/icone-32.png",

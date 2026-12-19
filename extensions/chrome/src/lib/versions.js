@@ -7,6 +7,8 @@
 // table des agents de vercel-labs/skills (src/agents/definitions.ts,
 // 97dc068), lus le 18 décembre 2026.
 
+import { t } from "./langue.js";
+
 const DOSSIERS_DE_TEST = new Set(["test", "tests", "__tests__", "fixtures", "__fixtures__", "testdata"]);
 
 export const OUTILS = {
@@ -48,7 +50,8 @@ export function outilDe(dossier) {
 export function libelleOutil(dossier) {
   const o = outilDe(dossier);
   if (!o) return "";
-  return OUTILS[o] || `outil « ${o} »`;
+  if (o === ".agents") return t("outil.commun");
+  return OUTILS[o] || t("outil.inconnu", o);
 }
 
 /**

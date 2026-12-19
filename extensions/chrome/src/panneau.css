@@ -232,5 +232,5 @@ details.famille .raison { color: var(--vert); }
 /* Pied */
 footer { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 footer summary { cursor: pointer; font-size: 13px; color: var(--doux); }
-footer input { width: 100%; padding: 7px 8px; margin: 4px 0; font: inherit; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: var(--texte); }
+footer input, footer select { width: 100%; padding: 7px 8px; margin: 4px 0; font: inherit; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: var(--texte); }
 footer label { font-size: 12.5px; display: block; margin-top: 6px; }

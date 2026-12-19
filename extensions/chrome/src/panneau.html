@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Installer un Skill</title>
+  <title data-t="page.titre">Installer un Skill</title>
   <link rel="stylesheet" href="panneau.css">
   <script type="module" src="panneau.js"></script>
 </head>
@@ -12,32 +12,32 @@
     <div class="conteneur entete-contenu">
       <img src="../icones/icone-48.png" alt="" class="marque" width="30" height="30">
       <div>
-        <h1 class="serif">Installer un Skill</h1>
-        <p class="sous-titre">par <a id="lien-site" href="https://joinmedicis.com/" target="_blank" rel="noopener">Join Médicis</a></p>
+        <h1 class="serif" data-t="page.titre">Installer un Skill</h1>
+        <p class="sous-titre"><span data-t="page.par">par</span> <a id="lien-site" href="https://joinmedicis.com/" target="_blank" rel="noopener">Join Médicis</a></p>
       </div>
     </div>
   </header>
 
   <main class="conteneur">
     <section id="etat-hors-github" class="etat accueil centre" hidden>
-      <h2 class="serif">De GitHub à ton IA, en trois clics</h2>
+      <h2 class="serif" data-t="accueil.titre">De GitHub à ton IA, en trois clics</h2>
       <ol class="parcours">
-        <li><strong>Ouvre un Skill sur GitHub</strong><span>un dépôt ou un dossier qui contient un fichier <code>SKILL.md</code></span></li>
-        <li><strong>Vérifie-le</strong><span>scan de sécurité, licence, version figée</span></li>
-        <li><strong>Installe-le</strong><span>le ZIP au bon format, puis la page d'import de ton IA s'ouvre</span></li>
+        <li><strong data-t="accueil.etape1">Ouvre un Skill sur GitHub</strong><span><span data-t="accueil.etape1.avant">un dépôt ou un dossier qui contient un fichier </span><code>SKILL.md</code><span data-t="accueil.etape1.apres"></span></span></li>
+        <li><strong data-t="accueil.etape2">Vérifie-le</strong><span data-t="accueil.etape2.detail">scan de sécurité, licence, version figée</span></li>
+        <li><strong data-t="accueil.etape3">Installe-le</strong><span data-t="accueil.etape3.detail">le ZIP au bon format, puis la page d'import de ton IA s'ouvre</span></li>
       </ol>
-      <div class="logos-ia" id="logos-accueil" aria-label="IA prises en charge"></div>
-      <a id="lien-bibliotheque" class="bouton secondaire" target="_blank" rel="noopener">Parcourir les Skills relus par Join Médicis</a>
+      <div class="logos-ia" id="logos-accueil" data-t-aria-label="accueil.ia" aria-label="IA prises en charge"></div>
+      <a id="lien-bibliotheque" class="bouton secondaire" target="_blank" rel="noopener" data-t="accueil.bibliotheque">Parcourir les Skills relus par Join Médicis</a>
     </section>
 
     <section id="etat-chargement" class="etat chargement centre" hidden>
-      <p id="texte-chargement" role="status">Lecture du dépôt…</p>
+      <p id="texte-chargement" role="status" data-t="chargement.depot">Lecture du dépôt…</p>
       <progress id="barre" max="1" value="0" hidden></progress>
     </section>
 
     <section id="etat-erreur" class="etat centre" hidden>
       <p id="texte-erreur" class="erreur" role="alert"></p>
-      <button type="button" id="reessayer" class="bouton secondaire">Réessayer</button>
+      <button type="button" id="reessayer" class="bouton secondaire" data-t="erreur.reessayer">Réessayer</button>
     </section>
 
     <section id="etat-liste" class="etat" hidden>
@@ -48,7 +48,7 @@
     </section>
 
     <section id="etat-rapport" class="etat" hidden>
-      <button type="button" id="retour" class="lien" hidden>← Tous les Skills du dépôt</button>
+      <button type="button" id="retour" class="lien" hidden data-t="rapport.retour">← Tous les Skills du dépôt</button>
 
       <article class="carte carte-skill">
         <div class="tete-carte">
@@ -64,7 +64,7 @@
           <li id="maj" class="pastille" hidden></li>
         </ul>
         <div id="ligne-variante" class="variante" hidden>
-          <span class="etiquette">Variante</span>
+          <span class="etiquette" data-t="rapport.variante">Variante</span>
           <div id="exemplaire"></div>
         </div>
       </article>
@@ -73,25 +73,25 @@
 
       <div class="replis replis-securite">
         <details id="repli-scan">
-          <summary>Sécurité <span id="resume-scan" class="resume"></span></summary>
-          <p class="petit">Le scan cherche des signes connus (consignes cachées, texte invisible, secrets, code dangereux), testés sur un banc d'essai public. Il ne garantit pas qu'un Skill est sûr : une consigne formulée autrement peut lui échapper.</p>
+          <summary><span data-t="securite.titre">Sécurité</span> <span id="resume-scan" class="resume"></span></summary>
+          <p class="petit" data-t="securite.explication">Le scan cherche des signes connus (consignes cachées, texte invisible, secrets, code dangereux), testés sur un banc d'essai public. Il ne garantit pas qu'un Skill est sûr : une consigne formulée autrement peut lui échapper.</p>
           <div id="details-scan"></div>
           <div class="relecture">
-            <button type="button" id="relire" class="bouton secondaire">Faire relire par mon IA</button>
+            <button type="button" id="relire" class="bouton secondaire" data-t="securite.relire">Faire relire par mon IA</button>
             <p id="relire-ok" class="petit" role="status"></p>
           </div>
         </details>
       </div>
 
       <section id="choix-ia" hidden>
-        <h3 class="serif">Pour quelle IA ?</h3>
-        <div class="boutons-ia" role="radiogroup" aria-label="IA"></div>
+        <h3 class="serif" data-t="ia.titre">Pour quelle IA ?</h3>
+        <div class="boutons-ia" role="radiogroup" aria-label="IA" data-t-aria-label="ia.groupe"></div>
         <div id="controles-ia"></div>
         <label id="confiance" class="confiance" hidden>
           <input type="checkbox" id="case-confiance">
-          J'ai lu les alertes et je fais confiance à ce Skill.
+          <span data-t="ia.confiance">J'ai lu les alertes et je fais confiance à ce Skill.</span>
         </label>
-        <button type="button" id="telecharger" class="bouton principal" disabled>Télécharger le ZIP</button>
+        <button type="button" id="telecharger" class="bouton principal" disabled data-t="ia.telechargerZip">Télécharger le ZIP</button>
         <div id="secours" class="secours" hidden>
           <p id="texte-secours" class="petit"></p>
           <button type="button" id="telecharger-reduit" class="bouton secondaire"></button>
@@ -103,29 +103,29 @@
         <ol id="liste-etapes"></ol>
         <div class="actions">
           <button type="button" id="ouvrir-ia" class="bouton secondaire"></button>
-          <button type="button" id="copier-skill" class="bouton secondaire">Copier le SKILL.md</button>
+          <button type="button" id="copier-skill" class="bouton secondaire" data-t="etapes.copierSkill">Copier le SKILL.md</button>
         </div>
-        <p class="petit">Étapes vérifiées le <span id="date-verif"></span> · <a id="guide-ia" target="_blank" rel="noopener">guide complet</a></p>
+        <p class="petit"><span data-t="etapes.verifiees">Étapes vérifiées le</span> <span id="date-verif"></span> · <a id="guide-ia" target="_blank" rel="noopener" data-t="etapes.guide">guide complet</a></p>
         <details class="aide petit">
-          <summary>La page ne s'ouvre pas ou l'import bloque ?</summary>
+          <summary data-t="etapes.aide">La page ne s'ouvre pas ou l'import bloque ?</summary>
           <ul id="notes-ia" class="notes"></ul>
-          <p>Sources :</p>
+          <p data-t="etapes.sources">Sources :</p>
           <ul id="sources-ia" class="notes"></ul>
         </details>
       </section>
 
       <div class="replis">
         <details id="repli-apercu">
-          <summary>Aperçu du SKILL.md</summary>
+          <summary data-t="replis.apercu">Aperçu du SKILL.md</summary>
           <pre id="apercu"></pre>
         </details>
         <details id="repli-source">
-          <summary>Source et version</summary>
+          <summary data-t="replis.source">Source et version</summary>
           <dl class="fiche">
-            <dt>Source</dt><dd id="source"></dd>
-            <dt>Version figée</dt><dd id="version"></dd>
-            <dt id="titre-outils" hidden>Outils pré-autorisés</dt><dd id="outils" hidden></dd>
-            <dt id="titre-empreinte" hidden>ZIP téléchargé</dt><dd id="empreinte" hidden></dd>
+            <dt data-t="fiche.source">Source</dt><dd id="source"></dd>
+            <dt data-t="fiche.version">Version figée</dt><dd id="version"></dd>
+            <dt id="titre-outils" hidden data-t="fiche.outils">Outils pré-autorisés</dt><dd id="outils" hidden></dd>
+            <dt id="titre-empreinte" hidden data-t="fiche.zip">ZIP téléchargé</dt><dd id="empreinte" hidden></dd>
           </dl>
         </details>
       </div>
@@ -134,14 +134,20 @@
 
   <footer class="conteneur">
     <details>
-      <summary>Réglages</summary>
-      <label for="jeton">Jeton GitHub (facultatif)</label>
+      <summary data-t="reglages.titre">Réglages</summary>
+      <label for="langue" data-t="reglages.langue">Langue</label>
+      <select id="langue">
+        <option value="" data-t="reglages.auto">Automatique (langue du navigateur)</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="en" lang="en">English</option>
+      </select>
+      <label for="jeton" data-t="reglages.jeton">Jeton GitHub (facultatif)</label>
       <input type="password" id="jeton" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-      <p class="petit">Utile seulement si GitHub limite les consultations. Crée un jeton « fine-grained » sans aucune permission : il suffit pour lire les dépôts publics. Il reste dans ce navigateur.</p>
-      <button type="button" id="enregistrer-jeton" class="bouton secondaire">Enregistrer</button>
+      <p class="petit" data-t="reglages.jetonAide">Utile seulement si GitHub limite les consultations. Crée un jeton « fine-grained » sans aucune permission : il suffit pour lire les dépôts publics. Il reste dans ce navigateur.</p>
+      <button type="button" id="enregistrer-jeton" class="bouton secondaire" data-t="reglages.enregistrer">Enregistrer</button>
       <span id="jeton-ok" class="petit" role="status"></span>
     </details>
-    <a id="lien-guide" class="petit" target="_blank" rel="noopener">Comment installer un Skill sur ton IA</a>
+    <a id="lien-guide" class="petit" target="_blank" rel="noopener" data-t="pied.guide">Comment installer un Skill sur ton IA</a>
   </footer>
 </body>
 </html>

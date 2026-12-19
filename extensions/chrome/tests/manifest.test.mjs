@@ -25,8 +25,28 @@ function taillePng(chemin) {
   return [o.readUInt32BE(16), o.readUInt32BE(20)];
 }
 
-test("description du manifeste : 132 caractères au plus (règle Chrome)", () => {
-  assert.ok(manifeste.description.length <= 132, `${manifeste.description.length} caractères`);
+const LOCALES = ["fr", "en"];
+const messages = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(readFileSync(join(RACINE, "_locales", l, "messages.json"), "utf8"))]));
+const traduit = (valeur, l) => valeur.replace(/^__MSG_(\w+)__$/, (_, cle) => messages[l][cle]?.message ?? `(manque ${cle})`);
+
+test("manifeste traduit : français et anglais, mêmes clés, anglais par défaut", () => {
+  assert.equal(manifeste.default_locale, "en");
+  assert.deepEqual(Object.keys(messages.fr).sort(), Object.keys(messages.en).sort());
+  for (const l of LOCALES) {
+    for (const valeur of [manifeste.name, manifeste.short_name, manifeste.description, manifeste.action.default_title]) {
+      assert.match(valeur, /^__MSG_\w+__$/);
+      assert.doesNotMatch(traduit(valeur, l), /manque/, `${l} : ${valeur}`);
+    }
+  }
+});
+
+test("nom (75) et description (132) dans les limites de Chrome, dans chaque langue", () => {
+  for (const l of LOCALES) {
+    const nom = traduit(manifeste.name, l);
+    const description = traduit(manifeste.description, l);
+    assert.ok(nom.length <= 75, `${l} : nom de ${nom.length} caractères`);
+    assert.ok(description.length <= 132, `${l} : description de ${description.length} caractères`);
+  }
 });
 
 test("permissions limitées à ce que le README annonce", () => {

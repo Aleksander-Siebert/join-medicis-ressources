@@ -2,6 +2,8 @@
 // dépôt en une requête, contenu brut des fichiers à un commit figé.
 // `http` est injectable (tests) ; par défaut, fetch du navigateur.
 
+import { t } from "./langue.js";
+
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
 
@@ -50,20 +52,20 @@ export function creerGitHub({ http = globalThis.fetch.bind(globalThis), jeton = 
       const reste = rep.headers.get("x-ratelimit-remaining");
       if (reste === "0") {
         throw new ErreurGitHub(
-          "GitHub limite les consultations sans compte. Réessaie dans une heure, ou ajoute un jeton GitHub dans les réglages de l'extension.",
+          t("gh.limite"),
           rep.status,
         );
       }
-      throw new ErreurGitHub(`GitHub a refusé la demande (code ${rep.status}).`, rep.status);
+      throw new ErreurGitHub(t("gh.refus", rep.status), rep.status);
     }
-    if (!rep.ok) throw new ErreurGitHub(`GitHub ne répond pas correctement (code ${rep.status}).`, rep.status);
+    if (!rep.ok) throw new ErreurGitHub(t("gh.panne", rep.status), rep.status);
     return rep.json();
   }
 
   /** Branche par défaut et commit de tête. */
   async function depot(owner, repo) {
     const info = await api(`/repos/${owner}/${repo}`);
-    if (!info) throw new ErreurGitHub("Dépôt introuvable : il est peut-être privé ou a été renommé.", 404);
+    if (!info) throw new ErreurGitHub(t("gh.introuvable"), 404);
     return {
       brancheParDefaut: info.default_branch,
       prive: Boolean(info.private),
@@ -87,7 +89,7 @@ export function creerGitHub({ http = globalThis.fetch.bind(globalThis), jeton = 
     const infos = await depot(owner, repo);
     if (type === "racine") {
       const c = await commit(owner, repo, infos.brancheParDefaut);
-      if (!c) throw new ErreurGitHub("Impossible de lire le dernier commit du dépôt.", 404);
+      if (!c) throw new ErreurGitHub(t("gh.commit"), 404);
       return { ...infos, ref: infos.brancheParDefaut, sha: c.sha, dateCommit: c.date, chemin: "" };
     }
     for (let i = 1; i <= Math.min(reste.length, 6); i += 1) {
@@ -95,13 +97,13 @@ export function creerGitHub({ http = globalThis.fetch.bind(globalThis), jeton = 
       const c = await commit(owner, repo, ref);
       if (c) return { ...infos, ref, sha: c.sha, dateCommit: c.date, chemin: reste.slice(i).join("/") };
     }
-    throw new ErreurGitHub("Branche introuvable dans l'adresse de la page.", 404);
+    throw new ErreurGitHub(t("gh.branche"), 404);
   }
 
   /** Arbre complet du dépôt à un commit : [{path, type, mode, size}]. */
   async function arbre(owner, repo, sha) {
     const a = await api(`/repos/${owner}/${repo}/git/trees/${sha}?recursive=1`);
-    if (!a) throw new ErreurGitHub("Arbre du dépôt introuvable.", 404);
+    if (!a) throw new ErreurGitHub(t("gh.arbre"), 404);
     return { entrees: a.tree || [], tronque: Boolean(a.truncated) };
   }
 
@@ -109,7 +111,7 @@ export function creerGitHub({ http = globalThis.fetch.bind(globalThis), jeton = 
   async function fichier(owner, repo, sha, chemin) {
     const segments = chemin.split("/").map(encodeURIComponent).join("/");
     const rep = await http(`${RAW}/${owner}/${repo}/${sha}/${segments}`);
-    if (!rep.ok) throw new ErreurGitHub(`Fichier illisible : ${chemin} (code ${rep.status}).`, rep.status);
+    if (!rep.ok) throw new ErreurGitHub(t("gh.fichier", chemin, rep.status), rep.status);
     return new Uint8Array(await rep.arrayBuffer());
   }
 
