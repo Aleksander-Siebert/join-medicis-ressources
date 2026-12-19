@@ -12,14 +12,30 @@ jour).
   montant n'est pas écrit dans le texte de la page : {{à compléter}}.
   L'adresse e-mail du compte ne pourra plus être changée : choisis celle de
   Join Médicis, pas une adresse personnelle.
-- **Politique de confidentialité** : une adresse web est demandée ; un texte
-  prêt à publier est en bas de ce fichier.
-- **Captures d'écran** : à produire (voir « Visuels »).
-- **Paquet** : ZIP du contenu de `extensions/chrome/` sans `tests/`,
-  `outils/` ni `package.json` : {{à compléter}} (script de paquet à écrire au
-  moment de la publication).
+- **Paquet** : `node outils/paquet.mjs` construit
+  `dist/installer-un-skill-1.0.0.zip` (39 fichiers, 190 Ko : `manifest.json`,
+  `_locales/`, `icones/`, `src/`, `LICENSE`, `CREDITS.md`). C'est ce ZIP
+  qu'on envoie, pas le dépôt. Il a été chargé dans Chromium et s'ouvre en
+  français et en anglais (19 décembre 2026).
+- **Politique de confidentialité** : publiée sur le site (PR du site) à
+  l'adresse
+  https://joinmedicis.com/ressources/outils/extension-chrome/confidentialite,
+  en français et en anglais. Contact et date : {{à compléter}} avant la
+  publication de la page.
+- **Captures et vignette** : faites, dans `visuels/fr/` et `visuels/en/`
+  (voir « Visuels »).
+- **À essayer à la main avant d'envoyer** : un import réel dans chaque IA
+  avec ton compte (Claude, ChatGPT, Gemini, Mistral), dont un gros Skill
+  dans Claude (ZIP complet, puis version réduite si Claude le refuse).
 
-## Fiche
+## Langues
+
+Le nom et le résumé viennent de `_locales/fr` et `_locales/en` ; Chrome
+prend l'anglais (`default_locale`) pour les autres langues. La description
+longue et les captures se saisissent par langue dans le tableau de bord
+[à vérifier : libellés exacts de l'onglet de la fiche].
+
+## Fiche en français
 
 **Nom** : Installer un Skill (Join Médicis)
 
@@ -29,8 +45,6 @@ jour).
 > Installe un Skill de GitHub dans Claude, ChatGPT, Gemini ou Mistral : scan de sécurité, ZIP prêt à importer, étapes guidées.
 
 **Catégorie** : {{à compléter}}
-
-**Langue** : français
 
 **Description** :
 
@@ -50,12 +64,12 @@ jour).
 > • quand un dépôt publie le même Skill pour plusieurs outils, elle prend
 > la variante la plus adaptée à ton IA ;
 > • elle construit le ZIP au format attendu par Claude, ChatGPT, Gemini ou
-> Mistral (Vibe), ouvre la page d'import de ton IA et te guide, étape par
-> étape.
+> Mistral (Vibe), avec une version réduite pour les très gros Skills,
+> ouvre la page d'import de ton IA et te guide, étape par étape.
 >
-> Gratuite, sans compte. Elle ne contacte que GitHub, ne lit aucune autre
-> page, n'envoie aucune donnée à Join Médicis ni à personne. L'import dans
-> ton IA, c'est toi qui le fais.
+> Gratuite, sans compte, en français et en anglais. Elle ne contacte que
+> GitHub, ne lit aucune autre page, n'envoie aucune donnée à Join Médicis
+> ni à personne. L'import dans ton IA, c'est toi qui le fais.
 >
 > Le scan cherche des signes connus : il ne prouve pas qu'un Skill est sûr.
 > Lis le SKILL.md d'un auteur que tu ne connais pas.
@@ -64,10 +78,51 @@ jour).
 > francophones. Code source ouvert (MIT) :
 > github.com/Aleksander-Siebert/join-medicis-ressources
 
-**Site** : https://joinmedicis.com
+**Site** : https://joinmedicis.com/ressources/outils/extension-chrome
 
 **Assistance** : {{à compléter}} (adresse des issues GitHub du dépôt, ou une
 adresse e-mail de Join Médicis)
+
+## Fiche en anglais
+
+**Name**: Install a Skill (Join Médicis)
+
+**Summary** (`_locales/en`, 111 characters):
+
+> Install a GitHub Skill in Claude, ChatGPT, Gemini or Mistral: security scan, ready-to-import ZIP, guided steps.
+
+**Description**:
+
+> Found a Skill on GitHub and want to use it in your AI, without the command
+> line? Open the repository and click the icon.
+>
+> What the extension does:
+> • it finds the Skills on the GitHub page (a folder that contains a
+> SKILL.md file), even in a repository with dozens of them;
+> • it pins the version: branch, exact commit and date;
+> • it shows the license and the number of files and scripts;
+> • it checks the format (name, description, a single SKILL.md) and fixes
+> the name when needed;
+> • it scans the content: suspicious instructions, data leaks, invisible or
+> encoded text, leftover secrets, dangerous code, Internet access, and
+> prepares a review prompt for your AI if you want a second opinion;
+> • when a repository publishes the same Skill for several tools, it picks
+> the variant that best fits your AI;
+> • it builds the ZIP in the format Claude, ChatGPT, Gemini or Mistral
+> (Vibe) expects, with a reduced version for very large Skills, opens your
+> AI's import page and guides you step by step.
+>
+> Free, no account, in English and French. It only talks to GitHub, reads
+> no other page and sends no data to Join Médicis or anyone else. You do
+> the import into your AI yourself.
+>
+> The scan looks for known warning signs: it does not prove a Skill is
+> safe. Read the SKILL.md of an author you don't know.
+>
+> By Join Médicis, the free AI library for French-speaking marketers. Open
+> source (MIT): github.com/Aleksander-Siebert/join-medicis-ressources
+
+**Website**: https://joinmedicis.com/ressources/outils/extension-chrome
 
 ## Visuels ([règles](https://developer.chrome.com/docs/webstore/images))
 
@@ -80,12 +135,15 @@ captures d'écran [à vérifier].
 | Visuel | Règle | État |
 |---|---|---|
 | Icône 128 × 128, PNG, dans le paquet | dessin de 96 × 96 et 16 pixels transparents de chaque côté | fait : `icones/icone-128.png` (produite par `outils/icones.py`) |
-| Captures d'écran | obligatoires : au moins 1, jusqu'à 5 ; 1280 × 800 (préférable) ou 640 × 400, coins carrés, sans marge | à produire : liste d'un dépôt, rapport « Rien à signaler », rapport « À éviter », étapes Claude, étapes Gemini |
-| Petite vignette 440 × 280 | facultative, mais « les extensions sans petite image sont affichées après celles qui en ont une » | à produire |
+| Captures d'écran | obligatoires : au moins 1, jusqu'à 5 ; 1280 × 800 (préférable) ou 640 × 400, coins carrés, sans marge | faites : `visuels/fr/capture-1.png` à `capture-5.png`, et `visuels/en/` (liste d'un dépôt, Skill vérifié, Skill piégé, étapes Claude, ZIP pour Gemini en mode sombre) |
+| Petite vignette 440 × 280 | facultative, mais « les extensions sans petite image sont affichées après celles qui en ont une » | faite : `visuels/fr/vignette-440x280.png` et `visuels/en/` (icône, nom, accroche, sans logo d'IA) |
 | Grande vignette 1400 × 560 | facultative, nécessaire pour être mise en avant | plus tard |
 
-Les captures se font avec `CAPTURES=dossier node tests/navigateur.mjs`
-(faux dépôt, aucune donnée réelle) puis mise en page au format 1280 × 800.
+`node outils/visuels.mjs` refait tout : le vrai panneau, chargé dans
+Chromium, ouvert sur des dépôts fictifs (`exemple/skills-marketing`,
+`example/marketing-skills`), sans aucune donnée réelle, puis mis en page
+aux couleurs de Join Médicis. Les étoiles et les dates affichées sont
+celles de ces dépôts fictifs.
 
 ## Onglet « Pratiques de confidentialité »
 
@@ -102,7 +160,7 @@ Les captures se font avec `CAPTURES=dossier node tests/navigateur.mjs`
 | Permission | Justification à coller |
 |---|---|
 | `sidePanel` | L'interface de l'extension est un panneau latéral, ouvert au clic sur l'icône, qui reste visible pendant la navigation sur GitHub. |
-| `storage` | Garde dans le navigateur la dernière IA choisie et, si l'utilisateur en saisit un, son jeton GitHub facultatif. Rien n'est synchronisé ni envoyé ailleurs. |
+| `storage` | Garde dans le navigateur la dernière IA choisie, la langue choisie et, si l'utilisateur en saisit un, son jeton GitHub facultatif. Rien n'est synchronisé ni envoyé ailleurs. |
 | `https://github.com/*` | Lire l'adresse de l'onglet GitHub actif pour savoir quel dépôt ou dossier analyser. Aucune autre adresse n'est lue, aucun script n'est injecté. |
 | `https://api.github.com/*` | Lire la branche par défaut, le commit, la licence et la liste des fichiers du dépôt ouvert. |
 | `https://raw.githubusercontent.com/*` | Télécharger les fichiers du Skill, au commit figé, pour les contrôler et construire le ZIP. |
@@ -126,27 +184,10 @@ données (page d'aide). Elles portent sur la vente des données, l'usage sans
 rapport avec l'objectif unique et l'évaluation d'un crédit [à vérifier] :
 libellés exacts à relire dans le tableau de bord.
 
-## Politique de confidentialité (texte à publier sur joinmedicis.com)
+## Politique de confidentialité
 
-> **Extension « Installer un Skill » : confidentialité**
->
-> L'extension ne collecte, ne vend et ne partage aucune donnée personnelle.
-> Elle n'a pas de serveur : tout se passe dans ton navigateur.
->
-> Ce qu'elle lit : l'adresse de l'onglet actif quand c'est une page
-> github.com, pour savoir quel Skill analyser. Elle ne lit aucune autre page.
->
-> Ce qu'elle contacte : GitHub seulement (api.github.com et
-> raw.githubusercontent.com), pour lire le dépôt ouvert. GitHub reçoit ces
-> demandes comme celles de ton navigateur ; sa politique de confidentialité
-> s'applique.
->
-> Ce qu'elle garde, dans ton navigateur uniquement : la dernière IA choisie
-> et, si tu en saisis un, ton jeton GitHub. Tu les effaces en désinstallant
-> l'extension, ou en vidant le champ du jeton dans « Réglages ».
->
-> Ce qu'elle ne fait pas : pas de compte, pas de mesure d'audience, pas de
-> publicité, aucun accès aux sites des IA. L'import du Skill dans ton IA,
-> c'est toi qui le fais.
->
-> Contact : {{à compléter}}. Dernière mise à jour : {{à compléter}}.
+Publiée sur joinmedicis.com, en français et en anglais, par la PR du site
+(`src/app/ressources/outils/extension-chrome/confidentialite/page.tsx`).
+Adresse à coller dans le tableau de bord :
+https://joinmedicis.com/ressources/outils/extension-chrome/confidentialite.
+Avant de la publier : contact et date de mise à jour {{à compléter}}.

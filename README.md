@@ -104,7 +104,8 @@ Tous sont en test. Leur page d'installation pas à pas est sur
 GitHub, elle trouve le Skill, le scanne (texte invisible, consignes
 suspectes, secrets, code dangereux), construit le ZIP au format de Claude,
 ChatGPT, Gemini ou Mistral et te guide jusqu'à l'import. Gratuite, sans
-compte, elle ne contacte que GitHub. Prototype en test, à charger en mode
+compte, en français et en anglais, elle ne contacte que GitHub. Version
+1.0.0, prête pour le Chrome Web Store ; en attendant, à charger en mode
 développeur.
 
 ## Installer
