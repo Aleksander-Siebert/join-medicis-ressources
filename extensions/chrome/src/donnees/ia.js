@@ -74,8 +74,22 @@ export const IA = [
     notes: [
       "Import sur le web seulement, pour les comptes de 18 ans et plus.",
       "Les scripts qui ont besoin d'Internet ne fonctionnent pas dans Gemini.",
+      "Gemini ne publie pas de nombre maximal de fichiers ; un Skill de 291 fichiers (dont 265 sons) a été refusé pour « trop de fichiers » (constat Join Médicis du 18 décembre 2026).",
     ],
     limites: { octets: 100 * 1024 * 1024 },
+    // Types de fichiers : page d'aide 17094296, section « Importer un fichier
+    // ou un dossier », lue le 18 décembre 2026. La fenêtre d'import affiche
+    // un résumé plus court (« PDF, CSV, PY, TXT et MD »). Les fichiers texte
+    // d'un autre type passent ; audio, vidéo, archives et les types listés
+    // comme non pris en charge sont retirés du ZIP pour Gemini.
+    formats: {
+      acceptes: [".docx", ".pdf", ".rtf", ".tex", ".log", ".md", ".rst", ".txt", ".markdown", ".odt", ".csv", ".ods", ".xlsx", ".odp", ".pptx",
+        ".jpg", ".png", ".svg", ".gif", ".heic", ".ico", ".jpeg", ".tif", ".webp", ".py", ".sh", ".ipynb", ".js", ".css", ".html", ".htm",
+        ".env", ".json", ".toml", ".xml", ".yaml", ".yml"],
+      refuses: [".doc", ".xls", ".ppt", ".raw", ".cs", ".kt", ".kts", ".php", ".r", ".rb", ".scala", ".swift", ".ts", ".jsx", ".tsx", ".sql",
+        ".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac", ".opus", ".aiff", ".mp4", ".mov", ".webm", ".avi", ".mkv", ".m4v",
+        ".zip", ".tar", ".gz", ".tgz", ".7z", ".rar", ".bz2", ".xz"],
+    },
     scripts: "sans-internet",
     sources: [
       { libelle: "Guide Join Médicis, capture du 12 novembre 2026", url: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-gemini" },

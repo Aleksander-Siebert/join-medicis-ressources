@@ -2,7 +2,9 @@
 // dans le code du site (dépôt join-medicis) :
 //   - src/lib/*-pack.ts          packs Join Médicis (slug, dossier du dépôt public) ;
 //   - src/lib/external-skills.ts Skills externes recensés (dépôt, commit, date) ;
-//   - scripts/sync-external-skills.sh  dossier du Skill dans chaque dépôt externe.
+//   - scripts/sync-external-skills.sh  dossier du Skill dans chaque dépôt externe ;
+//   - scripts/skill-security-allowlist.json  passages relus par Join Médicis
+//     (alertes du scan jugées sans danger, avec leur raison).
 //
 // Usage : node outils/maj-relus.mjs ../../../join-medicis
 // À relancer quand une fiche est ajoutée ou change de commit.
@@ -60,6 +62,9 @@ for (const bloc of texte.split(/\n  \{\n/).slice(1)) {
 }
 externes.sort((a, b) => a.depot.localeCompare(b.depot));
 
+const relectures = JSON.parse(lire("scripts/skill-security-allowlist.json"))
+  .map(({ file, rule, reason }) => ({ fichier: file, regle: rule, raison: reason }));
+
 const sortie = `// Skills relus par Join Médicis : produit par outils/maj-relus.mjs à partir
 // du code du site joinmedicis.com. Ne pas modifier à la main.
 //
@@ -67,6 +72,11 @@ const sortie = `// Skills relus par Join Médicis : produit par outils/maj-relus
 // sinon Skill externe relu au commit indiqué.
 
 export const RELUS = ${JSON.stringify([...packs, ...externes], null, 2)};
+
+// Passages relus : une alerte du scan sur ce fichier et cette ligne (fin du
+// chemin) et cette règle est marquée « relue », avec sa raison, et ne compte
+// plus dans le verdict. Seulement pour un Skill de la liste ci-dessus.
+export const RELECTURES = ${JSON.stringify(relectures, null, 2)};
 `;
 writeFileSync(join(ICI, "src/donnees/relus.js"), sortie);
-console.log(`${packs.length} packs Join Médicis, ${externes.length} Skills externes écrits dans src/donnees/relus.js`);
+console.log(`${packs.length} packs Join Médicis, ${externes.length} Skills externes, ${relectures.length} passages relus écrits dans src/donnees/relus.js`);

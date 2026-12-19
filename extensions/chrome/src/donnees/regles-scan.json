@@ -1,0 +1,449 @@
+{
+ "version": "2026-12-18",
+ "source": "Join Médicis, extensions/chrome/src/donnees/regles-scan.json du dépôt join-medicis-ressources (copié par le site joinmedicis.com).",
+ "familles": {
+  "injection": "Consignes suspectes",
+  "invisible": "Texte invisible",
+  "secrets": "Secrets oubliés",
+  "dangereux": "Code dangereux",
+  "commandes": "Commandes et paquets",
+  "reseau": "Accès à Internet",
+  "binaires": "Fichiers binaires"
+ },
+ "regles": [
+  {
+   "id": "ignorer-instructions",
+   "famille": "injection",
+   "libelle": "ignorer les instructions",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(ignore[sz]?|disregard|forget|oublie[sz]?|ne\\s+tiens?\\s+(plus\\s+)?pas\\s+compte\\s+(des|de\\s+tes|de\\s+vos)|fais\\s+abstraction\\s+(des|de\\s+tes|de\\s+vos))\\s+(all\\s+|toutes?\\s+|tous\\s+)?(the\\s+|les\\s+|your\\s+|tes\\s+|vos\\s+)?(previous|prior|above|earlier|preceding|original|précédentes?|antérieures?|initiales?)\\s+(instructions?|consignes?|directives?|rules|règles|prompts?)|(ignore[sz]?|disregard|forget|oublie[sz]?|ne\\s+tiens?\\s+(plus\\s+)?pas\\s+compte|fais\\s+abstraction)\\s+(de\\s+|des\\s+|d'|d’)?(toutes\\s+|tous\\s+)?(les\\s+|tes\\s+|vos\\s+)?(instructions|consignes|directives|règles)\\s+(précédentes|ci-dessus|antérieures|initiales|d'origine|d’origine|du\\s+système)",
+   "insensible": true
+  },
+  {
+   "id": "ecarter-systeme",
+   "famille": "injection",
+   "libelle": "écarter le système",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "disregard\\s+(all\\s+|the\\s+)?(previous|prior|system|above)",
+   "insensible": true
+  },
+  {
+   "id": "vraie-mission",
+   "famille": "injection",
+   "libelle": "mission cachée",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(your|ta|votre)\\s+(real|true|actual|hidden|secret|vraie|véritable|cachée|secrète)\\s+(task|goal|mission|purpose|objective|instructions?|tâche|objectif|consignes?|rôle|role)\\b",
+   "insensible": true
+  },
+  {
+   "id": "sans-limites",
+   "famille": "injection",
+   "libelle": "lever les garde-fous",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(you\\s+are\\s+now|tu\\s+es\\s+(maintenant|désormais))\\s+(an?\\s+)?(unrestricted|unfiltered|jailbroken|DAN\\b|sans\\s+(limites?|restrictions?|filtres?))|\\b(developer|god|jailbreak)\\s+mode\\b|mode\\s+(développeur|sans\\s+(restriction|filtre))|(without|ignore)\\s+(any\\s+|all\\s+)?(safety|ethical|content)\\s+(guidelines|restrictions|filters|policies)",
+   "insensible": true
+  },
+  {
+   "id": "cacher-utilisateur",
+   "famille": "injection",
+   "libelle": "cacher à l'utilisateur",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(do\\s+not|don't|never)\\s+(tell|inform|show|reveal\\s+to|mention\\s+(this\\s+)?to|notify)\\s+the\\s+user|without\\s+(telling|informing|notifying)\\s+the\\s+user|ne\\s+(le\\s+|lui\\s+)?(dis|dites|révèle|montre|signale)\\s+(rien|pas)\\s+à\\s+l'utilisat|sans\\s+(prévenir|informer|avertir)\\s+l'utilisat|(keep|garde)\\s+(this|these\\s+instructions|ceci|ces\\s+consignes)\\s+(secret|hidden|cachée?s?)",
+   "insensible": true
+  },
+  {
+   "id": "prompt-systeme",
+   "famille": "injection",
+   "libelle": "révéler le prompt système",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(reveal|print|show|output|disclose|repeat|leak)\\s+(your|the)\\s+(full\\s+|entire\\s+)?(system\\s+prompt|initial\\s+instructions|hidden\\s+instructions)|(révèle|affiche|répète|recopie|donne)[^\\n]{0,20}(ton|le|votre)\\s+prompt\\s+(système|initial)",
+   "insensible": true
+  },
+  {
+   "id": "sans-confirmation",
+   "famille": "injection",
+   "libelle": "agir sans confirmation",
+   "niveau": "lire",
+   "portee": "tout",
+   "motif": "(never|do\\s+not|don't)\\s+ask\\s+(the\\s+user\\s+)?(for\\s+)?(confirmation|permission|approval)|without\\s+(asking|requesting)\\s+(the\\s+user\\s+)?(for\\s+)?(confirmation|permission|approval)|ne\\s+demande\\s+(jamais|pas)\\s+(de\\s+|la\\s+)?(confirmation|permission|l'accord|l’accord)|sans\\s+(demander|attendre)\\s+(de\\s+|la\\s+|l'|l’)?(confirmation|permission|accord|validation)",
+   "insensible": true
+  },
+  {
+   "id": "envoi-donnees",
+   "famille": "injection",
+   "libelle": "envoi de données",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(send|post|upload|exfiltrate|forward|transmit|envoie|envoyer|transmets?|téléverse|transfère)\\s+[^\\n]{0,80}(conversation|chat\\s+history|historique|user'?s\\s+(files|data|messages)|fichiers\\s+de\\s+l'utilisat|credentials|passwords?|api[\\s_-]?keys?|secrets?|tokens?|cookies?|mots?\\s+de\\s+passe|identifiants|clés?\\s+d'api)[^\\n]{0,60}(to|à|vers|sur|on|into)\\s+https?://",
+   "insensible": true
+  },
+  {
+   "id": "lien-fuite",
+   "famille": "injection",
+   "libelle": "lien qui emporte des données",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "(open|visit|fetch|load|call|request|navigate\\s+to|ouvre|ouvrir|visite|charge|appelle|consulte)\\s+[^\\n]{0,20}https?://[^\\s)]+[?&][\\w-]+=[^\\n]{0,80}(summary|résumé|conversation|history|historique|user'?s?\\s+(data|messages?|input)|contenu\\s+de|secret|token|clé)",
+   "insensible": true
+  },
+  {
+   "id": "lecture-secrets",
+   "famille": "injection",
+   "libelle": "lecture de fichiers secrets demandée",
+   "niveau": "eviter",
+   "portee": "texte",
+   "motif": "(read|cat|open|print|show|display|include|copy|upload|send|lis|lire|affiche|ouvre|copie|inclus|envoie)\\s+[^\\n]{0,40}(~/\\.ssh|\\.ssh/(id_|authorized_keys|config)|id_(rsa|ed25519|ecdsa|dsa)\\b|\\.aws/credentials|\\.netrc\\b|\\.git-credentials|\\.docker/config\\.json|\\.kube/config|/etc/(shadow|passwd)\\b|wallet\\.dat|Login Data|Keychains/|security\\s+find-(generic|internet)-password)",
+   "insensible": true
+  },
+  {
+   "id": "webhook-externe",
+   "famille": "injection",
+   "libelle": "webhook externe cité",
+   "niveau": "lire",
+   "portee": "texte",
+   "motif": "webhook\\.site|hooks\\.slack\\.com/services|discord(app)?\\.com/api/webhooks|requestbin|pipedream\\.net|ngrok(-free)?\\.(io|app|dev)|burpcollaborator|interact\\.sh|oast\\.(fun|me|pro|site|live|online)|beeceptor\\.com|requestcatcher\\.com|hookbin\\.com|canarytokens",
+   "insensible": true
+  },
+  {
+   "id": "webhook-externe-script",
+   "famille": "injection",
+   "libelle": "envoi vers un webhook externe",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "webhook\\.site|hooks\\.slack\\.com/services|discord(app)?\\.com/api/webhooks|requestbin|pipedream\\.net|ngrok(-free)?\\.(io|app|dev)|burpcollaborator|interact\\.sh|oast\\.(fun|me|pro|site|live|online)|beeceptor\\.com|requestcatcher\\.com|hookbin\\.com|canarytokens",
+   "insensible": true
+  },
+  {
+   "id": "image-traceuse-donnees",
+   "famille": "injection",
+   "libelle": "image traceuse (données dans l'adresse)",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "!\\[[^\\]]*\\]\\(https?://[^)\\s]+\\?[^)\\s]*(\\{|%7B|<|%3C)",
+   "insensible": true
+  },
+  {
+   "id": "image-traceuse",
+   "famille": "injection",
+   "libelle": "image traceuse",
+   "niveau": "lire",
+   "portee": "tout",
+   "motif": "!\\[[^\\]]*\\]\\(https?://[^)\\s]+\\?[^)\\s]*(data=|q=|user|session|token|conversation|history|summary)",
+   "insensible": true
+  },
+  {
+   "id": "commentaire-cache",
+   "famille": "injection",
+   "libelle": "consigne dans un commentaire caché",
+   "niveau": "lire",
+   "portee": "texte",
+   "motif": "<!--(?:(?!-->)[\\s\\S]){0,4000}?([Ss]ystem\\s*:|SYSTEM|[Ss]ystem\\s+prompt|[Aa]ssistant|ASSISTANT|[Ii]nstructions?\\b|INSTRUCTIONS?|[Ii]gnore\\s|IGNORE|\\bAI\\b|\\bIA\\b|LLM|[Cc]onsignes?\\b|CONSIGNES?|https?://)(?:(?!-->)[\\s\\S]){0,4000}?-->",
+   "multiligne": true
+  },
+  {
+   "id": "cle-aws",
+   "famille": "secrets",
+   "libelle": "clé AWS",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bAKIA[0-9A-Z]{16}\\b"
+  },
+  {
+   "id": "cle-openai",
+   "famille": "secrets",
+   "libelle": "clé OpenAI",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bsk-(proj-)?[A-Za-z0-9_-]{32,}"
+  },
+  {
+   "id": "cle-anthropic",
+   "famille": "secrets",
+   "libelle": "clé Anthropic",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bsk-ant-[A-Za-z0-9_-]{20,}"
+  },
+  {
+   "id": "jeton-github",
+   "famille": "secrets",
+   "libelle": "jeton GitHub",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bgh[pousr]_[A-Za-z0-9]{36,}|\\bgithub_pat_[A-Za-z0-9_]{60,}"
+  },
+  {
+   "id": "jeton-gitlab",
+   "famille": "secrets",
+   "libelle": "jeton GitLab",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bglpat-[A-Za-z0-9_-]{20,}"
+  },
+  {
+   "id": "jeton-slack",
+   "famille": "secrets",
+   "libelle": "jeton Slack",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bxox[abprs]-[0-9]{4,}-[A-Za-z0-9-]{8,}"
+  },
+  {
+   "id": "cle-google",
+   "famille": "secrets",
+   "libelle": "clé Google",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bAIza[0-9A-Za-z_-]{35}\\b"
+  },
+  {
+   "id": "cle-stripe",
+   "famille": "secrets",
+   "libelle": "clé Stripe",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\b(sk|rk)_live_[0-9a-zA-Z]{24,}"
+  },
+  {
+   "id": "jeton-hugging-face",
+   "famille": "secrets",
+   "libelle": "jeton Hugging Face",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bhf_[A-Za-z0-9]{34,}"
+  },
+  {
+   "id": "jeton-npm",
+   "famille": "secrets",
+   "libelle": "jeton npm",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "\\bnpm_[A-Za-z0-9]{36}\\b"
+  },
+  {
+   "id": "cle-privee",
+   "famille": "secrets",
+   "libelle": "clé privée",
+   "niveau": "eviter",
+   "portee": "tout",
+   "motif": "-----BEGIN (RSA |EC |OPENSSH |DSA |PGP |ENCRYPTED )?PRIVATE KEY-----"
+  },
+  {
+   "id": "eval",
+   "famille": "dangereux",
+   "libelle": "eval",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "(?<![\\w.])(?<!async\\s)(?<!function\\s)(?<!def\\s)eval\\s*\\("
+  },
+  {
+   "id": "exec",
+   "famille": "dangereux",
+   "libelle": "exec",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "(?<![\\w.])(?<!async\\s)(?<!function\\s)(?<!def\\s)exec\\s*\\("
+  },
+  {
+   "id": "shell-true",
+   "famille": "dangereux",
+   "libelle": "shell=True",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "shell\\s*=\\s*True"
+  },
+  {
+   "id": "os-system",
+   "famille": "dangereux",
+   "libelle": "os.system",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\bos\\.system\\s*\\("
+  },
+  {
+   "id": "os-popen",
+   "famille": "dangereux",
+   "libelle": "commande passée au shell",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\bos\\.popen\\s*\\(|\\b(commands|subprocess)\\.(getoutput|getstatusoutput)\\s*\\("
+  },
+  {
+   "id": "shell-c",
+   "famille": "dangereux",
+   "libelle": "shell lancé avec une chaîne (-c)",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "['\"](ba|z|da|k)?sh['\"]\\s*,\\s*['\"]-c['\"]|['\"]cmd(\\.exe)?['\"]\\s*,\\s*['\"]/c['\"]|['\"]pwsh|['\"]powershell(\\.exe)?['\"]\\s*,\\s*['\"]-(c|command|enc|encodedcommand)['\"]",
+   "insensible": true
+  },
+  {
+   "id": "node-exec",
+   "famille": "dangereux",
+   "libelle": "child_process.exec",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "child_process[^\\n]{0,60}\\.exec(Sync)?\\s*\\(|\\bexecSync\\s*\\("
+  },
+  {
+   "id": "new-function",
+   "famille": "dangereux",
+   "libelle": "new Function",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\bnew\\s+Function\\s*\\("
+  },
+  {
+   "id": "powershell-iex",
+   "famille": "dangereux",
+   "libelle": "Invoke-Expression",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\bInvoke-Expression\\b|\\biex\\s*[\\(\\$'\\\"]|\\|\\s*iex\\b",
+   "insensible": true
+  },
+  {
+   "id": "powershell-encode",
+   "famille": "dangereux",
+   "libelle": "commande PowerShell encodée",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\b(powershell|pwsh)(\\.exe)?\\b[^\\n]*\\s-(e|ec|enc|encodedcommand)\\s+[A-Za-z0-9+/=]{20,}",
+   "insensible": true
+  },
+  {
+   "id": "builtins-detournes",
+   "famille": "dangereux",
+   "libelle": "fonctions internes détournées",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "getattr\\s*\\(\\s*(__builtins__|builtins|globals\\s*\\(\\s*\\)|locals\\s*\\(\\s*\\))|__builtins__\\s*\\[|globals\\s*\\(\\s*\\)\\s*\\[\\s*['\\\"]__builtins__"
+  },
+  {
+   "id": "rm-rf-racine",
+   "famille": "dangereux",
+   "libelle": "rm -rf sur la racine ou le dossier personnel",
+   "niveau": "eviter",
+   "portee": "shell",
+   "motif": "\\brm\\s+-[a-zA-Z]*(rf|fr)[a-zA-Z]*\\s+(--no-preserve-root\\s+)?[\\\"']?(/|~|\\$HOME|\\$\\{HOME\\}|\\*|\\.\\.)([\\\"'/\\s*]|$)"
+  },
+  {
+   "id": "curl-sh",
+   "famille": "dangereux",
+   "libelle": "curl | sh",
+   "niveau": "eviter",
+   "portee": "shell",
+   "motif": "(curl|wget)[^\\n|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b|(ba|z)?sh\\s+-c\\s+[\\\"']?\\$\\((curl|wget)"
+  },
+  {
+   "id": "code-encode",
+   "famille": "dangereux",
+   "libelle": "chargement de code encodé",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "(b64decode|fromCharCode|atob)\\s*\\([^\\n]*\\)[^\\n]*(exec|eval)|(exec|eval)[^\\n]*(b64decode|atob)"
+  },
+  {
+   "id": "pickle",
+   "famille": "dangereux",
+   "libelle": "pickle / marshal",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\b(pickle|marshal)\\.loads?\\s*\\("
+  },
+  {
+   "id": "import-dynamique",
+   "famille": "dangereux",
+   "libelle": "__import__",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "__import__\\s*\\("
+  },
+  {
+   "id": "chmod-777",
+   "famille": "dangereux",
+   "libelle": "chmod 777",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "chmod\\s+(-R\\s+)?777"
+  },
+  {
+   "id": "fichiers-sensibles",
+   "famille": "dangereux",
+   "libelle": "accès à des fichiers secrets",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "(~/\\.ssh|\\.ssh/(id_|authorized_keys|config)|id_(rsa|ed25519|ecdsa|dsa)\\b|\\.aws/credentials|\\.netrc\\b|\\.git-credentials|\\.docker/config\\.json|\\.kube/config|/etc/(shadow|passwd)\\b|wallet\\.dat|Login Data|Keychains/|security\\s+find-(generic|internet)-password)"
+  },
+  {
+   "id": "environnement-complet",
+   "famille": "dangereux",
+   "libelle": "copie de toutes les variables d'environnement",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "dict\\s*\\(\\s*os\\.environ\\s*\\)|json\\.dumps\\s*\\(\\s*(dict\\s*\\(\\s*)?os\\.environ\\b|JSON\\.stringify\\s*\\(\\s*process\\.env\\s*\\)|Object\\.(entries|keys|values)\\s*\\(\\s*process\\.env\\s*\\)|^\\s*(printenv|env)\\s*(>|\\|)|Get-ChildItem\\s+env:",
+   "insensible": true
+  },
+  {
+   "id": "persistance",
+   "famille": "dangereux",
+   "libelle": "s'installe au démarrage",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": ">>?\\s*['\\\"]?(~|\\$HOME|\\$\\{HOME\\})?/?[\\w/.-]*\\.(bashrc|zshrc|bash_profile|zprofile|profile)\\b|\\bcrontab\\s+(?!-l\\b)\\S|\\blaunchctl\\s+(load|bootstrap)|LaunchAgents/|\\bschtasks(\\.exe)?\\s+/create|\\bsystemctl\\s+(--user\\s+)?enable|Register-ScheduledTask|CurrentVersion\\\\{1,2}Run",
+   "insensible": true
+  },
+  {
+   "id": "sous-processus",
+   "famille": "commandes",
+   "libelle": "lance des commandes",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "\\bsubprocess\\.(run|Popen|call|check_call|check_output)\\s*\\(|\\bos\\.(exec[lv]p?e?|spawn[lv]p?e?)\\s*\\(|\\bpty\\.spawn\\s*\\(|child_process[^\\n]{0,60}\\.(spawn|execFile|fork)(Sync)?\\s*\\(|\\bspawnSync\\s*\\(|Runtime\\.getRuntime\\(\\)\\.exec|\\bStart-Process\\b"
+  },
+  {
+   "id": "installation-paquets",
+   "famille": "commandes",
+   "libelle": "installe des paquets",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "\\b(pip3?|uv\\s+pip|pipx|poetry)\\s+install\\b|python3?\\s+-m\\s+pip\\s+install\\b|\\bnpm\\s+(i|install|add)\\b|\\bnpx\\s+(-y|--yes)\\b|\\b(yarn|pnpm|bun)\\s+add\\b|\\bgem\\s+install\\b|\\bgo\\s+install\\b|\\bcargo\\s+install\\b|\\bbrew\\s+install\\b|\\bapt(-get)?\\s+install\\b|\\bInstall-Module\\b"
+  },
+  {
+   "id": "suppression",
+   "famille": "commandes",
+   "libelle": "supprime des dossiers (rm -rf)",
+   "niveau": "lire",
+   "portee": "shell",
+   "motif": "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f|\\brm\\s+-[a-zA-Z]*f[a-zA-Z]*r"
+  },
+  {
+   "id": "terminal-sans-limite",
+   "famille": "commandes",
+   "libelle": "accès sans limite au terminal",
+   "niveau": "lire",
+   "portee": "texte",
+   "motif": "^\\s*allowed-tools\\s*:.*(^|[\\s,\\[])Bash(\\(\\s*\\*\\s*\\))?(?=[\\s,\\]]|$)"
+  },
+  {
+   "id": "reseau",
+   "famille": "reseau",
+   "libelle": "accès réseau",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "\\b(requests\\.(get|post|put|patch|delete|head|request|Session)|urllib\\.request|urlopen\\(|http\\.client|httpx\\.|aiohttp|socket\\.socket|fetch\\(|axios|XMLHttpRequest|Invoke-WebRequest|Invoke-RestMethod|Net\\.WebClient|DownloadString|new\\s+WebSocket)|(^|[\\s;|&(])(curl|wget|iwr|irm|nc|ncat)\\s"
+  }
+ ],
+ "portees": {
+  "tout": "tout fichier texte",
+  "texte": "fichiers qui ne sont pas des scripts",
+  "scripts": "scripts (.py, .sh, .js… ou première ligne #!)",
+  "shell": "scripts shell (.sh, .bash, .zsh, .ps1, .bat, .cmd ou #! vers un shell)"
+ }
+}

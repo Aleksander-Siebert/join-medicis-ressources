@@ -71,6 +71,26 @@ for (const [dossier, libelle] of Object.entries(VARIANTES)) {
 fichiersVariantes["skills/autre-demo/SKILL.md"] = "---\nname: autre-demo\ndescription: Un autre Skill.\n---\n";
 const depotVariantes = fauxGitHub({ owner: "exemple", repo: "multi-outils", brancheParDefaut: "main", branches: { main: SHA }, fichiers: fichiersVariantes });
 
+// Un Skill avec des sons : Gemini les refuse, son ZIP les retire.
+const depotSons = fauxGitHub({
+  owner: "exemple", repo: "sons", brancheParDefaut: "main", branches: { main: SHA },
+  fichiers: {
+    "skills/video/SKILL.md": "---\nname: video\ndescription: Vidéos avec musique.\n---\n\nLis `references/style.md`.\n",
+    "skills/video/references/style.md": "# Style\n",
+    "skills/video/music/a.ogg": new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 1]),
+    "skills/video/music/b.ogg": new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2]),
+  },
+});
+
+// Un Skill posé à la racine d'un dépôt de 250 fichiers : version allégée.
+const fichiersGros = {
+  "SKILL.md": "---\nname: gros-depot\ndescription: Skill à la racine d'un dépôt de code.\n---\n\nLance `scripts/run.py`.\n",
+  "LICENSE": "MIT\n",
+  "scripts/run.py": "print('ok')\n",
+};
+for (let i = 0; i < 250; i += 1) fichiersGros[`tests/t${i}.py`] = "assert True\n";
+const depotGros = fauxGitHub({ owner: "exemple", repo: "gros-depot", brancheParDefaut: "main", branches: { main: SHA }, fichiers: fichiersGros });
+
 // Un Skill d'un pack Join Médicis : badge « Skill Join Médicis » attendu.
 const depotJoinMedicis = fauxGitHub({
   owner: "Aleksander-Siebert", repo: "join-medicis-ressources", brancheParDefaut: "main", branches: { main: SHA },
@@ -100,7 +120,8 @@ await contexte.route(/^https?:\/\//, async (route) => {
   demandes.push(url);
   const hote = new URL(url).hostname;
   if (hote === "api.github.com" || hote === "raw.githubusercontent.com") {
-    const source = url.includes("/multi-outils") ? depotVariantes : url.includes("/join-medicis-ressources") ? depotJoinMedicis : depot;
+    const source = url.includes("/multi-outils") ? depotVariantes : url.includes("/join-medicis-ressources") ? depotJoinMedicis
+      : url.includes("/sons") ? depotSons : url.includes("/gros-depot") ? depotGros : depot;
     const rep = limite
       ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
       : await source.http(url);
@@ -381,12 +402,47 @@ try {
     await page.setViewportSize({ width: 400, height: 900 });
   });
 
+  await etape("Gemini : ZIP sans les fichiers qu'il refuse (sons)", async () => {
+    await page.goto(panneau("https://github.com/exemple/sons"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    await page.locator(".boutons-ia button", { hasText: "Gemini" }).click();
+    assert.equal(await page.locator('.boutons-ia [data-ia="gemini"] .compat').textContent(), "!");
+    assert.match(await page.locator("#controles-ia").textContent(), /Gemini n'accepte pas 2 fichiers de ce Skill \(2 \.ogg\)/);
+    const [telechargement, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    await onglet.close();
+    const chemin = join(dossierSortie, "video-gemini.zip");
+    await telechargement.saveAs(chemin);
+    const liste = JSON.parse(execFileSync("python3", ["-I", "-c", "import json,sys,zipfile; print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))", chemin]).toString());
+    assert.deepEqual(liste, ["video/SKILL.md", "video/references/style.md"]);
+    await page.locator(".boutons-ia button", { hasText: "Claude" }).click();
+  });
+
+  await etape("Skill à la racine d'un gros dépôt : version allégée", async () => {
+    await page.goto(panneau("https://github.com/exemple/gros-depot"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.match(await page.locator("#controles").textContent(), /Version allégée\s: ce dossier compte 253 fichiers\. .* 3 fichiers\. Écartés\s: tests\/ \(250\)/);
+    assert.equal(await page.locator("#contenu").textContent(), "3 fichiers · 1 script");
+    await capture("14-version-allegee");
+  });
+
+  await etape("relecture par IA : prompt copié, Skill encadré", async () => {
+    await page.evaluate(() => { window.copie = null; navigator.clipboard.writeText = async (t) => { window.copie = t; }; });
+    await page.locator("#repli-scan summary").click();
+    await page.locator("#relire").click();
+    await page.waitForFunction(() => window.copie);
+    const texte = await page.evaluate(() => window.copie);
+    assert.match(texte, /^Tu es un relecteur de sécurité/);
+    assert.match(texte, /<<<SKILL-[0-9a-f]{12}>>>\n=== SKILL\.md ===/);
+    assert.match(texte, /=== scripts\/run\.py ===/);
+    assert.match(await page.locator("#relire-ok").textContent(), /^Copié/);
+  });
+
   await etape("aucune erreur JavaScript dans le panneau", async () => {
     assert.deepEqual(erreursConsole, []);
   });
 
   await etape("l'extension n'appelle que GitHub", async () => {
-    const hotes = new Set([...depot.appels, ...depotVariantes.appels].map((u) => new URL(u).hostname));
+    const hotes = new Set([...depot.appels, ...depotVariantes.appels, ...depotSons.appels, ...depotGros.appels].map((u) => new URL(u).hostname));
     assert.deepEqual([...hotes].sort(), ["api.github.com", "raw.githubusercontent.com"]);
     // Hors GitHub : seulement les pages d'import ouvertes en onglet (servies
     // par une page simulée ou bloquées par le proxy fermé).

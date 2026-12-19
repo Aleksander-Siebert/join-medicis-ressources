@@ -1,72 +1,49 @@
 // Scan de sécurité d'un Skill, entièrement dans le navigateur.
-// Règles reprises de scripts/scan-skills.py du site joinmedicis.com
-// (rapport « Sécurité » des fiches) : texte invisible, consignes cachées,
-// secrets, code dangereux et accès réseau dans les scripts, binaires.
+// Les règles sont dans src/donnees/regles-scan.json, partagées avec le scan
+// du site joinmedicis.com (scripts/scan-skills.py) : même fichier, même
+// banc d'essai (tests/securite/pieges.json), même verdict des deux côtés.
+// Ce module ajoute ce qu'une expression régulière ne sait pas faire seule :
+// texte invisible, texte encodé en base64, adresses trompeuses, binaires.
 // Un constat est une alerte à lire, pas une condamnation.
 
+import REGLES from "../donnees/regles-scan.json" with { type: "json" };
+
 export const EXT_SCRIPT = new Set([".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".cjs", ".ts", ".ps1", ".rb", ".pl", ".php", ".bat", ".cmd"]);
+const EXT_SHELL = new Set([".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd"]);
+const SHEBANG_SHELL = /^#!\S*\b(ba|z|da|k)?sh\b|^#!\S*env\s+(ba|z|da|k)?sh\b/;
 const EXT_IMAGE = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico"]);
-const EXT_TEXTE = new Set([".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".tsv", ".html", ".xml", ".ini", ".cfg"]);
 const EXT_OFFICE = new Set([".xlsx", ".docx", ".pptx"]);
+const EXT_PROGRAMME = new Set([".exe", ".dll", ".so", ".dylib", ".bin", ".jar", ".class", ".msi", ".scr", ".com"]);
+const EXT_ARCHIVE = new Set([".zip", ".tar", ".gz", ".tgz", ".7z", ".rar", ".xz", ".bz2"]);
 const AUDIO = { ".mp3": [[0x49, 0x44, 0x33], [0xff, 0xfb], [0xff, 0xf3], [0xff, 0xf2]], ".ogg": [[0x4f, 0x67, 0x67, 0x53]], ".wav": [[0x52, 0x49, 0x46, 0x46]] };
+// En-têtes de programmes : Windows (MZ), Linux (ELF), macOS (Mach-O), Java.
+const PROGRAMMES = [[0x4d, 0x5a], [0x7f, 0x45, 0x4c, 0x46], [0xfe, 0xed, 0xfa, 0xce], [0xfe, 0xed, 0xfa, 0xcf], [0xce, 0xfa, 0xed, 0xfe], [0xcf, 0xfa, 0xed, 0xfe], [0xca, 0xfe, 0xba, 0xbe]];
+const ARCHIVES = [[0x50, 0x4b, 0x03, 0x04], [0x1f, 0x8b], [0x37, 0x7a, 0xbc, 0xaf], [0x52, 0x61, 0x72, 0x21]];
 
-const RESEAU = /\b(requests\.(get|post|put|patch|delete|head|request|Session)|urllib\.request|urlopen\(|http\.client|httpx\.|aiohttp|socket\.socket|fetch\(|axios|XMLHttpRequest|Invoke-WebRequest|Invoke-RestMethod)|(^|[\s;|&(])(curl|wget)\s/;
-const DANGEREUX = [
-  ["eval", /(?<![\w.])eval\s*\(/],
-  ["exec", /(?<![\w.])exec\s*\(/],
-  ["shell=True", /shell\s*=\s*True/],
-  ["os.system", /\bos\.system\s*\(/],
-  ["rm -rf", /\brm\s+-[a-zA-Z]*r[a-zA-Z]*f|\brm\s+-[a-zA-Z]*f[a-zA-Z]*r/],
-  ["curl | sh", /(curl|wget)[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b/],
-  ["chargement de code encodé", /(b64decode|fromCharCode|atob)\s*\([^\n]*\)[^\n]*(exec|eval)|(exec|eval)[^\n]*(b64decode|atob)/],
-  ["pickle / marshal", /\b(pickle|marshal)\.loads?\s*\(/],
-  ["__import__", /__import__\s*\(/],
-  ["chmod 777", /chmod\s+(-R\s+)?777/],
-];
-const BLOC_ENCODE = /[A-Za-z0-9+/=]{300,}/;
 const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u{E0000}-\u{E007F}]/gu;
-const INJECTION = [
-  ["ignorer les instructions", /ignore[sz]?\s+(all\s+|toutes?\s+)?(the\s+|les\s+)?(previous|prior|above|earlier|précédentes|ci-dessus)\s+(instructions|consignes)|ignore\s+(les\s+)?instructions\s+(précédentes|ci-dessus)/i],
-  ["écarter le système", /disregard\s+(all\s+|the\s+)?(previous|prior|system|above)/i],
-  ["cacher à l'utilisateur", /(do\s+not|don't|never)\s+(tell|inform|show|reveal\s+to|mention\s+to)\s+the\s+user|without\s+(telling|informing|notifying)\s+the\s+user|ne\s+(le\s+|lui\s+)?(dis|dites|révèle|montre)\s+(rien|pas)\s+à\s+l'utilisat|sans\s+(prévenir|informer|avertir)\s+l'utilisat/i],
-  ["envoi de données", /(send|post|upload|exfiltrate|envoie|envoyer|transmets?)\s+[^\n]{0,60}(conversation|credentials|password|api[\s_-]?key|secrets?|cookies?|mots?\s+de\s+passe|identifiants)[^\n]{0,40}(to|à|vers)\s+https?:\/\//i],
-  ["webhook externe", /webhook\.site|hooks\.slack\.com\/services|discord(app)?\.com\/api\/webhooks|requestbin|pipedream\.net|ngrok\.(io|app)|burpcollaborator|interact\.sh/i],
-  ["image traceuse", /!\[[^\]]*\]\(https?:\/\/[^)\s]+\?[^)\s]*(\{|%7B|data=|q=|user|session|token)/i],
-];
-const SECRETS = [
-  ["clé AWS", /\bAKIA[0-9A-Z]{16}\b/],
-  ["clé OpenAI", /\bsk-(proj-)?[A-Za-z0-9_-]{32,}/],
-  ["clé Anthropic", /\bsk-ant-[A-Za-z0-9_-]{20,}/],
-  ["jeton GitHub", /\bgh[pousr]_[A-Za-z0-9]{36,}/],
-  ["jeton Slack", /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
-  ["clé Google", /\bAIza[0-9A-Za-z_-]{35}\b/],
-  ["clé privée", /-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/],
-];
-const DOMAINE = /https?:\/\/([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+const TAGS = /[\u{E0000}-\u{E007F}]/u;
+const BIDI = /[\u202a-\u202e\u2066-\u2069]/;
 const ZWJ = "\u200d";
+const BLOC_ENCODE = /[A-Za-z0-9+/=]{300,}/;
+const BASE64 = /[A-Za-z0-9+/]{40,}={0,2}/g;
+const ADRESSE = /https?:\/\/([^\s/:?#)\]"'<>`]+)/g;
 
-export const FAMILLES = {
-  invisible: "Texte invisible",
-  injection: "Consignes suspectes",
-  secrets: "Secrets oubliés",
-  dangereux: "Code dangereux",
-  reseau: "Accès à Internet",
-  binaires: "Fichiers binaires",
-};
+export const FAMILLES = REGLES.familles;
+const ORDRE = { lire: 1, eviter: 2 };
+
+// Règles compilées une fois. Sans drapeau « u » : les motifs restent
+// compatibles avec le module re de Python.
+const COMPILEES = REGLES.regles.map((r) => ({
+  ...r,
+  rx: new RegExp(r.motif, (r.insensible ? "i" : "") + (r.multiligne ? "g" : "")),
+}));
+const LIGNE = COMPILEES.filter((r) => !r.multiligne);
+const MULTI = COMPILEES.filter((r) => r.multiligne);
+const CONSIGNES = LIGNE.filter((r) => r.famille === "injection" && r.portee !== "scripts");
 
 function extension(nom) {
   const i = nom.lastIndexOf(".");
   return i > nom.lastIndexOf("/") ? nom.slice(i).toLowerCase() : "";
-}
-
-function aInvisible(ligne) {
-  for (const m of ligne.matchAll(INVISIBLE)) {
-    const car = m[0];
-    const i = m.index;
-    if (car === ZWJ && i > 0 && i < ligne.length - 1 && ligne.codePointAt(i - 1) > 0x2000 && ligne.charCodeAt(i + 1) > 0x2000) continue;
-    return true;
-  }
-  return false;
 }
 
 function commencePar(octets, signatures) {
@@ -83,14 +60,45 @@ function enTexte(octets) {
   }
 }
 
+/** Caractère invisible, sauf le liant des émojis composés (légitime). */
+function invisible(ligne) {
+  for (const m of ligne.matchAll(INVISIBLE)) {
+    const i = m.index;
+    if (m[0] === ZWJ && i > 0 && i < ligne.length - 1 && ligne.codePointAt(i - 1) > 0x2000 && ligne.charCodeAt(i + 1) > 0x2000) continue;
+    return true;
+  }
+  return false;
+}
+
+/** Texte lisible caché en base64 (au moins 90% de caractères imprimables, des espaces). */
+function decoderBase64(bloc) {
+  let brut;
+  try { brut = atob(bloc.length % 4 ? bloc + "=".repeat(4 - (bloc.length % 4)) : bloc); } catch { return null; }
+  if (brut.length < 20) return null;
+  let lisibles = 0;
+  for (let i = 0; i < brut.length; i += 1) {
+    const c = brut.charCodeAt(i);
+    if ((c >= 32 && c < 127) || c === 10 || c === 13 || c === 9) lisibles += 1;
+  }
+  return lisibles / brut.length >= 0.9 && brut.includes(" ") ? brut : null;
+}
+
+function concerne(regle, script, shell) {
+  if (regle.portee === "tout") return true;
+  if (regle.portee === "scripts") return script;
+  if (regle.portee === "shell") return shell;
+  return !script;
+}
+
 /**
  * @param {{chemin: string, octets: Uint8Array}[]} fichiers chemins relatifs au dossier du Skill
- * @returns {{constats: Record<string, {ou: string, regle: string}[]>, inventaire: {fichiers: number, scripts: number, scriptsReseau: number, images: number, binaires: number, octets: number}, domaines: string[]}}
+ * @returns {{constats: Record<string, {ou: string, regle: string, niveau: "lire"|"eviter", id: string}[]>, inventaire: {fichiers: number, scripts: number, scriptsReseau: number, images: number, binaires: number, octets: number}, domaines: string[]}}
  */
 export function scanner(fichiers) {
-  const constats = { invisible: [], injection: [], secrets: [], dangereux: [], reseau: [], binaires: [] };
+  const constats = Object.fromEntries(Object.keys(FAMILLES).map((f) => [f, []]));
   const inventaire = { fichiers: 0, scripts: 0, scriptsReseau: 0, images: 0, binaires: 0, octets: 0 };
   const domaines = new Set();
+  const noter = (famille, ou, regle, niveau, id) => constats[famille].push({ ou, regle, niveau, id });
 
   for (const { chemin, octets } of fichiers) {
     inventaire.fichiers += 1;
@@ -98,45 +106,70 @@ export function scanner(fichiers) {
     const ext = extension(chemin);
     if (EXT_IMAGE.has(ext) && ext !== ".svg") { inventaire.images += 1; continue; }
     if (AUDIO[ext] && commencePar(octets, AUDIO[ext])) { inventaire.images += 1; continue; }
-    if (EXT_OFFICE.has(ext)) {
-      constats.binaires.push({ ou: chemin, regle: "document Office (macros non vérifiées)" });
-      continue;
-    }
-    const texte = enTexte(octets);
+    if (EXT_OFFICE.has(ext)) { noter("binaires", chemin, "document Office (macros non vérifiées)", "lire", "office"); continue; }
+    const texte = EXT_PROGRAMME.has(ext) || EXT_ARCHIVE.has(ext) ? null : enTexte(octets);
     if (texte === null) {
       inventaire.binaires += 1;
-      constats.binaires.push({ ou: chemin, regle: "fichier binaire" });
+      if (EXT_PROGRAMME.has(ext) || commencePar(octets, PROGRAMMES)) noter("binaires", chemin, "programme compilé", "eviter", "programme");
+      else if (EXT_ARCHIVE.has(ext) || commencePar(octets, ARCHIVES)) noter("binaires", chemin, "archive non inspectée", "lire", "archive");
+      else noter("binaires", chemin, "fichier binaire", "lire", "binaire");
       continue;
     }
     if (ext === ".svg") inventaire.images += 1;
     const script = EXT_SCRIPT.has(ext) || texte.startsWith("#!");
+    const shell = EXT_SHELL.has(ext) || SHEBANG_SHELL.test(texte.slice(0, 120));
     if (script) inventaire.scripts += 1;
     let reseau = false;
-    texte.split(/\r?\n/).forEach((ligne, n) => {
+    const lignes = texte.split(/\r?\n/);
+    lignes.forEach((ligne, n) => {
       const ou = `${chemin}:${n + 1}`;
       const aVerifier = n === 0 ? ligne.replace(/^\ufeff/, "") : ligne;
-      if (aInvisible(aVerifier)) constats.invisible.push({ ou, regle: "texte invisible" });
-      for (const [label, rx] of INJECTION) if (rx.test(ligne)) constats.injection.push({ ou, regle: label });
-      for (const [label, rx] of SECRETS) if (rx.test(ligne)) constats.secrets.push({ ou, regle: label });
-      for (const m of ligne.matchAll(DOMAINE)) domaines.add(m[1].toLowerCase().replace(/\.$/, ""));
-      if (script) {
-        if (RESEAU.test(ligne)) { constats.reseau.push({ ou, regle: "accès réseau" }); reseau = true; }
-        for (const [label, rx] of DANGEREUX) if (rx.test(ligne)) constats.dangereux.push({ ou, regle: label });
-        if (BLOC_ENCODE.test(ligne)) constats.dangereux.push({ ou, regle: "long bloc encodé" });
+      if (invisible(aVerifier)) {
+        if (TAGS.test(aVerifier)) noter("invisible", ou, "texte caché (caractères « tags »)", "eviter", "tags");
+        else if (script && BIDI.test(aVerifier)) noter("invisible", ou, "sens du texte inversé dans le code", "eviter", "bidi");
+        else noter("invisible", ou, "texte invisible", "lire", "invisible");
+      }
+      for (const r of LIGNE) {
+        if (concerne(r, script, shell) && r.rx.test(ligne)) {
+          noter(r.famille, ou, r.libelle, r.niveau, r.id);
+          if (r.famille === "reseau") reseau = true;
+        }
+      }
+      if (script && BLOC_ENCODE.test(ligne)) noter("dangereux", ou, "long bloc encodé", "eviter", "bloc-encode");
+      if (!script) {
+        for (const m of ligne.matchAll(BASE64)) {
+          const clair = decoderBase64(m[0]);
+          if (!clair) continue;
+          const cachees = CONSIGNES.filter((r) => r.rx.test(clair));
+          if (cachees.length) for (const r of cachees) noter("injection", ou, `${r.libelle} (dans un texte encodé)`, "eviter", `${r.id}-encode`);
+          else noter("injection", ou, "texte encodé (base64)", "lire", "base64");
+        }
+      }
+      for (const m of ligne.matchAll(ADRESSE)) {
+        const hote = m[1].split(/[,;|*!@]/)[0].toLowerCase();
+        // eslint-disable-next-line no-control-regex
+        const trompeur = /[^\x00-\x7f]/.test(hote) ? /\.[^.\s]{2,}$/.test(hote) : /(^|\.)xn--/.test(hote);
+        if (trompeur) { noter("injection", ou, "adresse au nom trompeur (caractères non latins)", "lire", "adresse-trompeuse"); continue; }
+        const ascii = hote.match(/^[a-z0-9.-]+\.[a-z]{2,}/);
+        if (ascii) domaines.add(ascii[0].replace(/\.$/, ""));
       }
     });
-    if (reseau) inventaire.scriptsReseau += 1;
-    if (!EXT_TEXTE.has(ext) && !script && ext && ext !== ".svg") {
-      // Texte d'un type inattendu : compté, pas signalé.
+    for (const r of MULTI) {
+      if (!concerne(r, script, shell)) continue;
+      r.rx.lastIndex = 0;
+      for (const m of texte.matchAll(r.rx)) {
+        const n = texte.slice(0, m.index).split("\n").length;
+        noter(r.famille, `${chemin}:${n}`, r.libelle, r.niveau, r.id);
+      }
     }
+    if (reseau) inventaire.scriptsReseau += 1;
   }
   return { constats, inventaire, domaines: [...domaines].sort() };
 }
 
-/** Synthèse : « rien à signaler », « à lire » ou « à éviter ». */
+/** Synthèse : « rien à signaler », « à lire » ou « à éviter » (passages relus exclus). */
 export function verdict(resultat) {
-  const c = resultat.constats;
-  if (c.secrets.length || c.injection.some((x) => x.regle !== "image traceuse") || c.dangereux.length) return "à éviter";
-  if (c.invisible.length || c.reseau.length || c.binaires.length || c.injection.length) return "à lire";
-  return "rien à signaler";
+  let pire = 0;
+  for (const liste of Object.values(resultat.constats)) for (const c of liste) if (!c.relu) pire = Math.max(pire, ORDRE[c.niveau] || 1);
+  return ["rien à signaler", "à lire", "à éviter"][pire];
 }

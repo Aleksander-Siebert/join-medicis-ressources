@@ -213,6 +213,11 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 3px
 details.famille { margin: 2px 0 6px; font-size: 13px; }
 details.famille summary { padding: 2px 0; font-weight: 400; }
 details.famille ul { margin: 4px 0 4px 18px; padding: 0; font-size: 12px; color: var(--doux); overflow-wrap: anywhere; }
+details.famille li.grave { color: var(--rouge); }
+details.famille li.relu { color: var(--doux); }
+details.famille .raison { color: var(--vert); }
+.relecture { margin: 10px 0 12px; }
+.relecture .bouton { width: 100%; }
 #apercu {
   margin: 0 0 12px; padding: 10px; max-height: 320px; overflow: auto;
   background: var(--creux); border-radius: 8px; font: 11.5px/1.5 ui-monospace, "Cascadia Mono", Menlo, monospace;

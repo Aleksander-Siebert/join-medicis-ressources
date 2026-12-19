@@ -44,8 +44,9 @@ jour).
 > • elle affiche la licence, le nombre de fichiers et de scripts ;
 > • elle contrôle le format (nom, description, un seul SKILL.md) et corrige
 > le nom si besoin ;
-> • elle scanne le contenu : texte invisible, consignes suspectes, secrets
-> oubliés, code dangereux, accès à Internet ;
+> • elle scanne le contenu : consignes suspectes, fuites de données, texte
+> invisible ou encodé, secrets oubliés, code dangereux, accès à Internet,
+> et prépare une relecture par ton IA si tu veux un second avis ;
 > • quand un dépôt publie le même Skill pour plusieurs outils, elle prend
 > la variante la plus adaptée à ton IA ;
 > • elle construit le ZIP au format attendu par Claude, ChatGPT, Gemini ou

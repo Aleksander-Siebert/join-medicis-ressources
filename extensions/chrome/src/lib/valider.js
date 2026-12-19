@@ -3,6 +3,7 @@
 // officielles (dates dans src/donnees/ia.js).
 
 import { nombre } from "./texte.js";
+import { filtrerPourIA } from "./formats.js";
 
 const NOM_VALIDE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -118,11 +119,28 @@ export function valider({ frontmatter, dossier, fichiers, imbriques = [], liens 
 export function verifierPourIA(paquet, ia) {
   const c = [];
   const lim = ia.limites || {};
-  if (lim.octets && paquet.octets > lim.octets) {
-    c.push(constat("bloquant", "taille", `${ia.nom} : ${mo(paquet.octets)} pour ${mo(lim.octets)} au plus.`));
+  let fichiers = paquet.fichiers;
+  let octets = paquet.octets;
+  if (ia.formats && paquet.liste) {
+    const { garde, ecartes } = filtrerPourIA(paquet.liste, ia);
+    if (ecartes.length) {
+      const types = new Map();
+      for (const x of ecartes) {
+        const t = (x.chemin.match(/\.([a-z0-9]+)$/i)?.[1] || "sans extension").toLowerCase();
+        types.set(t, (types.get(t) || 0) + 1);
+      }
+      const detail = [...types].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${n} .${t}`).join(", ").replace(/\.sans extension/, "sans extension");
+      c.push(constat("attention", "types-refuses",
+        `${ia.nom} n'accepte pas ${nombre(ecartes.length, "fichier", "fichiers")} de ce Skill (${detail}${types.size > 4 ? "…" : ""}) : ils sont retirés du ZIP pour ${ia.nom}, et la partie du Skill qui s'en sert ne marchera pas.`));
+    }
+    fichiers = garde.length;
+    octets = garde.reduce((s, x) => s + x.taille, 0);
   }
-  if (lim.fichiers && paquet.fichiers > lim.fichiers) {
-    c.push(constat("bloquant", "nombre-fichiers", `${ia.nom} : ${paquet.fichiers} fichiers pour ${lim.fichiers} au plus.`));
+  if (lim.octets && octets > lim.octets) {
+    c.push(constat("bloquant", "taille", `${ia.nom} : ${mo(octets)} pour ${mo(lim.octets)} au plus.`));
+  }
+  if (lim.fichiers && fichiers > lim.fichiers) {
+    c.push(constat("bloquant", "nombre-fichiers", `${ia.nom} : ${fichiers} fichiers pour ${lim.fichiers} au plus.`));
   }
   if (ia.scripts === "sans-internet" && paquet.scriptsReseau > 0) {
     c.push(constat("attention", "scripts-reseau",

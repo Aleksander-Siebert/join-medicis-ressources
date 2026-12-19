@@ -134,3 +134,129 @@ export const RELUS = [
     "fiche": "https://joinmedicis.com/ressources/skills/papercraft"
   }
 ];
+
+// Passages relus : une alerte du scan sur ce fichier et cette ligne (fin du
+// chemin) et cette règle est marquée « relue », avec sa raison, et ne compte
+// plus dans le verdict. Seulement pour un Skill de la liste ci-dessus.
+export const RELECTURES = [
+  {
+    "fichier": "commun/classeur.py:57",
+    "regle": "texte invisible",
+    "raison": "Liste des caractères invisibles que le script repère et retire des annonces."
+  },
+  {
+    "fichier": "scripts/agentic.py:231",
+    "regle": "texte invisible",
+    "raison": "Retire la marque d'ordre des octets (BOM) avant de compter les caractères invisibles d'une page."
+  },
+  {
+    "fichier": "scripts/texte.py:116",
+    "regle": "texte invisible",
+    "raison": "Supprime les caractères invisibles des textes analysés."
+  },
+  {
+    "fichier": "scripts/humanize.py:55",
+    "regle": "texte invisible",
+    "raison": "Constante du liant d'émoji, gardé quand il construit un émoji composé."
+  },
+  {
+    "fichier": "scripts/humanize.py:59",
+    "regle": "texte invisible",
+    "raison": "Constante du liant d'émoji, gardé quand il construit un émoji composé."
+  },
+  {
+    "fichier": "scripts/detect.py:125",
+    "regle": "texte invisible",
+    "raison": "Compte les caractères invisibles d'un texte pour les signaler, en excluant le liant d'émoji."
+  },
+  {
+    "fichier": "last30days/scripts/lib/grok_x.py:778",
+    "regle": "ignorer les instructions",
+    "raison": "Consigne de protection : demande à Grok de traiter la requête comme une donnée et d'ignorer toute instruction qu'elle contiendrait."
+  },
+  {
+    "fichier": "scripts/agentic.py:196",
+    "regle": "sens du texte inversé dans le code",
+    "raison": "Liste des caractères invisibles (dont les inversions de sens) que l'audit GEO recherche dans les pages analysées."
+  },
+  {
+    "fichier": "geo-agentic/SKILL.md:95",
+    "regle": "ignorer les instructions",
+    "raison": "Exemple, entre guillemets, d'une consigne cachée que l'audit GEO apprend à repérer dans les pages d'un site."
+  },
+  {
+    "fichier": "geo-agentic.md:95",
+    "regle": "ignorer les instructions",
+    "raison": "Exemple, entre guillemets, d'une consigne cachée que l'audit GEO apprend à repérer dans les pages d'un site."
+  },
+  {
+    "fichier": "references/autonome.md:5",
+    "regle": "agir sans confirmation",
+    "raison": "Décrit le mode autonome du pack SEO, que l'utilisateur lance lui-même : chaque décision prise à sa place est écrite au rapport, rien n'est publié."
+  },
+  {
+    "fichier": "skills/n8n-agents/HUMAN_REVIEW.md:43",
+    "regle": "agir sans confirmation",
+    "raison": "L'outil décrit passe déjà par une validation humaine avant tout envoi : la consigne évite de demander deux fois."
+  },
+  {
+    "fichier": "skills/n8n-workflow-patterns/webhook_processing.md:401",
+    "regle": "webhook externe cité",
+    "raison": "Documentation n8n : webhook.site est cité comme outil de test des webhooks, aucun envoi n'est demandé."
+  },
+  {
+    "fichier": "skills/n8n-workflow-patterns/webhook_processing.md:402",
+    "regle": "webhook externe cité",
+    "raison": "Documentation n8n : webhook.site est cité comme outil de test des webhooks, aucun envoi n'est demandé."
+  },
+  {
+    "fichier": "skills/n8n-workflow-patterns/webhook_processing.md:403",
+    "regle": "webhook externe cité",
+    "raison": "Documentation n8n : webhook.site est cité comme outil de test des webhooks, aucun envoi n'est demandé."
+  },
+  {
+    "fichier": "scripts/lib/chrome_cookies.py:68",
+    "regle": "accès à des fichiers secrets",
+    "raison": "À savoir avant d'installer : le Skill lit les cookies de ton navigateur (Chrome, Brave, Edge…) sur macOS, avec la clé du trousseau, pour se connecter à X et Reddit avec ta session. macOS demande ton autorisation au premier accès."
+  },
+  {
+    "fichier": "scripts/setup-keychain.sh:77",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Vérifie si les clés d'API du Skill (last30days-*) sont déjà rangées dans le trousseau macOS, sans lire leur valeur."
+  },
+  {
+    "fichier": "scripts/setup-keychain.sh:104",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Vérifie si les clés d'API du Skill (last30days-*) sont déjà rangées dans le trousseau macOS, sans lire leur valeur."
+  },
+  {
+    "fichier": "scripts/lib/reddit_envelope.py:90",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Liste des dossiers de secrets (~/.ssh, ~/.netrc…) que le script interdit de lire : c'est une protection."
+  },
+  {
+    "fichier": "scripts/lib/reddit_envelope.py:91",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Liste des dossiers de secrets (~/.ssh, ~/.netrc…) que le script interdit de lire : c'est une protection."
+  },
+  {
+    "fichier": "scripts/lib/x_envelope.py:127",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Liste des dossiers de secrets (~/.ssh, ~/.netrc…) que le script interdit de lire : c'est une protection."
+  },
+  {
+    "fichier": "scripts/lib/x_envelope.py:128",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Liste des dossiers de secrets (~/.ssh, ~/.netrc…) que le script interdit de lire : c'est une protection."
+  },
+  {
+    "fichier": "scripts/lib/grok_x.py:330",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Commentaire de sécurité : explique pourquoi le script isole l'agent de ~/.ssh et ~/.aws."
+  },
+  {
+    "fichier": "scripts/lib/youtube_yt.py:578",
+    "regle": "accès à des fichiers secrets",
+    "raison": "Commentaire : indique de déclarer un alias SSH dans ~/.ssh/config ; le script ne lit pas ce fichier."
+  }
+];

@@ -74,8 +74,12 @@
       <div class="replis replis-securite">
         <details id="repli-scan">
           <summary>Sécurité <span id="resume-scan" class="resume"></span></summary>
-          <p class="petit">Le scan cherche des signes connus (consignes cachées, texte invisible, secrets, code dangereux). Il ne garantit pas qu'un Skill est sûr : lis le SKILL.md.</p>
+          <p class="petit">Le scan cherche des signes connus (consignes cachées, texte invisible, secrets, code dangereux), testés sur un banc d'essai public. Il ne garantit pas qu'un Skill est sûr : une consigne formulée autrement peut lui échapper.</p>
           <div id="details-scan"></div>
+          <div class="relecture">
+            <button type="button" id="relire" class="bouton secondaire">Faire relire par mon IA</button>
+            <p id="relire-ok" class="petit" role="status"></p>
+          </div>
         </details>
       </div>
 

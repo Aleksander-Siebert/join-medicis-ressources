@@ -128,8 +128,13 @@ sessions par pack, c'est normal.
   datées dans `src/donnees/ia.js` : les revérifier aux pages d'aide quand
   le guide du site change. Le badge « Relu par Join Médicis » lit
   `src/donnees/relus.js` : relancer `node outils/maj-relus.mjs <site>`
-  après l'ajout d'une fiche ou un changement de commit. Elle pourra partir
-  dans un dépôt à part.
+  après l'ajout d'une fiche ou un changement de commit (il copie aussi les
+  passages relus du site). Les règles du scan (`src/donnees/regles-scan.json`)
+  et leur banc d'essai (`tests/securite/pieges.json`) sont la version de
+  référence, partagée avec le scan du site : après un changement, relancer
+  `node outils/banc-securite.mjs`, puis côté site
+  `scripts/sync-scan-rules.sh ../join-medicis-ressources` et
+  `python3 scripts/scan-skills.py`. Elle pourra partir dans un dépôt à part.
 - **Catalogue** : `CATALOGUE.md` est écrit par `outils/catalogue.py` (packs,
   Skills, agents). Relance-le après chaque ajout, renommage ou suppression ;
   `outils/test_catalogue.py` vérifie qu'il est à jour, que les noms de Skills

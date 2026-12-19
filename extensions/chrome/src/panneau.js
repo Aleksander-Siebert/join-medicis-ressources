@@ -6,7 +6,9 @@
 import { lireAdresse, creerGitHub } from "./lib/github.js";
 import { decouvrir, selectionner } from "./lib/decouvrir.js";
 import { lireFrontmatter } from "./lib/frontmatter.js";
-import { preparer } from "./lib/paquet.js";
+import { preparer, zipPourIA } from "./lib/paquet.js";
+import { promptRelecture } from "./lib/relecture.js";
+import { estTexte } from "./lib/formats.js";
 import { verifierPourIA } from "./lib/valider.js";
 import { grouper, meilleur, libelleOutil } from "./lib/versions.js";
 import { FAMILLES } from "./lib/scanner.js";
@@ -304,20 +306,34 @@ function afficherRapport(skill, r, avecRetour) {
   $("maj").textContent = resolution.dateCommit ? `Mis à jour le ${dateCourte(resolution.dateCommit)}` : "";
   afficherExemplaires(skill);
 
-  // Contrôles de forme
-  $("controles").replaceChildren(...r.controle.constats.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
+  // Contrôles de forme, et version allégée d'un gros dossier
+  const constatsForme = [...r.controle.constats];
+  if (r.allegement) {
+    const a = r.allegement;
+    const detail = a.parDossier.slice(0, 4).map((d) => `${d.dossier} (${d.fichiers})`).join(", ");
+    constatsForme.unshift({
+      niveau: "attention",
+      message: `Version allégée : ce dossier compte ${a.avant} fichiers. Seuls le SKILL.md, ses dossiers (scripts, references, assets…), la licence et les fichiers qu'il cite sont pris : ${nombre(a.apres, "fichier")}. Écartés : ${detail}${a.parDossier.length > 4 ? "…" : ""}.`,
+    });
+  }
+  $("controles").replaceChildren(...constatsForme.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
 
   // Sécurité (repliée, ouverte d'office si « à éviter »)
   const details = $("details-scan");
   details.replaceChildren();
   const resume = [];
+  let relus = 0;
   for (const [famille, titre] of Object.entries(FAMILLES)) {
     const liste = r.scan.constats[famille];
     if (!liste.length) continue;
-    resume.push(`${titre} (${liste.length})`);
+    const ouverts = liste.filter((x) => !x.relu).length;
+    relus += liste.length - ouverts;
+    if (ouverts) resume.push(`${titre} (${ouverts})`);
     details.append(el("details", { classe: "famille" },
-      el("summary", { texte: `${titre} (${liste.length})` }),
-      el("ul", {}, ...liste.slice(0, 30).map((x) => el("li", { texte: `${x.ou} · ${x.regle}` })),
+      el("summary", { texte: `${titre} (${liste.length}${ouverts < liste.length ? `, dont ${liste.length - ouverts} relu${liste.length - ouverts > 1 ? "s" : ""}` : ""})` }),
+      el("ul", {}, ...liste.slice(0, 30).map((x) => el("li", { classe: x.relu ? "relu" : x.niveau === "eviter" ? "grave" : "" },
+        el("span", { texte: `${x.ou} · ${x.regle}` }),
+        x.relu ? el("span", { classe: "raison", texte: ` · relu par Join Médicis : ${x.relu}` }) : null)),
         liste.length > 30 ? el("li", { texte: `… et ${nombre(liste.length - 30, "autre")}` }) : null)));
   }
   if (r.scan.domaines.length) {
@@ -325,7 +341,9 @@ function afficherRapport(skill, r, avecRetour) {
       el("summary", { texte: `Adresses web citées (${r.scan.domaines.length})` }),
       el("ul", {}, ...r.scan.domaines.slice(0, 40).map((d) => el("li", { texte: d })))));
   }
-  $("resume-scan").textContent = resume.length ? `· ${resume.join(", ")}` : "· rien à signaler";
+  $("resume-scan").textContent = (resume.length ? `· ${resume.join(", ")}` : "· rien à signaler")
+    + (relus ? ` · ${nombre(relus, "passage relu", "passages relus")} par Join Médicis` : "");
+  $("relire-ok").textContent = "";
   $("repli-scan").open = r.verdict === "à éviter";
 
   // Aperçu du SKILL.md (texte brut, jamais interprété)
@@ -433,17 +451,19 @@ function majBouton() {
   $("telecharger").disabled = !r?.zip || session.bloqueIA || (confianceRequise && !$("case-confiance").checked);
 }
 
-function telecharger() {
+async function telecharger() {
   const r = session.resultat;
   const ia = session.ia;
   if (!r?.zip || !ia) return;
-  const url = URL.createObjectURL(new Blob([r.zip], { type: "application/zip" }));
+  // Gemini refuse certains types de fichiers : ZIP filtré pour lui.
+  const { zip, empreinte } = await zipPourIA(r, ia);
+  const url = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
   const a = el("a", { href: url, download: `${r.nom}.zip` });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  $("empreinte").textContent = `${r.nom}.zip · ${Math.max(1, Math.round(r.zip.length / 1024))} Ko · SHA-256 ${r.empreinte}`;
+  $("empreinte").textContent = `${r.nom}.zip · ${Math.max(1, Math.round(zip.length / 1024))} Ko · SHA-256 ${empreinte}`;
   $("titre-empreinte").hidden = $("empreinte").hidden = false;
   afficherEtapes(ia);
   // Le ZIP est parti : on ouvre la page où le déposer.
@@ -475,6 +495,24 @@ function brancher() {
   $("case-confiance").addEventListener("change", majBouton);
   $("telecharger").addEventListener("click", telecharger);
   $("ouvrir-ia").addEventListener("click", () => { if (session.ia) ouvrirIA(session.ia); });
+  $("relire").addEventListener("click", async () => {
+    const r = session.resultat;
+    if (!r) return;
+    const { adresse, resolution, skill } = session;
+    const lecteur = new TextDecoder();
+    const textes = r.entrees.filter((e) => estTexte(e.octets)).map((e) => ({ chemin: e.chemin, texte: lecteur.decode(e.octets) }));
+    const constats = Object.values(r.scan.constats).flat().filter((c) => !c.relu).slice(0, 20).map((c) => `${c.ou} : ${c.regle}`);
+    const texte = promptRelecture({
+      nom: r.nom, description: r.description, commit: resolution.sha, textes, total: r.entrees.length, constats,
+      source: `github.com/${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}`,
+    });
+    try {
+      await navigator.clipboard.writeText(texte);
+      $("relire-ok").textContent = "Copié. Colle-le dans une nouvelle conversation de ton IA : elle relit le Skill sans l'installer.";
+    } catch {
+      $("relire-ok").textContent = "Copie impossible : autorise le presse-papiers pour cette extension.";
+    }
+  });
   $("copier-skill").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(session.resultat?.texteSkill || "");

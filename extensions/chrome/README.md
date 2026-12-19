@@ -5,7 +5,7 @@ Mistral (Vibe)** sans ligne de commande. Ouvre le dépôt sur GitHub, clique
 sur l'icône : l'extension trouve le Skill, le scanne, construit le ZIP au
 bon format et te montre où l'importer.
 
-Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.2.1, en
+Gratuite, sans compte, sans serveur Join Médicis. **Prototype 0.3.0, en
 test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
 
 ## Ce qu'elle fait
@@ -31,9 +31,10 @@ test** : à charger en mode développeur, pas encore sur le Chrome Web Store.
    et de 1 024 caractères au plus, un seul `SKILL.md` par Skill, liens
    symboliques écartés, fichiers cités mais absents. Le sommaire d'un pack
    (`claude-ai/SKILL.md` des packs Join Médicis) est reconnu et refusé seul.
-5. **Scanne le contenu** : texte invisible, consignes suspectes (en anglais
-   et en français), secrets oubliés, code dangereux, scripts qui accèdent à
-   Internet, fichiers binaires, adresses web citées. Verdict « Rien à
+5. **Scanne le contenu** avec 51 règles (voir « La sécurité » plus bas) :
+   consignes suspectes en anglais et en français, fuites de données, texte
+   invisible ou encodé, secrets oubliés, code dangereux, commandes et
+   paquets, accès à Internet, programmes compilés. Verdict « Rien à
    signaler », « À lire » ou « À éviter » ; dans ce dernier cas, le
    téléchargement demande de cocher « J'ai lu les alertes ».
 6. **Construit le ZIP** dans le navigateur : un seul dossier au nom du
@@ -68,7 +69,37 @@ en sombre selon le réglage du système. Un rapport tient sur un écran :
 
 Le scan cherche des signes connus. Il ne prouve pas qu'un Skill est sûr :
 lis le `SKILL.md` et les scripts avant d'installer un Skill d'un auteur que
-tu ne connais pas.
+tu ne connais pas, ou fais-le relire par ton IA (bouton « Faire relire par
+mon IA »).
+
+## La sécurité
+
+- **Les mêmes règles que le site.** Les 51 règles sont dans
+  [`src/donnees/regles-scan.json`](src/donnees/regles-scan.json), lues telles
+  quelles par l'extension et par le scan du site joinmedicis.com (pop-up
+  « Sécurité » des fiches), qui les copie avec `scripts/sync-scan-rules.sh`.
+- **Un banc d'essai public.** [`tests/securite/pieges.json`](tests/securite/pieges.json)
+  réunit des Skills piégés d'après des attaques connues (consignes
+  reformulées, commentaires cachés, base64, caractères Unicode invisibles,
+  `child_process`, PowerShell, lecture de clés SSH, persistance…) et des
+  passages légitimes qui ne doivent pas déclencher d'alerte. Les résultats,
+  cas par cas, sont dans [`tests/securite/RESULTATS.md`](tests/securite/RESULTATS.md),
+  rejoués par les tests de l'extension et par ceux du site (même verdict des
+  deux côtés).
+- **Essai sur des Skills réels** (18 décembre 2026) : sur les 58 Skills
+  Join Médicis, les 14 Skills externes du site et 6 variantes
+  d'impeccable, deux seulement restent « À éviter » avant relecture : un
+  audit GEO qui cite une consigne cachée en exemple, et last30days, qui lit
+  les cookies du navigateur pour se connecter à X et Reddit. Les deux sont
+  relus et expliqués.
+- **Les passages relus.** Pour un Skill de la bibliothèque Join Médicis, les
+  alertes relues sur le site (même fichier, même ligne, même règle) sont
+  marquées avec leur raison et ne comptent plus dans le verdict.
+- **La relecture par IA.** Le bouton « Faire relire par mon IA » copie un
+  prompt d'audit et les fichiers texte du Skill, à coller dans l'IA de ton
+  choix. Le Skill y est encadré par des balises tirées au hasard et présenté
+  comme une donnée à analyser : une consigne cachée dans le Skill ne peut pas
+  se faire passer pour la fin du texte. L'extension n'envoie rien.
 
 ## Les quatre IA (vérifié le 18 décembre 2026)
 
@@ -106,7 +137,7 @@ du panneau mène au guide tenu à jour sur joinmedicis.com.
 4. Épingle l'icône « Installer un Skill » dans la barre d'outils.
 5. Sur une page GitHub, clique l'icône : le panneau latéral s'ouvre.
 
-Chrome 116 ou plus récent.
+Chrome 123 ou plus récent.
 
 ## Ce qu'elle voit, ce qu'elle envoie
 
@@ -146,8 +177,17 @@ lues le 18 décembre 2026.
 - Pensée pour les dépôts **publics**.
 - Un très gros dépôt peut dépasser ce que GitHub renvoie en une fois : ouvre
   alors directement le dossier du Skill.
-- Un Skill de plus de 600 fichiers ou 150 Mo est refusé : c'est presque
-  toujours un dépôt entier, pas un Skill.
+- **Version allégée.** Au-delà de 200 fichiers ou 100 Mo (la limite la plus
+  basse connue des IA), souvent un Skill posé à la racine d'un dépôt de
+  code, l'extension ne garde que le `SKILL.md`, ses dossiers (`scripts/`,
+  `references/`, `assets/`…), la licence et les fichiers qu'il cite ; le reste
+  est listé comme écarté. Au-delà de 600 fichiers ou 150 Mo une fois
+  allégé, le Skill est refusé.
+- **Gemini** refuse certains types de fichiers (sons, vidéos, archives,
+  `.ts`, `.php`… d'après sa page d'aide du 18 décembre 2026) : son ZIP les
+  retire, et la tuile Gemini le signale. Gemini ne publie pas de nombre
+  maximal de fichiers ; un Skill de 291 fichiers, dont 265 sons, a été
+  refusé.
 - Les liens symboliques ne sont pas suivis (ils sont signalés).
 - Pas de version Firefox ni Safari : le panneau latéral utilise une API
   propre à Chrome.
@@ -156,8 +196,9 @@ lues le 18 décembre 2026.
 
 ```
 cd extensions/chrome
-npm test                    # 40 tests (bibliothèques et manifeste), Node 22, sans dépendance
-node tests/navigateur.mjs   # 20 étapes dans Chromium (Playwright requis)
+npm test                    # 130 tests (bibliothèques, manifeste, banc de sécurité), Node 22, sans dépendance
+node tests/navigateur.mjs   # 23 étapes dans Chromium (Playwright requis)
+node outils/banc-securite.mjs   # rejoue le banc d'essai, écrit tests/securite/RESULTATS.md
 ```
 
 `tests/navigateur.mjs` charge l'extension dans Chromium, sert de faux
@@ -166,7 +207,8 @@ le chemin : page hors GitHub, liste, rapport, téléchargement, ouverture du
 ZIP par Python et de la page d'import de l'IA, Skill piégé, très gros
 dépôt, limite de l'API, variantes par outil, onglets réels (le panneau suit
 GitHub et garde le rapport sur l'onglet de l'IA), logos et police chargés,
-badge « Skill Join Médicis », mode sombre, largeur du panneau.
+badge « Skill Join Médicis », mode sombre, ZIP propre à Gemini, version
+allégée d'un gros dépôt, prompt de relecture, largeur du panneau.
 `CAPTURES=dossier` enregistre les captures d'écran.
 
 Essai sur données réelles (18 décembre 2026), sur ce dépôt : 58 Skills
@@ -187,7 +229,8 @@ extensions/chrome/
 │   ├── arriere-plan.js      ouvre le panneau au clic sur l'icône
 │   ├── panneau.html/.css/.js
 │   ├── donnees/ia.js        étapes, limites et sources des 4 IA, datées
-│   ├── donnees/relus.js     Skills relus par Join Médicis (produit par outils/maj-relus.mjs)
+│   ├── donnees/relus.js     Skills et passages relus par Join Médicis (produit par outils/maj-relus.mjs)
+│   ├── donnees/regles-scan.json  règles du scan, partagées avec le site
 │   ├── logos/               logos des IA (Lobe Icons, MIT)
 │   ├── polices/             IM Fell English (OFL), police des titres
 │   └── lib/
@@ -196,13 +239,16 @@ extensions/chrome/
 │       ├── versions.js      regroupe les variantes d'un Skill, choisit celle de l'IA
 │       ├── frontmatter.js   lit l'en-tête YAML d'un SKILL.md
 │       ├── valider.js       règles Agent Skills et limites de chaque IA
-│       ├── scanner.js       scan de sécurité
+│       ├── scanner.js       scan de sécurité (moteur des règles)
+│       ├── relecture.js     prompt de relecture par une IA
+│       ├── allegement.js    version allégée d'un gros dossier
+│       ├── formats.js       types de fichiers acceptés par chaque IA
 │       ├── zip.js           ZIP déterministe, CRC-32, SHA-256
 │       ├── paquet.js        télécharge, contrôle, scanne, construit le ZIP
 │       ├── relus.js         reconnaît un Skill relu par Join Médicis
 │       └── texte.js         accord en nombre
 ├── icones/                  produites par outils/icones.py
-├── outils/                  icones.py, maj-relus.mjs
+├── outils/                  icones.py, maj-relus.mjs, banc-securite.mjs
 └── tests/
 ```
 
