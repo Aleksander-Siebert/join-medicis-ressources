@@ -27,9 +27,13 @@ export const IA = [
       "Ancienne interface : « Personnaliser », onglet « Skills », bouton « + Ajouter ».",
       "Le dossier du ZIP porte le nom du champ name : Claude refuse le ZIP sinon.",
     ],
-    // Observation Join Médicis (claude-ai/build.sh des packs) : claude.ai
-    // refuse un ZIP de plus de 200 fichiers. La page d'aide ne donne pas de chiffre.
-    limites: { fichiers: 200 },
+    // Pas de limite publiée (pages d'aide lues le 19 décembre 2026 : « ZIP
+    // file exceeds size limits », sans chiffre). Join Médicis a relevé une
+    // limite de 200 fichiers en octobre 2026 (ZIP de 205 fichiers du pack
+    // SEO, voir claude-ai/build.sh). `seuils` avertit sans bloquer : le ZIP
+    // complet reste proposé, avec une version réduite en secours.
+    limites: {},
+    seuils: { fichiers: 200 },
     scripts: "oui",
     sources: [
       { libelle: "Page d'import, relevée par Join Médicis le 18 décembre 2026", url: "https://claude.ai/plugins/new/upload" },

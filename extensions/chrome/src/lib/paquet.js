@@ -7,7 +7,7 @@ import { scanner, verdict } from "./scanner.js";
 import { valider } from "./valider.js";
 import { creerZip, sha256 } from "./zip.js";
 import { alleger, SEUIL_ALLEGEMENT } from "./allegement.js";
-import { filtrerPourIA, estTexte } from "./formats.js";
+import { filtrerPourIA, reduire, estTexte } from "./formats.js";
 import { trouverRelu, appliquerRelectures } from "./relus.js";
 
 // Jamais dans un paquet : métadonnées de dépôt et manifeste de plugin
@@ -15,9 +15,22 @@ import { trouverRelu, appliquerRelectures } from "./relus.js";
 const EXCLUS = [/(^|\/)\.git\//, /(^|\/)\.github\//, /(^|\/)\.claude-plugin\//, /(^|\/)\.DS_Store$/, /(^|\/)__pycache__\//];
 export const PLAFOND = { fichiers: 600, octets: 150 * 1024 * 1024 };
 
-/** ZIP pour une IA : celui du Skill entier, ou sa version filtrée. */
-export async function zipPourIA(resultat, ia) {
+/**
+ * Fichiers du ZIP pour une IA : le Skill entier, moins les types qu'elle
+ * refuse ; `reduit` : version réduite sous son seuil de fichiers (voir
+ * `seuils` dans src/donnees/ia.js).
+ */
+export function fichiersPourIA(resultat, ia, { reduit = false } = {}) {
   const { garde, ecartes } = filtrerPourIA(resultat.paquet.liste, ia);
+  const max = ia.seuils?.fichiers;
+  if (!reduit || !max) return { garde, ecartes, reduction: null };
+  const reduction = reduire(garde, max);
+  return { garde: reduction.garde, ecartes: [...ecartes, ...reduction.ecartes], reduction };
+}
+
+/** ZIP pour une IA : celui du Skill entier, ou sa version filtrée ou réduite. */
+export async function zipPourIA(resultat, ia, options = {}) {
+  const { garde, ecartes } = fichiersPourIA(resultat, ia, options);
   if (!ecartes.length) return { zip: resultat.zip, empreinte: resultat.empreinte, fichiers: garde.length };
   const gardes = new Set(garde.map((x) => x.chemin));
   const contenu = resultat.entrees.filter((e) => gardes.has(e.chemin)).map((e) => ({ chemin: `${resultat.nom}/${e.chemin}`, octets: e.octets }));
@@ -50,9 +63,13 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     const relatifs = aPrendre.map((f) => ({ path: f.path.slice(prefixe.length), size: f.size, complet: f.path }));
     const { garde, parDossier } = alleger(relatifs, new TextDecoder().decode(skillMdLu));
     if (!garde.some((f) => f.complet === entree?.path)) garde.unshift({ path: "SKILL.md", size: entree?.size || 0, complet: skill.skillMd });
-    allegement = { avant: aPrendre.length, octetsAvant: octetsDe(aPrendre), apres: garde.length, parDossier };
-    ecartes += aPrendre.length - garde.length;
-    aPrendre = garde.map((f) => ({ path: f.complet, size: f.size }));
+    // Tout fait partie du Skill (ex. 260 effets sonores dans assets/) : rien
+    // à alléger, le dossier est pris en entier.
+    if (garde.length < aPrendre.length) {
+      allegement = { avant: aPrendre.length, octetsAvant: octetsDe(aPrendre), apres: garde.length, parDossier };
+      ecartes += aPrendre.length - garde.length;
+      aPrendre = garde.map((f) => ({ path: f.complet, size: f.size }));
+    }
   }
   const octetsPrevus = octetsDe(aPrendre);
   if (aPrendre.length > PLAFOND.fichiers || octetsPrevus > PLAFOND.octets) {

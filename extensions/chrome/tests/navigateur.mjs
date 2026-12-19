@@ -82,6 +82,18 @@ const depotSons = fauxGitHub({
   },
 });
 
+// Un Skill de 210 fichiers, dont 205 effets sonores (comme brag) : Claude
+// avertit sans bloquer, version réduite en secours.
+const fichiersEffets = {
+  "skills/montage/SKILL.md": "---\nname: montage\ndescription: Montage avec effets sonores.\n---\n\nLis `references/style.md`.\n",
+  "skills/montage/references/style.md": "# Style\n",
+  "skills/montage/scripts/rendu.py": "print('ok')\n",
+  "skills/montage/assets/music/a.ogg": new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 1]),
+  "skills/montage/assets/music/b.ogg": new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2]),
+};
+for (let i = 0; i < 205; i += 1) fichiersEffets[`skills/montage/assets/sfx/s${i}.ogg`] = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, i % 256]);
+const depotEffets = fauxGitHub({ owner: "exemple", repo: "effets", brancheParDefaut: "main", branches: { main: SHA }, fichiers: fichiersEffets });
+
 // Un Skill posé à la racine d'un dépôt de 250 fichiers : version allégée.
 const fichiersGros = {
   "SKILL.md": "---\nname: gros-depot\ndescription: Skill à la racine d'un dépôt de code.\n---\n\nLance `scripts/run.py`.\n",
@@ -121,7 +133,7 @@ await contexte.route(/^https?:\/\//, async (route) => {
   const hote = new URL(url).hostname;
   if (hote === "api.github.com" || hote === "raw.githubusercontent.com") {
     const source = url.includes("/multi-outils") ? depotVariantes : url.includes("/join-medicis-ressources") ? depotJoinMedicis
-      : url.includes("/sons") ? depotSons : url.includes("/gros-depot") ? depotGros : depot;
+      : url.includes("/sons") ? depotSons : url.includes("/gros-depot") ? depotGros : url.includes("/effets") ? depotEffets : depot;
     const rep = limite
       ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
       : await source.http(url);
@@ -417,6 +429,36 @@ try {
     await page.locator(".boutons-ia button", { hasText: "Claude" }).click();
   });
 
+  await etape("Claude : gros Skill téléchargeable en entier, version réduite en secours", async () => {
+    await page.goto(panneau("https://github.com/exemple/effets"));
+    await page.locator("#etat-rapport").waitFor({ state: "visible" });
+    assert.equal(await page.locator(".boutons-ia button[aria-checked=true] .nom-ia").textContent(), "Claude");
+    assert.equal(await page.locator('.boutons-ia [data-ia="claude"] .compat').textContent(), "!");
+    assert.match(await page.locator("#controles-ia").textContent(), /210 fichiers\s: Claude ne publie pas de limite/);
+    assert.doesNotMatch(await page.locator("#controles").textContent(), /Version allégée/);
+    assert.equal(await page.locator("#telecharger").isEnabled(), true);
+    assert.equal(await page.locator("#secours").isVisible(), true);
+    assert.equal(await page.locator("#telecharger-reduit").textContent(), "Télécharger la version réduite (5 fichiers)");
+    assert.match(await page.locator("#texte-secours").textContent(), /sans assets\/sfx\/ \(205\)/);
+    await capture("15-claude-gros-skill");
+    const lister = (chemin) => JSON.parse(execFileSync("python3", ["-I", "-c", "import json,sys,zipfile; print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))", chemin]).toString());
+    // ZIP complet
+    let [telechargement, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger").click()]);
+    await onglet.close();
+    await telechargement.saveAs(join(dossierSortie, "montage-complet.zip"));
+    assert.equal(lister(join(dossierSortie, "montage-complet.zip")).length, 210);
+    // Version réduite
+    [telechargement, onglet] = await Promise.all([page.waitForEvent("download"), contexte.waitForEvent("page"), page.locator("#telecharger-reduit").click()]);
+    await onglet.close();
+    await telechargement.saveAs(join(dossierSortie, "montage-reduit.zip"));
+    assert.deepEqual(lister(join(dossierSortie, "montage-reduit.zip")).sort(),
+      ["montage/SKILL.md", "montage/assets/music/a.ogg", "montage/assets/music/b.ogg", "montage/references/style.md", "montage/scripts/rendu.py"]);
+    // Pour ChatGPT : pas de seuil connu, pas de version réduite.
+    await page.locator(".boutons-ia button", { hasText: "ChatGPT" }).click();
+    assert.equal(await page.locator("#secours").isVisible(), false);
+    await page.locator(".boutons-ia button", { hasText: "Claude" }).click();
+  });
+
   await etape("Skill à la racine d'un gros dépôt : version allégée", async () => {
     await page.goto(panneau("https://github.com/exemple/gros-depot"));
     await page.locator("#etat-rapport").waitFor({ state: "visible" });
@@ -442,7 +484,7 @@ try {
   });
 
   await etape("l'extension n'appelle que GitHub", async () => {
-    const hotes = new Set([...depot.appels, ...depotVariantes.appels, ...depotSons.appels, ...depotGros.appels].map((u) => new URL(u).hostname));
+    const hotes = new Set([...depot.appels, ...depotVariantes.appels, ...depotSons.appels, ...depotGros.appels, ...depotEffets.appels].map((u) => new URL(u).hostname));
     assert.deepEqual([...hotes].sort(), ["api.github.com", "raw.githubusercontent.com"]);
     // Hors GitHub : seulement les pages d'import ouvertes en onglet (servies
     // par une page simulée ou bloquées par le proxy fermé).

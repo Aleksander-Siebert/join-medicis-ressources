@@ -114,7 +114,7 @@ export function valider({ frontmatter, dossier, fichiers, imbriques = [], liens 
 /**
  * Limites propres à une IA (data/ia.json).
  * @param {{octets: number, fichiers: number, scriptsReseau: number}} paquet
- * @param {{limites?: {octets?: number, fichiers?: number}, scripts?: string, nom: string}} ia
+ * @param {{limites?: {octets?: number, fichiers?: number}, seuils?: {fichiers?: number}, scripts?: string, nom: string}} ia
  */
 export function verifierPourIA(paquet, ia) {
   const c = [];
@@ -141,6 +141,13 @@ export function verifierPourIA(paquet, ia) {
   }
   if (lim.fichiers && fichiers > lim.fichiers) {
     c.push(constat("bloquant", "nombre-fichiers", `${ia.nom} : ${fichiers} fichiers pour ${lim.fichiers} au plus.`));
+  }
+  // Seuil constaté mais non publié par l'IA : on avertit, le ZIP complet
+  // reste téléchargeable, avec une version réduite en secours.
+  const seuil = ia.seuils?.fichiers;
+  if (seuil && fichiers > seuil) {
+    c.push(constat("attention", "fichiers-nombreux",
+      `${fichiers} fichiers : ${ia.nom} ne publie pas de limite, mais Join Médicis a relevé un refus au-delà de ${seuil} fichiers (octobre 2026). Le ZIP complet est proposé ; si ${ia.nom} le refuse, prends la version réduite.`));
   }
   if (ia.scripts === "sans-internet" && paquet.scriptsReseau > 0) {
     c.push(constat("attention", "scripts-reseau",

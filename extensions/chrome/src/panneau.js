@@ -6,7 +6,7 @@
 import { lireAdresse, creerGitHub } from "./lib/github.js";
 import { decouvrir, selectionner } from "./lib/decouvrir.js";
 import { lireFrontmatter } from "./lib/frontmatter.js";
-import { preparer, zipPourIA } from "./lib/paquet.js";
+import { preparer, zipPourIA, fichiersPourIA } from "./lib/paquet.js";
 import { promptRelecture } from "./lib/relecture.js";
 import { estTexte } from "./lib/formats.js";
 import { verifierPourIA } from "./lib/valider.js";
@@ -436,8 +436,21 @@ function choisirIA(id) {
   $("controles-ia").replaceChildren(...constats.map((c) => el("p", { classe: `constat ${c.niveau}`, texte: insecables(c.message) })));
   session.bloqueIA = constats.some((c) => c.niveau === "bloquant");
   $("telecharger").textContent = `Télécharger et ouvrir ${ia.nom}`;
+  afficherSecours(r, ia, constats);
   majBouton();
   $("etapes").hidden = true;
+}
+
+/** Version réduite, proposée quand le Skill dépasse le seuil constaté d'une IA. */
+function afficherSecours(r, ia, constats) {
+  const { garde, reduction } = constats.some((c) => c.code === "fichiers-nombreux")
+    ? fichiersPourIA(r, ia, { reduit: true }) : { garde: [], reduction: null };
+  const utile = Boolean(reduction?.suffit && reduction.parDossier.length);
+  $("secours").hidden = !utile;
+  if (!utile) return;
+  const detail = reduction.parDossier.slice(0, 3).map((d) => `${d.dossier} (${d.fichiers})`).join(", ");
+  $("texte-secours").textContent = insecables(`Si ${ia.nom} refuse le ZIP complet : version réduite à ${garde.length} fichiers, sans ${detail}${reduction.parDossier.length > 3 ? "…" : ""}. Les textes et scripts restent ; la partie du Skill qui se sert de ces fichiers ne marchera pas.`);
+  $("telecharger-reduit").textContent = `Télécharger la version réduite (${garde.length} fichiers)`;
 }
 
 function ouvrirIA(ia) {
@@ -448,15 +461,18 @@ function ouvrirIA(ia) {
 function majBouton() {
   const r = session.resultat;
   const confianceRequise = r?.verdict === "à éviter";
-  $("telecharger").disabled = !r?.zip || session.bloqueIA || (confianceRequise && !$("case-confiance").checked);
+  const interdit = !r?.zip || session.bloqueIA || (confianceRequise && !$("case-confiance").checked);
+  $("telecharger").disabled = interdit;
+  $("telecharger-reduit").disabled = interdit;
 }
 
-async function telecharger() {
+async function telecharger(reduit = false) {
   const r = session.resultat;
   const ia = session.ia;
   if (!r?.zip || !ia) return;
-  // Gemini refuse certains types de fichiers : ZIP filtré pour lui.
-  const { zip, empreinte } = await zipPourIA(r, ia);
+  // Gemini refuse certains types de fichiers : ZIP filtré pour lui ;
+  // version réduite à la demande, sous le seuil constaté de l'IA.
+  const { zip, empreinte } = await zipPourIA(r, ia, { reduit });
   const url = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
   const a = el("a", { href: url, download: `${r.nom}.zip` });
   document.body.append(a);
@@ -493,7 +509,8 @@ function brancher() {
   $("reessayer").addEventListener("click", () => charger(true));
   $("retour").addEventListener("click", () => afficherListe(session.affiches.length ? session.affiches : session.skills, session.horsDossier));
   $("case-confiance").addEventListener("change", majBouton);
-  $("telecharger").addEventListener("click", telecharger);
+  $("telecharger").addEventListener("click", () => telecharger(false));
+  $("telecharger-reduit").addEventListener("click", () => telecharger(true));
   $("ouvrir-ia").addEventListener("click", () => { if (session.ia) ouvrirIA(session.ia); });
   $("relire").addEventListener("click", async () => {
     const r = session.resultat;

@@ -105,7 +105,7 @@ mon IA »).
 
 | IA | Ce qu'elle importe | Limites contrôlées | Scripts |
 |---|---|---|---|
-| Claude | ZIP dont le dossier porte le nom du Skill | 200 fichiers au plus (observation Join Médicis, la page d'aide ne donne pas de chiffre) | exécutés, si l'exécution de code est activée |
+| Claude | ZIP dont le dossier porte le nom du Skill | aucune publiée ; au-delà de 200 fichiers (refus relevé par Join Médicis en octobre 2026), avertissement et version réduite en secours | exécutés, si l'exécution de code est activée |
 | ChatGPT | ZIP ou dossier | aucune publiée | exécutés ; scan d'OpenAI à l'import |
 | Gemini | `SKILL.md`, dossier ou ZIP, sur le web | 100 Mo | exécutés sans accès à Internet : l'extension signale les scripts qui en ont besoin |
 | Mistral (Vibe) | ZIP par « Importer » ; sinon `SKILL.md` collé dans « Nouveau skill » | aucune publiée | exécution non documentée |
@@ -177,12 +177,19 @@ lues le 18 décembre 2026.
 - Pensée pour les dépôts **publics**.
 - Un très gros dépôt peut dépasser ce que GitHub renvoie en une fois : ouvre
   alors directement le dossier du Skill.
-- **Version allégée.** Au-delà de 200 fichiers ou 100 Mo (la limite la plus
-  basse connue des IA), souvent un Skill posé à la racine d'un dépôt de
-  code, l'extension ne garde que le `SKILL.md`, ses dossiers (`scripts/`,
-  `references/`, `assets/`…), la licence et les fichiers qu'il cite ; le reste
-  est listé comme écarté. Au-delà de 600 fichiers ou 150 Mo une fois
-  allégé, le Skill est refusé.
+- **Version allégée.** Au-delà de 200 fichiers ou 100 Mo, souvent un Skill
+  posé à la racine d'un dépôt de code, l'extension ne garde que le
+  `SKILL.md`, ses dossiers (`scripts/`, `references/`, `assets/`…), la
+  licence et les fichiers qu'il cite ; le reste est listé comme écarté. Si
+  tout fait partie du Skill, le dossier est pris en entier. Au-delà de 600
+  fichiers ou 150 Mo une fois allégé, le Skill est refusé.
+- **Gros Skills sur Claude.** Claude ne publie pas de limite de fichiers
+  (aide lue le 19 décembre 2026 : « ZIP file exceeds size limits », sans
+  chiffre). Join Médicis a relevé un refus au-delà de 200 fichiers en
+  octobre 2026 : au-delà, la tuile Claude passe à « ! », le ZIP complet
+  reste téléchargeable, et une version réduite est proposée en secours. Elle
+  retire en entier les dossiers de médias les plus fournis (ex. 262 effets
+  sonores) ; textes et scripts restent.
 - **Gemini** refuse certains types de fichiers (sons, vidéos, archives,
   `.ts`, `.php`… d'après sa page d'aide du 18 décembre 2026) : son ZIP les
   retire, et la tuile Gemini le signale. Gemini ne publie pas de nombre

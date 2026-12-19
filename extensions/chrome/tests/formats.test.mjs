@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filtrerPourIA } from "../src/lib/formats.js";
-import { zipPourIA, preparer } from "../src/lib/paquet.js";
+import { filtrerPourIA, reduire } from "../src/lib/formats.js";
+import { zipPourIA, preparer, fichiersPourIA } from "../src/lib/paquet.js";
+import { lireZip } from "./zip-lecture.mjs";
 import { verifierPourIA } from "../src/lib/valider.js";
 import { decouvrir } from "../src/lib/decouvrir.js";
 import { creerGitHub } from "../src/lib/github.js";
@@ -51,4 +52,54 @@ test("formats : un Skill avec des sons, ZIP propre à Gemini et constat clair", 
   assert.notEqual(z.empreinte, r.empreinte);
   const zc = await zipPourIA(r, claude);
   assert.equal(zc.zip, r.zip);
+});
+
+// --- Claude : seuil constaté (non publié), ZIP complet et version réduite ---
+
+test("reduire : retire en entier les dossiers de fichiers non texte les plus fournis", () => {
+  const liste = [{ chemin: "SKILL.md", taille: 1, texte: true }, { chemin: "references/a.md", taille: 1, texte: true }];
+  for (let i = 0; i < 8; i += 1) liste.push({ chemin: `assets/sfx/s${i}.mp3`, taille: 1, texte: false });
+  for (let i = 0; i < 2; i += 1) liste.push({ chemin: `assets/music/m${i}.mp3`, taille: 1, texte: false });
+  liste.push({ chemin: "assets/logo.png", taille: 1, texte: false });
+  liste.push({ chemin: "assets/sfx/s8.mp3", taille: 1, texte: true }); // son sans octet nul : média par son extension
+  const r = reduire(liste, 6);
+  assert.equal(r.suffit, true);
+  assert.deepEqual(r.parDossier, [{ dossier: "assets/sfx/", fichiers: 9 }]);
+  assert.deepEqual(r.garde.map((x) => x.chemin), ["SKILL.md", "references/a.md", "assets/music/m0.mp3", "assets/music/m1.mp3", "assets/logo.png"]);
+  // Sous le seuil : rien ne change.
+  assert.equal(reduire(liste, 20).ecartes.length, 0);
+  // Trop de texte : la réduction ne suffit pas, elle le dit.
+  const texte = Array.from({ length: 10 }, (_, i) => ({ chemin: `references/r${i}.md`, taille: 1, texte: true }));
+  assert.equal(reduire(texte, 5).suffit, false);
+});
+
+function depotGros() {
+  const fichiers = { "skills/video/SKILL.md": "---\nname: video\ndescription: Vidéos avec effets sonores.\n---\n", "skills/video/references/styles.md": "styles", "skills/video/scripts/rendu.py": "print('ok')\n" };
+  for (let i = 0; i < 205; i += 1) fichiers[`skills/video/assets/sfx/s${i}.ogg`] = OGG;
+  for (let i = 0; i < 3; i += 1) fichiers[`skills/video/assets/music/m${i}.ogg`] = OGG;
+  return fauxGitHub({ owner: "o", repo: "r", brancheParDefaut: "main", branches: { main: "d".repeat(40) }, fichiers });
+}
+
+test("Claude : au-delà de 200 fichiers, avertissement sans blocage, ZIP complet et version réduite", async () => {
+  const { http } = depotGros();
+  const github = creerGitHub({ http });
+  const [skill] = decouvrir((await github.arbre("o", "r", "d".repeat(40))).entrees, "r");
+  const r = await preparer({ github, adresse: { owner: "o", repo: "r" }, sha: "d".repeat(40), skill });
+  assert.equal(r.ok, true);
+  assert.equal(r.paquet.fichiers, 211);
+  assert.equal(r.allegement, null); // tout fait partie du Skill : rien à alléger
+  const constats = verifierPourIA(r.paquet, claude);
+  assert.deepEqual(constats.map((c) => [c.niveau, c.code]), [["attention", "fichiers-nombreux"]]);
+  assert.match(constats[0].message, /211 fichiers : Claude ne publie pas de limite/);
+  // ZIP complet : le même que celui du Skill.
+  assert.equal((await zipPourIA(r, claude)).zip, r.zip);
+  // Version réduite : sans assets/sfx/, le reste intact.
+  const { reduction } = fichiersPourIA(r, claude, { reduit: true });
+  assert.deepEqual(reduction.parDossier, [{ dossier: "assets/sfx/", fichiers: 205 }]);
+  const z = await zipPourIA(r, claude, { reduit: true });
+  assert.equal(z.fichiers, 6);
+  const noms = lireZip(z.zip).map((e) => e.nom).sort();
+  assert.deepEqual(noms, ["video/SKILL.md", "video/assets/music/m0.ogg", "video/assets/music/m1.ogg", "video/assets/music/m2.ogg", "video/references/styles.md", "video/scripts/rendu.py"]);
+  // Les autres IA n'ont pas de seuil : pas de version réduite.
+  assert.equal(fichiersPourIA(r, IA.find((x) => x.id === "chatgpt"), { reduit: true }).reduction, null);
 });
