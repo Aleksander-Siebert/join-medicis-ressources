@@ -17,11 +17,11 @@ jour).
   `_locales/`, `icones/`, `src/`, `LICENSE`, `CREDITS.md`). C'est ce ZIP
   qu'on envoie, pas le dépôt. Il a été chargé dans Chromium et s'ouvre en
   français et en anglais (19 décembre 2026).
-- **Politique de confidentialité** : publiée sur le site (PR du site) à
-  l'adresse
+- **Politique de confidentialité** : sur le site (PR du site), à l'adresse
   https://joinmedicis.com/ressources/outils/extension-chrome/confidentialite,
-  en français et en anglais. Contact et date : {{à compléter}} avant la
-  publication de la page.
+  en français et en anglais, datée du 19 décembre 2026, avec l'adresse de
+  contact publique du site (celle de sa propre politique de
+  confidentialité). Elle doit être en ligne avant l'envoi au Store.
 - **Captures et vignette** : faites, dans `visuels/fr/` et `visuels/en/`
   (voir « Visuels »).
 - **À essayer à la main avant d'envoyer** : un import réel dans chaque IA
@@ -80,8 +80,8 @@ longue et les captures se saisissent par langue dans le tableau de bord
 
 **Site** : https://joinmedicis.com/ressources/outils/extension-chrome
 
-**Assistance** : {{à compléter}} (adresse des issues GitHub du dépôt, ou une
-adresse e-mail de Join Médicis)
+**Assistance** : {{à compléter}} (l'adresse de contact publique du site,
+déjà dans la politique de confidentialité, ou les issues GitHub du dépôt)
 
 ## Fiche en anglais
 
@@ -186,8 +186,11 @@ libellés exacts à relire dans le tableau de bord.
 
 ## Politique de confidentialité
 
-Publiée sur joinmedicis.com, en français et en anglais, par la PR du site
+Sur joinmedicis.com, en français et en anglais, par la PR du site
 (`src/app/ressources/outils/extension-chrome/confidentialite/page.tsx`).
 Adresse à coller dans le tableau de bord :
 https://joinmedicis.com/ressources/outils/extension-chrome/confidentialite.
-Avant de la publier : contact et date de mise à jour {{à compléter}}.
+Elle dit ce que l'extension lit (l'adresse de l'onglet GitHub), contacte
+(GitHub seulement, et la page d'import de l'IA ouverte en onglet), garde
+dans le navigateur (dernière IA, langue, jeton facultatif) et ne fait pas.
+À mettre à jour avec toute permission ou donnée ajoutée.

@@ -1,13 +1,14 @@
 // Visuels du Chrome Web Store, en français et en anglais :
 //   node outils/visuels.mjs   → visuels/<langue>/capture-1.png … capture-5.png (1280 × 800)
 //                               visuels/<langue>/vignette-440x280.png
+//                               visuels/<langue>/panneau-1.png … (panneau seul, pour le site)
 // Le panneau est celui de l'extension, chargée dans Chromium, ouverte sur
 // des dépôts fictifs servis en mémoire (aucun appel réseau, aucune donnée
 // réelle). Les textes autour du panneau sont dans TEXTES ci-dessous.
 // Prérequis : Playwright et Chromium (comme tests/navigateur.mjs).
 
 import { createRequire } from "node:module";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -247,6 +248,8 @@ try {
     scenes.push({ panneau: await prendre(), sombre: true });
 
     for (const [i, s] of scenes.entries()) {
+      // Panneau seul (800 × 1440), pour la page de l'extension sur le site.
+      writeFileSync(join(dossier, `panneau-${i + 1}.png`), Buffer.from(s.panneau.split(",")[1], "base64"));
       const [titre, sousTitre] = t.scenes[i];
       await compo.setContent(pageCapture({ ...s, titre, sousTitre, t, langue }));
       await compo.evaluate(() => document.fonts.ready);
