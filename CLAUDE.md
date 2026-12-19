@@ -134,7 +134,14 @@ sessions par pack, c'est normal.
   référence, partagée avec le scan du site : après un changement, relancer
   `node outils/banc-securite.mjs`, puis côté site
   `scripts/sync-scan-rules.sh ../join-medicis-ressources` et
-  `python3 scripts/scan-skills.py`. Elle pourra partir dans un dépôt à part.
+  `python3 scripts/scan-skills.py`. Elle est en français et en anglais
+  (19 décembre 2026) : tout texte ajouté va dans `src/donnees/textes.js`
+  (mêmes clés dans les deux langues, `tests/textes.test.mjs`), toute étape
+  d'IA dans `ia.js` en `fr` et `en`, toute règle du scan dans `REGLES_EN`.
+  Avant une publication sur le Chrome Web Store : version dans
+  `manifest.json`, `node outils/paquet.mjs` (paquet dans `dist/`), et
+  `node outils/visuels.mjs` si le panneau a changé. Elle pourra partir dans
+  un dépôt à part.
 - **Catalogue** : `CATALOGUE.md` est écrit par `outils/catalogue.py` (packs,
   Skills, agents). Relance-le après chaque ajout, renommage ou suppression ;
   `outils/test_catalogue.py` vérifie qu'il est à jour, que les noms de Skills

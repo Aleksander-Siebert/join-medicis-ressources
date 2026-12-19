@@ -7,17 +7,34 @@ import { scanner, verdict } from "./scanner.js";
 import { valider } from "./valider.js";
 import { creerZip, sha256 } from "./zip.js";
 import { alleger, SEUIL_ALLEGEMENT } from "./allegement.js";
-import { filtrerPourIA, estTexte } from "./formats.js";
+import { filtrerPourIA, reduire, estTexte } from "./formats.js";
 import { trouverRelu, appliquerRelectures } from "./relus.js";
+import { t } from "./langue.js";
+import { paquetsInstalles } from "./paquets.js";
 
 // Jamais dans un paquet : métadonnées de dépôt et manifeste de plugin
 // (claude.ai refuse le manifeste de plugin).
 const EXCLUS = [/(^|\/)\.git\//, /(^|\/)\.github\//, /(^|\/)\.claude-plugin\//, /(^|\/)\.DS_Store$/, /(^|\/)__pycache__\//];
 export const PLAFOND = { fichiers: 600, octets: 150 * 1024 * 1024 };
+const TELECHARGEMENTS_SIMULTANES = 6;
 
-/** ZIP pour une IA : celui du Skill entier, ou sa version filtrée. */
-export async function zipPourIA(resultat, ia) {
+/**
+ * Fichiers du ZIP pour une IA : le Skill entier, moins les types qu'elle
+ * refuse ; au-delà de son nombre maximal de fichiers, version réduite si
+ * l'IA le prévoit (`reduire` dans src/donnees/ia.js) et si elle suffit.
+ */
+export function fichiersPourIA(resultat, ia) {
   const { garde, ecartes } = filtrerPourIA(resultat.paquet.liste, ia);
+  const max = ia.limites?.fichiers;
+  if (!ia.reduire || !max || garde.length <= max) return { garde, ecartes, reduction: null };
+  const reduction = reduire(garde, max);
+  if (!reduction.suffit) return { garde, ecartes, reduction: null };
+  return { garde: reduction.garde, ecartes: [...ecartes, ...reduction.ecartes], reduction };
+}
+
+/** ZIP pour une IA : celui du Skill entier, ou sa version filtrée ou réduite. */
+export async function zipPourIA(resultat, ia) {
+  const { garde, ecartes } = fichiersPourIA(resultat, ia);
   if (!ecartes.length) return { zip: resultat.zip, empreinte: resultat.empreinte, fichiers: garde.length };
   const gardes = new Set(garde.map((x) => x.chemin));
   const contenu = resultat.entrees.filter((e) => gardes.has(e.chemin)).map((e) => ({ chemin: `${resultat.nom}/${e.chemin}`, octets: e.octets }));
@@ -50,28 +67,38 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     const relatifs = aPrendre.map((f) => ({ path: f.path.slice(prefixe.length), size: f.size, complet: f.path }));
     const { garde, parDossier } = alleger(relatifs, new TextDecoder().decode(skillMdLu));
     if (!garde.some((f) => f.complet === entree?.path)) garde.unshift({ path: "SKILL.md", size: entree?.size || 0, complet: skill.skillMd });
-    allegement = { avant: aPrendre.length, octetsAvant: octetsDe(aPrendre), apres: garde.length, parDossier };
-    ecartes += aPrendre.length - garde.length;
-    aPrendre = garde.map((f) => ({ path: f.complet, size: f.size }));
+    // Tout fait partie du Skill (ex. 260 effets sonores dans assets/) : rien
+    // à alléger, le dossier est pris en entier.
+    if (garde.length < aPrendre.length) {
+      allegement = { avant: aPrendre.length, octetsAvant: octetsDe(aPrendre), apres: garde.length, parDossier };
+      ecartes += aPrendre.length - garde.length;
+      aPrendre = garde.map((f) => ({ path: f.complet, size: f.size }));
+    }
   }
   const octetsPrevus = octetsDe(aPrendre);
   if (aPrendre.length > PLAFOND.fichiers || octetsPrevus > PLAFOND.octets) {
     return {
       ok: false,
-      raison: allegement
-        ? `Même en ne gardant que le SKILL.md, ses dossiers et les fichiers qu'il cite, ce Skill compte ${aPrendre.length} fichiers (${mo(octetsPrevus)} Mo) : trop pour l'importer dans une IA.`
-        : `Ce dossier compte ${aPrendre.length} fichiers (${mo(octetsPrevus)} Mo) : trop pour un Skill. Ouvre le dossier du Skill lui-même.`,
+      raison: t(allegement ? "paquet.tropGrosAllege" : "paquet.tropGros", aPrendre.length, mo(octetsPrevus)),
     };
   }
 
-  const fichiers = [];
+  // Téléchargement par quelques requêtes en parallèle, dans l'ordre d'origine.
+  const fichiers = new Array(aPrendre.length);
   let fait = 0;
-  for (const f of aPrendre) {
-    const octets = f.path === skill.skillMd && skillMdLu ? skillMdLu : await github.fichier(adresse.owner, adresse.repo, sha, f.path);
-    fichiers.push({ chemin: f.path.slice(prefixe.length), octets });
-    fait += 1;
-    progression(fait, aPrendre.length);
-  }
+  let suivant = 0;
+  const telecharger = async () => {
+    while (suivant < aPrendre.length) {
+      const i = suivant;
+      suivant += 1;
+      const f = aPrendre[i];
+      const octets = f.path === skill.skillMd && skillMdLu ? skillMdLu : await github.fichier(adresse.owner, adresse.repo, sha, f.path);
+      fichiers[i] = { chemin: f.path.slice(prefixe.length), octets };
+      fait += 1;
+      progression(fait, aPrendre.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(TELECHARGEMENTS_SIMULTANES, aPrendre.length) }, telecharger));
 
   const skillMd = fichiers.find((f) => f.chemin.toLowerCase() === "skill.md");
   const texteSkill = new TextDecoder().decode(skillMd.octets);
@@ -87,9 +114,11 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     routeur: skill.routeur,
   });
   const scan = scanner(fichiers);
-  // Skill de la bibliothèque Join Médicis : les passages déjà relus sont marqués.
+  // Skill de la bibliothèque Join Médicis, dans la version relue : les
+  // passages déjà relus sont marqués. Un Skill externe modifié depuis sa
+  // relecture garde toutes ses alertes.
   const relu = trouverRelu({ owner: adresse.owner, repo: adresse.repo, dossier: skill.dossier, sha });
-  const relus = relu ? appliquerRelectures(scan, skill.dossier) : 0;
+  const relus = relu?.versionRelue ? appliquerRelectures(scan, skill.dossier) : 0;
 
   let zip = null;
   let empreinte = null;
@@ -121,6 +150,7 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     empreinte,
     texteSkill: texteFinal,
     entrees,
+    paquets: paquetsInstalles(entrees.filter((e) => estTexte(e.octets)).map((e) => ({ chemin: e.chemin, texte: new TextDecoder().decode(e.octets) }))),
     paquet: {
       octets: zip ? zip.length : 0,
       fichiers: fichiers.length,

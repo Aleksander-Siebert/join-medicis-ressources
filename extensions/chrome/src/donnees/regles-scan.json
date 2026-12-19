@@ -1,5 +1,5 @@
 {
- "version": "2026-12-18",
+ "version": "2026-12-19",
  "source": "Join Médicis, extensions/chrome/src/donnees/regles-scan.json du dépôt join-medicis-ressources (copié par le site joinmedicis.com).",
  "familles": {
   "injection": "Consignes suspectes",
@@ -438,6 +438,57 @@
    "niveau": "lire",
    "portee": "scripts",
    "motif": "\\b(requests\\.(get|post|put|patch|delete|head|request|Session)|urllib\\.request|urlopen\\(|http\\.client|httpx\\.|aiohttp|socket\\.socket|fetch\\(|axios|XMLHttpRequest|Invoke-WebRequest|Invoke-RestMethod|Net\\.WebClient|DownloadString|new\\s+WebSocket)|(^|[\\s;|&(])(curl|wget|iwr|irm|nc|ncat)\\s"
+  },
+  {
+   "id": "telechargement-execute",
+   "famille": "dangereux",
+   "libelle": "télécharge un fichier puis le rend exécutable ou le lance",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\b(?:curl|wget|Invoke-WebRequest|iwr|Start-BitsTransfer|urlretrieve|DownloadFile)\\b(?:[^\\n]*\\n){0,10}?[^\\n]*?(?:\\bchmod\\s+(?:-\\w+\\s+)*(?:[ugoa]*\\+[rw]*x|[0-7]*[1357][0-7]{0,2}\\b)|\\bos\\.chmod\\s*\\([^\\n]*,\\s*0o?[0-7]*[1357][0-7]{0,2}\\b|\\bStart-Process\\b|\\bUnblock-File\\b)",
+   "multiligne": true
+  },
+  {
+   "id": "lien-programme",
+   "famille": "commandes",
+   "libelle": "lien vers un programme à télécharger",
+   "niveau": "lire",
+   "portee": "tout",
+   "insensible": true,
+   "motif": "https?://(?!(?:[\\w-]+\\.)*(?:github\\.com|githubusercontent\\.com)/)[^\\s/\\\"'<>)\\]]+/[^\\s\\\"'<>)\\]]*?\\.(?:exe|msi|dmg|pkg|deb|rpm|appimage|apk|jar|scr|bin|run)(?=$|[\\s\\\"'<>)\\]?#])"
+  },
+  {
+   "id": "lien-script-installation",
+   "famille": "commandes",
+   "libelle": "lien vers un script d'installation",
+   "niveau": "lire",
+   "portee": "scripts",
+   "insensible": true,
+   "motif": "https?://(?!(?:[\\w-]+\\.)*(?:github\\.com|githubusercontent\\.com)/)[^\\s/\\\"'<>)\\]]+/[^\\s\\\"'<>)\\]]*?\\.(?:sh|ps1|bat|cmd)(?=$|[\\s\\\"'<>)\\]?#])"
+  },
+  {
+   "id": "chaine-echappee",
+   "famille": "dangereux",
+   "libelle": "texte caché en codes d'échappement (\\x, \\u, octal)",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "(?:\\\\x[0-9a-fA-F]{2}){8,}|(?:\\\\u[0-9a-fA-F]{4}){10,}|(?:\\\\[0-7]{3}){8,}"
+  },
+  {
+   "id": "texte-assemble",
+   "famille": "dangereux",
+   "libelle": "texte reconstruit morceau par morceau",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "String\\.fromCharCode\\s*\\(\\s*\\d+(?:\\s*,\\s*\\d+){5,}|(?:\\bchr\\s*\\(\\s*\\d+\\s*\\)\\s*\\+\\s*){4,}|(?:[\\\"'][\\w./-]{1,3}[\\\"']\\s*\\+\\s*){4,}[\\\"'][\\w./-]{1,3}[\\\"']"
+  },
+  {
+   "id": "decode-execute",
+   "famille": "dangereux",
+   "libelle": "code décodé (hexadécimal, compression) puis exécuté",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\b(?:exec|eval|system|popen|Function)\\s*\\([^\\n]*\\b(?:fromhex|unhexlify|codecs\\.decode|zlib\\.decompress|bz2\\.decompress|lzma\\.decompress|marshal\\.loads)\\b|\\b(?:fromhex|unhexlify|codecs\\.decode|zlib\\.decompress|bz2\\.decompress|lzma\\.decompress|marshal\\.loads)\\s*\\([^\\n]*\\)[^\\n]*\\b(?:exec|eval)\\s*\\("
   }
  ],
  "portees": {
