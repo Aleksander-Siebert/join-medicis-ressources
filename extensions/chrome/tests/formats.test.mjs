@@ -103,3 +103,35 @@ test("Claude : au-delà de 200 fichiers, avertissement sans blocage, ZIP complet
   // Les autres IA n'ont pas de seuil : pas de version réduite.
   assert.equal(fichiersPourIA(r, IA.find((x) => x.id === "chatgpt"), { reduit: true }).reduction, null);
 });
+
+test("Claude : sans version réduite possible, le message ne la propose pas", () => {
+  const textes = Array.from({ length: 250 }, (_, i) => ({ chemin: i ? `references/r${i}.md` : "SKILL.md", taille: 1, texte: true }));
+  const [c] = verifierPourIA({ octets: 1, fichiers: 250, scripts: 0, scriptsReseau: 0, liste: textes }, claude);
+  assert.equal(c.code, "fichiers-nombreux");
+  assert.match(c.message, /aucune version réduite n'est possible/);
+  assert.doesNotMatch(c.message, /prends la version réduite/);
+  // Sans liste de fichiers, rien ne permet de promettre une version réduite.
+  assert.match(verifierPourIA({ octets: 1, fichiers: 250, scripts: 0, scriptsReseau: 0 }, claude)[0].message, /aucune version réduite/);
+});
+
+test("téléchargement : plusieurs fichiers à la fois, ordre d'origine gardé", async () => {
+  const { http } = depotGros();
+  let enCours = 0;
+  let pic = 0;
+  const lent = async (url) => {
+    if (!url.includes("raw.githubusercontent.com")) return http(url);
+    enCours += 1;
+    pic = Math.max(pic, enCours);
+    await new Promise((r) => setTimeout(r, 2));
+    enCours -= 1;
+    return http(url);
+  };
+  const github = creerGitHub({ http: lent });
+  const [skill] = decouvrir((await github.arbre("o", "r", "d".repeat(40))).entrees, "r");
+  const vus = [];
+  const r = await preparer({ github, adresse: { owner: "o", repo: "r" }, sha: "d".repeat(40), skill, progression: (fait) => vus.push(fait) });
+  assert.ok(pic > 1 && pic <= 6, `pic de ${pic} requêtes simultanées`);
+  assert.deepEqual(vus, Array.from({ length: 211 }, (_, i) => i + 1));
+  const attendus = skill.fichiers.map((f) => f.path.slice("skills/video/".length)).sort((a, b) => (a === "SKILL.md" ? -1 : b === "SKILL.md" ? 1 : a.localeCompare(b)));
+  assert.deepEqual(r.entrees.map((e) => e.chemin), attendus);
+});

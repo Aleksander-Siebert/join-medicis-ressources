@@ -314,3 +314,11 @@ test("pluriels : 0 et 1 au singulier en français, pluriel irrégulier possible"
   assert.equal(t("liste.tests", 2), "2 copies de test ignorées.");
   assert.equal(t("liste.tests", 1), "1 copie de test ignorée.");
 });
+
+test("GitHub : jeton refusé (401), message qui le nomme", async () => {
+  const http = async () => new Response("{}", { status: 401 });
+  const avec = creerGitHub({ http, jeton: "github_pat_expire" });
+  await assert.rejects(avec.resoudre(lireAdresse("https://github.com/o/r")), /refuse ton jeton/);
+  const sans = creerGitHub({ http });
+  await assert.rejects(sans.resoudre(lireAdresse("https://github.com/o/r")), /code 401/);
+});

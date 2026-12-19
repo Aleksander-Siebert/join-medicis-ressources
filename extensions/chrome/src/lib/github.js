@@ -48,6 +48,7 @@ export function creerGitHub({ http = globalThis.fetch.bind(globalThis), jeton = 
     if (jeton) entetes.Authorization = `Bearer ${jeton}`;
     const rep = await http(`${API}${chemin}`, { headers: entetes });
     if (rep.status === 404) return null;
+    if (rep.status === 401 && jeton) throw new ErreurGitHub(t("gh.jeton"), 401);
     if (rep.status === 403 || rep.status === 429) {
       const reste = rep.headers.get("x-ratelimit-remaining");
       if (reste === "0") {

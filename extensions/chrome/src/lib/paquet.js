@@ -15,6 +15,7 @@ import { t } from "./langue.js";
 // (claude.ai refuse le manifeste de plugin).
 const EXCLUS = [/(^|\/)\.git\//, /(^|\/)\.github\//, /(^|\/)\.claude-plugin\//, /(^|\/)\.DS_Store$/, /(^|\/)__pycache__\//];
 export const PLAFOND = { fichiers: 600, octets: 150 * 1024 * 1024 };
+const TELECHARGEMENTS_SIMULTANES = 6;
 
 /**
  * Fichiers du ZIP pour une IA : le Skill entier, moins les types qu'elle
@@ -80,14 +81,22 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     };
   }
 
-  const fichiers = [];
+  // Téléchargement par quelques requêtes en parallèle, dans l'ordre d'origine.
+  const fichiers = new Array(aPrendre.length);
   let fait = 0;
-  for (const f of aPrendre) {
-    const octets = f.path === skill.skillMd && skillMdLu ? skillMdLu : await github.fichier(adresse.owner, adresse.repo, sha, f.path);
-    fichiers.push({ chemin: f.path.slice(prefixe.length), octets });
-    fait += 1;
-    progression(fait, aPrendre.length);
-  }
+  let suivant = 0;
+  const telecharger = async () => {
+    while (suivant < aPrendre.length) {
+      const i = suivant;
+      suivant += 1;
+      const f = aPrendre[i];
+      const octets = f.path === skill.skillMd && skillMdLu ? skillMdLu : await github.fichier(adresse.owner, adresse.repo, sha, f.path);
+      fichiers[i] = { chemin: f.path.slice(prefixe.length), octets };
+      fait += 1;
+      progression(fait, aPrendre.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(TELECHARGEMENTS_SIMULTANES, aPrendre.length) }, telecharger));
 
   const skillMd = fichiers.find((f) => f.chemin.toLowerCase() === "skill.md");
   const texteSkill = new TextDecoder().decode(skillMd.octets);
@@ -103,9 +112,11 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     routeur: skill.routeur,
   });
   const scan = scanner(fichiers);
-  // Skill de la bibliothèque Join Médicis : les passages déjà relus sont marqués.
+  // Skill de la bibliothèque Join Médicis, dans la version relue : les
+  // passages déjà relus sont marqués. Un Skill externe modifié depuis sa
+  // relecture garde toutes ses alertes.
   const relu = trouverRelu({ owner: adresse.owner, repo: adresse.repo, dossier: skill.dossier, sha });
-  const relus = relu ? appliquerRelectures(scan, skill.dossier) : 0;
+  const relus = relu?.versionRelue ? appliquerRelectures(scan, skill.dossier) : 0;
 
   let zip = null;
   let empreinte = null;

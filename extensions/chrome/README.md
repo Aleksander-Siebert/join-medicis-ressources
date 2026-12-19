@@ -97,9 +97,11 @@ mon IA »).
   audit GEO qui cite une consigne cachée en exemple, et last30days, qui lit
   les cookies du navigateur pour se connecter à X et Reddit. Les deux sont
   relus et expliqués.
-- **Les passages relus.** Pour un Skill de la bibliothèque Join Médicis, les
-  alertes relues sur le site (même fichier, même ligne, même règle) sont
-  marquées avec leur raison et ne comptent plus dans le verdict.
+- **Les passages relus.** Pour un Skill de la bibliothèque Join Médicis,
+  dans la version relue (un Skill externe au commit relu), les alertes
+  relues sur le site (même fichier, même ligne, même règle) sont marquées
+  avec leur raison et ne comptent plus dans le verdict. Un Skill externe
+  modifié depuis sa relecture garde toutes ses alertes.
 - **La relecture par IA.** Le bouton « Faire relire par mon IA » copie un
   prompt d'audit et les fichiers texte du Skill, à coller dans l'IA de ton
   choix. Le Skill y est encadré par des balises tirées au hasard et présenté
@@ -234,7 +236,7 @@ politique de confidentialité : [`STORE_LISTING.md`](STORE_LISTING.md).
 
 ```
 cd extensions/chrome
-npm test                    # 142 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
+npm test                    # 146 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
 node tests/navigateur.mjs   # 25 étapes dans Chromium (Playwright requis)
 node outils/banc-securite.mjs   # rejoue le banc d'essai, écrit tests/securite/RESULTATS.md
 ```

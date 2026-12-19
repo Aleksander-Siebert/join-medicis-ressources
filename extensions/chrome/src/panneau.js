@@ -55,15 +55,16 @@ function insecables(texte) {
   return texte.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»").replace(/ ([:;!?])/g, "\u00a0$1");
 }
 
-function dateLongue(iso) {
+// Une date seule (« 2026-12-19 ») est lue en UTC par JavaScript : on
+// l'affiche en UTC pour ne pas reculer d'un jour à l'ouest de Greenwich.
+// Un horodatage complet (date d'un commit) reste à l'heure locale.
+function dateTexte(iso, mois) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString(regional(), { day: "numeric", month: "long", year: "numeric" });
+  const jourSeul = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+  return new Date(iso).toLocaleDateString(regional(), { day: "numeric", month: mois, year: "numeric", ...(jourSeul ? { timeZone: "UTC" } : {}) });
 }
-
-function dateCourte(iso) {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString(regional(), { day: "numeric", month: "short", year: "numeric" });
-}
+const dateLongue = (iso) => dateTexte(iso, "long");
+const dateCourte = (iso) => dateTexte(iso, "short");
 
 const compact = (n) => new Intl.NumberFormat(regional(), { notation: "compact", maximumFractionDigits: 1 }).format(n);
 

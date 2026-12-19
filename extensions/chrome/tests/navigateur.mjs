@@ -115,6 +115,9 @@ const contexte = await chromium.launchPersistentContext(dossierProfil, {
   channel: "chromium",
   headless: true,
   locale: process.env.LANGUE === "en" ? "en-US" : "fr-FR",
+  // Fuseau à l'ouest de Greenwich : une date seule (« 2026-12-19 ») ne doit
+  // pas reculer d'un jour.
+  timezoneId: "America/Los_Angeles",
   viewport: { width: 400, height: 900 },
   deviceScaleFactor: process.env.ECHELLE ? Number(process.env.ECHELLE) : 1,
   acceptDownloads: true,

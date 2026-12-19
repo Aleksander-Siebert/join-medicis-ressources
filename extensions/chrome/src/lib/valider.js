@@ -3,7 +3,7 @@
 // officielles (dates dans src/donnees/ia.js).
 
 import { t } from "./langue.js";
-import { filtrerPourIA } from "./formats.js";
+import { filtrerPourIA, reduire } from "./formats.js";
 
 const NOM_VALIDE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -114,8 +114,10 @@ export function verifierPourIA(paquet, ia) {
   const lim = ia.limites || {};
   let fichiers = paquet.fichiers;
   let octets = paquet.octets;
+  let liste = paquet.liste || null;
   if (ia.formats && paquet.liste) {
     const { garde, ecartes } = filtrerPourIA(paquet.liste, ia);
+    liste = garde;
     if (ecartes.length) {
       const types = new Map();
       for (const x of ecartes) {
@@ -138,7 +140,11 @@ export function verifierPourIA(paquet, ia) {
   // reste téléchargeable, avec une version réduite en secours.
   const seuil = ia.seuils?.fichiers;
   if (seuil && fichiers > seuil) {
-    c.push(constat("attention", "fichiers-nombreux", t("c.fichiersNombreux", ia.nom, fichiers, seuil)));
+    // Même calcul que la version réduite du panneau (paquet.js, fichiersPourIA).
+    const r = liste ? reduire(liste, seuil) : null;
+    const reductionPossible = Boolean(r?.suffit && r.parDossier.length);
+    c.push(constat("attention", "fichiers-nombreux",
+      t(reductionPossible ? "c.fichiersNombreux" : "c.fichiersNombreuxSansReduction", ia.nom, fichiers, seuil)));
   }
   if (ia.scripts === "sans-internet" && paquet.scriptsReseau > 0) {
     c.push(constat("attention", "scripts-reseau", t("c.scriptsReseau", ia.nom, paquet.scriptsReseau)));

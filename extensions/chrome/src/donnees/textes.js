@@ -140,6 +140,7 @@ export const TEXTES = {
     "c.taille": (ia, taille, max) => `${ia} : ${taille} pour ${max} au plus.`,
     "c.nombreFichiers": (ia, n, max) => `${ia} : ${n} fichiers pour ${max} au plus.`,
     "c.fichiersNombreux": (ia, n, seuil) => `${n} fichiers : ${ia} ne publie pas de limite, mais Join Médicis a relevé un refus au-delà de ${seuil} fichiers (octobre 2026). Le ZIP complet est proposé ; si ${ia} le refuse, prends la version réduite.`,
+    "c.fichiersNombreuxSansReduction": (ia, n, seuil) => `${n} fichiers : ${ia} ne publie pas de limite, mais Join Médicis a relevé un refus au-delà de ${seuil} fichiers (octobre 2026). Le ZIP complet est proposé ; aucune version réduite n'est possible, ce Skill est fait surtout de textes et de scripts.`,
     "c.scriptsReseau": (ia, n) => `${ia} n'exécute pas les scripts qui accèdent à Internet : ${fr(n, "script concerné", "scripts concernés")}.`,
     "c.scriptsInconnus": (ia, n) => `${ia} ne documente pas l'exécution des scripts : ${fr(n, "script")} dans le Skill.`,
     "mo": (x) => `${x.toFixed(1).replace(".", ",")} Mo`,
@@ -150,6 +151,7 @@ export const TEXTES = {
 
     // --- GitHub (lib/github.js) ---
     "gh.limite": "GitHub limite les consultations sans compte. Réessaie dans une heure, ou ajoute un jeton GitHub dans les réglages de l'extension.",
+    "gh.jeton": "GitHub refuse ton jeton (expiré ou invalide). Remplace-le, ou vide le champ dans « Réglages » pour continuer sans jeton.",
     "gh.refus": (code) => `GitHub a refusé la demande (code ${code}).`,
     "gh.panne": (code) => `GitHub ne répond pas correctement (code ${code}).`,
     "gh.introuvable": "Dépôt introuvable : il est peut-être privé ou a été renommé.",
@@ -285,6 +287,7 @@ export const TEXTES = {
     "c.taille": (ia, taille, max) => `${ia}: ${taille} for ${max} at most.`,
     "c.nombreFichiers": (ia, n, max) => `${ia}: ${n} files for ${max} at most.`,
     "c.fichiersNombreux": (ia, n, seuil) => `${n} files: ${ia} publishes no limit, but Join Médicis saw a rejection above ${seuil} files (October 2026). The full ZIP is offered; if ${ia} rejects it, take the reduced version.`,
+    "c.fichiersNombreuxSansReduction": (ia, n, seuil) => `${n} files: ${ia} publishes no limit, but Join Médicis saw a rejection above ${seuil} files (October 2026). The full ZIP is offered; no reduced version is possible, as this Skill is mostly text and scripts.`,
     "c.scriptsReseau": (ia, n) => `${ia} does not run scripts that access the Internet: ${en(n, "script")} affected.`,
     "c.scriptsInconnus": (ia, n) => `${ia} does not document script execution: ${en(n, "script")} in the Skill.`,
     "mo": (x) => `${x.toFixed(1)} MB`,
@@ -293,6 +296,7 @@ export const TEXTES = {
     "paquet.tropGros": (n, mo) => `This folder has ${n} files (${mo} MB): too many for a Skill. Open the Skill's own folder.`,
 
     "gh.limite": "GitHub limits requests without an account. Try again in an hour, or add a GitHub token in the extension settings.",
+    "gh.jeton": "GitHub rejects your token (expired or invalid). Replace it, or clear the field in “Settings” to continue without a token.",
     "gh.refus": (code) => `GitHub refused the request (code ${code}).`,
     "gh.panne": (code) => `GitHub is not responding properly (code ${code}).`,
     "gh.introuvable": "Repository not found: it may be private or renamed.",
