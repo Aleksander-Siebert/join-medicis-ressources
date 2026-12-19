@@ -107,6 +107,15 @@ ChatGPT, Gemini ou Mistral et te guide jusqu'à l'import. Gratuite, sans
 compte, elle ne contacte que GitHub. Prototype en test, à charger en mode
 développeur.
 
+## Les agents
+
+- **[Agent de veille concurrentielle](plugins/agent-veille/)** · v0.1, en test.
+  - Surveille tes concurrents : actualités, blogs, pages tarifs.
+  - Garde seulement le récent et le jamais envoyé, regroupe les doublons.
+  - Envoie chaque semaine un mail où chaque info renvoie à sa source.
+  - Fonctionne dans Claude (tâche planifiée) ou dans le cloud avec GitHub Actions.
+  - Se configure en 10 minutes avec `CONFIGURE-MOI.md`.
+
 ## Installer
 
 ### Claude Code
