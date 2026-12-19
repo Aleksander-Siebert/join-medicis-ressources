@@ -18,6 +18,11 @@ export const IA = [
     nom: "Claude",
     page: "https://claude.ai/plugins",
     importer: "https://claude.ai/plugins/new/upload",
+    // Relecture par l'IA : nouvelle conversation, prompt pré-rempli par
+    // l'adresse (?q=) quand il est court. Pré-remplissage non documenté par
+    // les éditeurs (le site joinmedicis.com s'en sert pour l'audit GEO) : le
+    // prompt est toujours copié aussi.
+    relecture: { page: "https://claude.ai/new", parametre: "q" },
     guide: {
       fr: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-claude",
       en: "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
@@ -111,6 +116,7 @@ export const IA = [
     nom: "ChatGPT",
     page: "https://chatgpt.com/",
     importer: "https://chatgpt.com/skills",
+    relecture: { page: "https://chatgpt.com/", parametre: "q" },
     guide: {
       fr: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-chatgpt",
       en: "https://help.openai.com/en/articles/20001066",
@@ -149,6 +155,7 @@ export const IA = [
     nom: "Gemini",
     page: "https://gemini.google.com/",
     importer: "https://gemini.google.com/customize/skills",
+    relecture: { page: "https://gemini.google.com/app" }, // pas de pré-remplissage connu
     guide: {
       fr: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-gemini",
       en: "https://support.google.com/gemini/answer/17094296?hl=en",
@@ -202,6 +209,7 @@ export const IA = [
     nom: "Mistral (Vibe)",
     page: "https://chat.mistral.ai/",
     importer: "https://chat.mistral.ai/skills",
+    relecture: { page: "https://chat.mistral.ai/chat", parametre: "q" },
     guide: {
       fr: "https://joinmedicis.com/blog/collections/skills-mcp/installer-utiliser-skill-mistral",
       en: "https://docs.mistral.ai/getting-started/quickstarts/vibe-work/create-first-skill",

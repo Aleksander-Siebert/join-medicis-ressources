@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { promptRelecture, LIMITES } from "../src/lib/relecture.js";
+import { promptRelecture, LIMITES, adresseRelecture } from "../src/lib/relecture.js";
 
 const base = { nom: "demo", description: "Résume un brief.", source: "o/r/skills/demo", commit: "a".repeat(40), total: 3, constats: [] };
 
@@ -39,4 +39,16 @@ test("relecture : jeton aléatoire différent à chaque appel", () => {
   const a = promptRelecture({ ...base, textes: [] });
   const b = promptRelecture({ ...base, textes: [] });
   assert.notEqual(a.match(/<<<SKILL-(\w+)>>>/)[1], b.match(/<<<SKILL-(\w+)>>>/)[1]);
+});
+
+test("relecture : prompt dans l'adresse s'il est court, sinon page de conversation", () => {
+  const claude = { page: "https://claude.ai/new", parametre: "q" };
+  const court = adresseRelecture(claude, "Relis ce Skill : « démo ».");
+  assert.equal(court.prerempli, true);
+  assert.equal(court.url, `https://claude.ai/new?q=${encodeURIComponent("Relis ce Skill : « démo ».")}`);
+  const long = adresseRelecture(claude, "é".repeat(5000));
+  assert.deepEqual(long, { url: "https://claude.ai/new", prerempli: false });
+  assert.ok(`https://claude.ai/new?q=${encodeURIComponent("é".repeat(1000))}`.length <= LIMITES.adresse);
+  // Sans paramètre connu (Gemini) : jamais pré-rempli.
+  assert.deepEqual(adresseRelecture({ page: "https://gemini.google.com/app" }, "court"), { url: "https://gemini.google.com/app", prerempli: false });
 });

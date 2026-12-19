@@ -8,7 +8,7 @@ import { decouvrir, selectionner } from "./lib/decouvrir.js";
 import { lireFrontmatter } from "./lib/frontmatter.js";
 import { preparer, zipPourIA } from "./lib/paquet.js";
 import { commande, demande, nomFichier, systeme } from "./lib/claude-code.js";
-import { promptRelecture } from "./lib/relecture.js";
+import { promptRelecture, adresseRelecture } from "./lib/relecture.js";
 import { estTexte } from "./lib/formats.js";
 import { verifierPourIA } from "./lib/valider.js";
 import { grouper, meilleur, libelleOutil } from "./lib/versions.js";
@@ -525,6 +525,31 @@ function afficherEtapes(ia) {
   $("etapes").hidden = false;
 }
 
+// --- Relecture par une IA -----------------------------------------------------
+
+function promptDuSkill() {
+  const r = session.resultat;
+  const { adresse, resolution, skill } = session;
+  const lecteur = new TextDecoder();
+  const textes = r.entrees.filter((e) => estTexte(e.octets)).map((e) => ({ chemin: e.chemin, texte: lecteur.decode(e.octets) }));
+  const constats = Object.values(r.scan.constats).flat().filter((c) => !c.relu).slice(0, 20).map((c) => `${c.ou}${langue() === "fr" ? " : " : ": "}${libelleRegle(c)}`);
+  return promptRelecture({
+    nom: r.nom, description: r.description, commit: resolution.sha, textes, total: r.entrees.length, constats,
+    source: `github.com/${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}`,
+  });
+}
+
+async function faireRelire(ia) {
+  if (!session.resultat) return;
+  const texte = promptDuSkill();
+  let copie = true;
+  try { await navigator.clipboard.writeText(texte); } catch { copie = false; }
+  const { url, prerempli } = adresseRelecture(ia.relecture, texte);
+  try { chrome.tabs.create({ url, active: true }); } catch { window.open(url, "_blank", "noopener"); }
+  const nom = ia.nom.replace(/\s*\(.*\)$/, "");
+  $("relire-ok").textContent = insecables(prerempli ? t("relire.prerempli", nom) : copie ? t("relire.coller", nom) : t("relire.impossible"));
+}
+
 // --- Événements -------------------------------------------------------------
 
 function brancher() {
@@ -562,24 +587,11 @@ function brancher() {
     }));
   });
   $("ouvrir-ia").addEventListener("click", () => { if (session.ia) ouvrirIA(session.ia); });
-  $("relire").addEventListener("click", async () => {
-    const r = session.resultat;
-    if (!r) return;
-    const { adresse, resolution, skill } = session;
-    const lecteur = new TextDecoder();
-    const textes = r.entrees.filter((e) => estTexte(e.octets)).map((e) => ({ chemin: e.chemin, texte: lecteur.decode(e.octets) }));
-    const constats = Object.values(r.scan.constats).flat().filter((c) => !c.relu).slice(0, 20).map((c) => `${c.ou}${langue() === "fr" ? " : " : ": "}${libelleRegle(c)}`);
-    const texte = promptRelecture({
-      nom: r.nom, description: r.description, commit: resolution.sha, textes, total: r.entrees.length, constats,
-      source: `github.com/${adresse.owner}/${adresse.repo}${skill.dossier ? `/${skill.dossier}` : ""}`,
-    });
-    try {
-      await navigator.clipboard.writeText(texte);
-      $("relire-ok").textContent = insecables(t("relire.copie"));
-    } catch {
-      $("relire-ok").textContent = insecables(t("relire.impossible"));
-    }
-  });
+  // Relecture : un bouton par IA. Le prompt est copié, puis la nouvelle
+  // conversation s'ouvre, pré-remplie quand il est assez court.
+  $("boutons-relire").replaceChildren(...IA.filter((ia) => ia.relecture).map((ia) => el("button", {
+    type: "button", "data-ia": ia.id, onclick: () => faireRelire(ia),
+  }, logoIA(ia), el("span", { texte: ia.nom.replace(/\s*\(.*\)$/, "") }))));
   $("copier-skill").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(session.resultat?.texteSkill || "");
