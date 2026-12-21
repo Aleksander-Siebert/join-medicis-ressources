@@ -55,6 +55,11 @@ export const TEXTES = {
     "reglages.jetonAide": "Utile seulement si GitHub limite les consultations. Crée un jeton « fine-grained » sans aucune permission : il suffit pour lire les dépôts publics. Il reste dans ce navigateur.",
     "reglages.enregistrer": "Enregistrer",
     "reglages.enregistre": "Enregistré.",
+    "reglages.retours": "Signaler un problème ou proposer une idée",
+    "reglages.contact": "nous écrire",
+    "reglages.raccourci": "Raccourci pour ouvrir le panneau :",
+    "reglages.raccourciAide": "(Option sur Mac, modifiable dans chrome://extensions/shortcuts)",
+    "touche.maj": "Maj",
     "pied.guide": "Comment installer un Skill sur ton IA",
 
     // --- Chargement et liste ---
@@ -220,6 +225,11 @@ export const TEXTES = {
     "reglages.jetonAide": "Only needed if GitHub rate-limits you. Create a fine-grained token with no permissions: it is enough to read public repositories. It stays in this browser.",
     "reglages.enregistrer": "Save",
     "reglages.enregistre": "Saved.",
+    "reglages.retours": "Report a problem or suggest an idea",
+    "reglages.contact": "write to us",
+    "reglages.raccourci": "Shortcut to open the panel:",
+    "reglages.raccourciAide": "(Option on Mac, can be changed in chrome://extensions/shortcuts)",
+    "touche.maj": "Shift",
     "pied.guide": "How to install a Skill in your AI (guide in French)",
 
     "chargement.lecture": (depot) => `Reading ${depot}…`,

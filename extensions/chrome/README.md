@@ -63,7 +63,11 @@ développeur. Page de présentation :
 Aux couleurs et aux polices du site joinmedicis.com (crème, encre, vert
 forêt ; titres en IM Fell English, incluse dans l'extension), en clair ou
 en sombre : interrupteur dans les réglages, derrière le rouage en bas à
-droite, avec la langue et le jeton GitHub. Un rapport tient sur un écran :
+droite, avec la langue, le jeton GitHub et le lien « Signaler un problème
+ou proposer une idée » (issues du dépôt de l'extension). Le panneau s'ouvre
+au clic sur l'icône ou par le raccourci Alt+Maj+S (Option+Maj+S sur Mac,
+modifiable dans `chrome://extensions/shortcuts`). À la première
+installation, la page de présentation de joinmedicis.com s'ouvre une fois. Un rapport tient sur un écran :
 
 - **la carte du Skill** : nom, verdict du scan en pastille, description,
   licence, nombre de fichiers et de scripts, étoiles du dépôt et date de
@@ -186,7 +190,9 @@ Chrome 123 ou plus récent.
   pas l'adresse d'un onglet hors de GitHub.
 - Aucun script injecté dans les pages, aucun code téléchargé.
 - Aucune donnée envoyée à Join Médicis ni à un tiers : pas de compte, pas de
-  mesure d'audience. Seul GitHub est contacté. Exception, à ta demande :
+  mesure d'audience. Seul GitHub est contacté. À la première installation,
+  un onglet s'ouvre une fois sur la page de présentation de joinmedicis.com
+  (une visite ordinaire du site, sans paramètre). Exception, à ta demande :
   « Faire relire par mon IA » ouvre la page de l'IA choisie, et un prompt
   court (le texte public du Skill) y est placé dans l'adresse.
 - L'import dans l'IA, c'est toi qui le fais : l'extension ne se connecte à
@@ -262,6 +268,10 @@ node outils/paquet.mjs     # dist/installer-un-skill-<version>.zip, à envoyer a
 node outils/visuels.mjs    # visuels/fr/ et visuels/en/ : 5 captures 1280 × 800 et la vignette 440 × 280
 ```
 
+Avant d'envoyer, la liste de contrôle [`ESSAIS.md`](ESSAIS.md) : dix essais
+réels (imports dans chaque IA, Claude Code sous macOS et Windows,
+raccourci, relecture par IA), à faire avec des testeurs.
+
 Le paquet ne contient que ce que l'extension charge et ses licences
 (`manifest.json`, `_locales/`, `icones/`, `src/`, `LICENSE`,
 `CREDITS.md`) : ni tests, ni outils, ni README. Il est déterministe (même
@@ -273,8 +283,8 @@ politique de confidentialité : [`STORE_LISTING.md`](STORE_LISTING.md).
 
 ```
 cd extensions/chrome
-npm test                    # 146 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
-node tests/navigateur.mjs   # 25 étapes dans Chromium (Playwright requis)
+npm test                    # 171 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
+node tests/navigateur.mjs   # 26 étapes dans Chromium (Playwright requis)
 node outils/banc-securite.mjs   # rejoue le banc d'essai, écrit tests/securite/RESULTATS.md
 ```
 

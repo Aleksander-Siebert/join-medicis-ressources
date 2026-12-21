@@ -13,7 +13,7 @@ import { estTexte } from "./lib/formats.js";
 import { verifierPourIA } from "./lib/valider.js";
 import { grouper, meilleur, libelleOutil } from "./lib/versions.js";
 import { FAMILLES } from "./lib/scanner.js";
-import { IA, VERIFIE_LE, GUIDE, BIBLIOTHEQUE } from "./donnees/ia.js";
+import { IA, VERIFIE_LE, GUIDE, BIBLIOTHEQUE, RETOURS, CONTACT } from "./donnees/ia.js";
 import { t, choisirLangue, detecter, langue, choisir, titreFamille, libelleRegle, regional } from "./lib/langue.js";
 import { trouverRelu } from "./lib/relus.js";
 
@@ -556,6 +556,8 @@ function brancher() {
   $("lien-bibliotheque").href = BIBLIOTHEQUE;
   $("logos-accueil").replaceChildren(...IA.map((ia) => el("span", {}, logoIA(ia), ia.nom)));
   $("lien-guide").href = GUIDE;
+  $("lien-retours").href = RETOURS;
+  $("lien-contact").href = `mailto:${CONTACT}`;
   // Langue : « » (automatique), « fr » ou « en ». Le panneau se recharge.
   $("langue").addEventListener("change", async () => {
     await ecrireStockage("langue", $("langue").value);

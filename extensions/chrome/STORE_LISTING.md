@@ -13,22 +13,33 @@ jour).
   L'adresse e-mail du compte ne pourra plus être changée : choisis celle de
   Join Médicis, pas une adresse personnelle.
 - **Paquet** : `node outils/paquet.mjs` construit
-  `dist/installer-un-skill-1.0.0.zip` (39 fichiers, 190 Ko : `manifest.json`,
-  `_locales/`, `icones/`, `src/`, `LICENSE`, `CREDITS.md`). C'est ce ZIP
-  qu'on envoie, pas le dépôt. Il a été chargé dans Chromium et s'ouvre en
-  français et en anglais (19 décembre 2026).
+  `dist/installer-un-skill-1.0.0.zip` (`manifest.json`, `_locales/`,
+  `icones/`, `src/`, `LICENSE`, `CREDITS.md`). C'est ce ZIP qu'on envoie,
+  pas le dépôt.
+- **Dépôt dédié** : le code part dans un dépôt à lui, `skill-to-ai`
+  (décision du 21 décembre 2026), avant la publication, pour que d'autres
+  puissent contribuer. La fiche et le site pointent dessus.
 - **Politique de confidentialité** : sur le site (PR du site), à l'adresse
   https://joinmedicis.com/ressources/outils/extension-chrome/confidentialite,
   en français et en anglais, datée du 19 décembre 2026, avec l'adresse de
   contact publique du site (celle de sa propre politique de
   confidentialité). Elle doit être en ligne avant l'envoi au Store.
-- **Captures et vignette** : faites, dans `visuels/fr/` et `visuels/en/`
+- **Captures et vignettes** : faites, dans `visuels/fr/` et `visuels/en/`
   (voir « Visuels »).
-- **À essayer à la main avant d'envoyer** : un import réel dans chaque IA
-  avec ton compte (Claude, ChatGPT, Gemini, Mistral), dont un gros Skill
-  dans Claude (version réduite) et dans Claude Code (commande et demande,
-  sous macOS et sous Windows). Fait le 19 décembre 2026 : claude.ai refuse
-  un ZIP de 291 fichiers (« maximum 200 »).
+- **À essayer à la main avant d'envoyer** : la liste de contrôle
+  [`ESSAIS.md`](ESSAIS.md) (dix essais, environ quinze minutes), à faire
+  avec tes testeurs. Déjà constaté le 19 décembre 2026 : claude.ai refuse un
+  ZIP de 291 fichiers (« maximum 200 »).
+
+## Distribution (décisions du 21 décembre 2026)
+
+- **Visibilité** : publique.
+- **Pays** : tous.
+- **Catégorie** : Outils de développement (« Developer Tools » dans
+  l'interface anglaise) [à vérifier : libellé exact dans le tableau de
+  bord].
+- **Microsoft Edge** : plus tard, après vérification de ses règles et de sa
+  prise en charge du panneau latéral.
 
 ## Langues
 
@@ -46,7 +57,7 @@ longue et les captures se saisissent par langue dans le tableau de bord
 
 > Installe un Skill de GitHub dans Claude, ChatGPT, Gemini ou Mistral : scan de sécurité, ZIP prêt à importer, étapes guidées.
 
-**Catégorie** : {{à compléter}}
+**Catégorie** : Outils de développement
 
 **Description** :
 
@@ -85,8 +96,10 @@ longue et les captures se saisissent par langue dans le tableau de bord
 
 **Site** : https://joinmedicis.com/ressources/outils/extension-chrome
 
-**Assistance** : {{à compléter}} (l'adresse de contact publique du site,
-déjà dans la politique de confidentialité, ou les issues GitHub du dépôt)
+**Assistance** : joinmedicis@gmail.com (adresse de contact publique du
+site, déjà dans la politique de confidentialité). Signalements et
+contributions : les issues du dépôt `skill-to-ai` (lien « Signaler un
+problème » dans les réglages de l'extension).
 
 ## Fiche en anglais
 
@@ -134,18 +147,18 @@ déjà dans la politique de confidentialité, ou les issues GitHub du dépôt)
 
 ## Visuels ([règles](https://developer.chrome.com/docs/webstore/images))
 
-Les logos de Claude, ChatGPT, Gemini et Mistral apparaissent dans le
-panneau pour désigner chaque IA. Ils ne vont ni dans l'icône de
-l'extension ni dans la petite vignette. Avant de publier, relire ce que
-les règles du Chrome Web Store disent des marques d'autrui dans les
-captures d'écran [à vérifier].
+Les logos de Claude, Claude Code, ChatGPT, Gemini et Mistral apparaissent
+dans le panneau pour désigner chaque IA ; ils restent dans les captures
+(décision du 21 décembre 2026), qui montrent le vrai panneau. Ils ne vont ni
+dans l'icône de l'extension ni dans les vignettes, où les IA sont nommées en
+texte.
 
 | Visuel | Règle | État |
 |---|---|---|
 | Icône 128 × 128, PNG, dans le paquet | dessin de 96 × 96 et 16 pixels transparents de chaque côté | fait : `icones/icone-128.png` (produite par `outils/icones.py`) |
 | Captures d'écran | obligatoires : au moins 1, jusqu'à 5 ; 1280 × 800 (préférable) ou 640 × 400, coins carrés, sans marge | faites : `visuels/fr/capture-1.png` à `capture-5.png`, et `visuels/en/` (liste d'un dépôt, Skill vérifié, Skill piégé, étapes Claude, ZIP pour Gemini en mode sombre) |
 | Petite vignette 440 × 280 | facultative, mais « les extensions sans petite image sont affichées après celles qui en ont une » | faite : `visuels/fr/vignette-440x280.png` et `visuels/en/` (icône, nom, accroche, sans logo d'IA) |
-| Grande vignette 1400 × 560 | facultative, nécessaire pour être mise en avant | plus tard |
+| Grande vignette 1400 × 560 | facultative, nécessaire pour être mise en avant | faite : `visuels/fr/grande-vignette-1400x560.png` et `visuels/en/` (nom, accroche, IA nommées en texte, panneau) |
 
 `node outils/visuels.mjs` refait tout : le vrai panneau, chargé dans
 Chromium, ouvert sur des dépôts fictifs (`exemple/skills-marketing`,
@@ -184,9 +197,9 @@ d'`eval`, de `new Function`, d'`innerHTML` et de script distant.
 
 | Catégorie | Ce que fait l'extension | Case à cocher |
 |---|---|---|
-| Informations d'authentification | Jeton GitHub facultatif, saisi par l'utilisateur, gardé dans le navigateur, envoyé seulement à api.github.com pour lever la limite de consultation | à décider [à vérifier] : la cocher est le choix prudent, la FAQ « User Data » dit si une donnée qui ne quitte le navigateur que vers le service auquel elle appartient compte comme « collectée » |
+| Informations d'authentification | Jeton GitHub facultatif, saisi par l'utilisateur, gardé dans le navigateur, envoyé seulement à api.github.com pour lever la limite de consultation | **cocher** (décision du 21 décembre 2026, choix prudent) |
 | Historique web | Lit l'adresse de l'onglet GitHub actif, sans la garder ni l'envoyer ailleurs qu'à GitHub (propriétaire et nom du dépôt) | non [à vérifier], même raison |
-| Contenu du site web | « Faire relire par mon IA », au clic : ouvre la page de l'IA choisie ; un prompt court (texte public du Skill et consignes de relecture) est placé dans l'adresse de cette page, donc transmis à l'IA à son ouverture | à décider [à vérifier] : ce n'est pas une donnée de l'utilisateur, mais un contenu transmis à un tiers à sa demande |
+| Contenu du site web | « Faire relire par mon IA », au clic : ouvre la page de l'IA choisie ; un prompt court (texte public du Skill et consignes de relecture) est placé dans l'adresse de cette page, donc transmis à l'IA à son ouverture | **cocher** (décision du 21 décembre 2026) |
 | Toutes les autres | rien | non |
 
 **Certifications** : cocher celles qui attestent l'« usage limité » des

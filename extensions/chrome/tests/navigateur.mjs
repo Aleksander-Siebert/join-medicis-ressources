@@ -143,7 +143,7 @@ await contexte.route(/^https?:\/\//, async (route) => {
       ? new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "x-ratelimit-remaining": "0" } })
       : await source.http(url);
     await route.fulfill({ status: rep.status, headers: Object.fromEntries(rep.headers), body: Buffer.from(await rep.arrayBuffer()) });
-  } else if (["github.com", "claude.ai", "chatgpt.com", "gemini.google.com", "chat.mistral.ai"].includes(hote)) {
+  } else if (["github.com", "claude.ai", "chatgpt.com", "gemini.google.com", "chat.mistral.ai", "joinmedicis.com"].includes(hote)) {
     await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>page simulée</title>" });
   } else {
     await route.abort();
@@ -179,6 +179,27 @@ try {
   });
   const ouverts = () => page.evaluate(() => window.ouverts);
   const capture = async (nom) => { if (CAPTURES) await page.screenshot({ path: join(CAPTURES, `${nom}.png`), fullPage: true }); };
+
+  await etape("installation : la page de présentation s'ouvre une fois", async () => {
+    // L'onglet s'ouvre au chargement, avant le faux réseau : sa page échoue
+    // (proxy fermé), mais son historique garde l'adresse demandée.
+    const accueil = "https://joinmedicis.com/ressources/outils/extension-chrome";
+    const historiques = async () => {
+      const adresses = [];
+      for (const p of contexte.pages()) {
+        const cdp = await contexte.newCDPSession(p);
+        adresses.push(...(await cdp.send("Page.getNavigationHistory")).entries.map((e) => e.url));
+        await cdp.detach();
+      }
+      return adresses;
+    };
+    let adresses = await historiques();
+    for (let i = 0; i < 50 && !adresses.includes(accueil); i += 1) {
+      await new Promise((r) => setTimeout(r, 100));
+      adresses = await historiques();
+    }
+    assert.equal(adresses.filter((u) => u === accueil).length, 1, adresses.join(" "));
+  });
 
   await etape("hors GitHub : invitation à ouvrir un dépôt", async () => {
     await page.goto(panneau("https://example.com/"));
@@ -399,6 +420,9 @@ try {
     assert.equal(await page.locator("#reglages").isVisible(), false);
     await page.locator("#ouvrir-reglages").click();
     assert.equal(await page.locator("#reglages").isVisible(), true);
+    assert.equal(await page.locator("#lien-retours").getAttribute("href"), "https://github.com/Aleksander-Siebert/skill-to-ai/issues/new/choose");
+    assert.equal(await page.locator("#lien-contact").getAttribute("href"), "mailto:joinmedicis@gmail.com");
+    assert.match(await page.locator(".raccourci").textContent(), /Alt\+Maj\+S/);
     assert.equal(await page.locator("#ouvrir-reglages").getAttribute("aria-expanded"), "true");
     await page.locator('.interrupteur [data-choix="sombre"]').click();
     assert.equal(await fond(), "rgb(20, 19, 17)");
@@ -575,7 +599,7 @@ try {
     // Hors GitHub : seulement les pages d'import ouvertes en onglet (servies
     // par une page simulée ou bloquées par le proxy fermé).
     const autres = new Set(demandes.filter((u) => !/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com)\//.test(u)));
-    assert.ok([...autres].every((u) => ["https://claude.ai/plugins/new/upload", "https://chat.mistral.ai/skills", "https://gemini.google.com/app"].includes(u)
+    assert.ok([...autres].every((u) => ["https://claude.ai/plugins/new/upload", "https://chat.mistral.ai/skills", "https://gemini.google.com/app", "https://joinmedicis.com/ressources/outils/extension-chrome"].includes(u)
       || u.startsWith("https://claude.ai/new?q=")), [...autres].join(" "));
   });
 } finally {

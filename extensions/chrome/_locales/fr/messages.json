@@ -10,5 +10,9 @@
   "description": {
     "message": "Installe un Skill de GitHub dans Claude, ChatGPT, Gemini ou Mistral : scan de sécurité, ZIP prêt à importer, étapes guidées.",
     "description": "Description du Chrome Web Store, 132 caractères au plus"
+  },
+  "raccourci": {
+    "message": "Ouvrir le panneau Installer un Skill",
+    "description": "Raccourci clavier (chrome://extensions/shortcuts)"
   }
 }

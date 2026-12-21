@@ -59,6 +59,9 @@ test("permissions limitées à ce que le README annonce", () => {
   ]);
   assert.equal(manifeste.content_scripts, undefined);
   assert.equal(manifeste.optional_permissions, undefined);
+  // Un seul raccourci : ouvrir le panneau (aucune permission en plus).
+  assert.deepEqual(Object.keys(manifeste.commands), ["_execute_action"]);
+  assert.equal(manifeste.commands._execute_action.suggested_key.default, "Alt+Shift+S");
   assert.equal(manifeste.externally_connectable, undefined);
 });
 
