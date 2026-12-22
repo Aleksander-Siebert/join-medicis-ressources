@@ -1,6 +1,7 @@
 // Visuels du Chrome Web Store, en français et en anglais :
 //   node outils/visuels.mjs   → visuels/<langue>/capture-1.png … capture-5.png (1280 × 800)
 //                               visuels/<langue>/vignette-440x280.png
+//                               visuels/<langue>/grande-vignette-1400x560.png
 //                               visuels/<langue>/panneau-1.png … (panneau seul, pour le site)
 // Le panneau est celui de l'extension, chargée dans Chromium, ouverte sur
 // des dépôts fictifs servis en mémoire (aucun appel réseau, aucune donnée
@@ -78,6 +79,8 @@ const TEXTES = {
     par: "par Join Médicis",
     pied: "joinmedicis.com · code ouvert (MIT) · ne contacte que GitHub",
     vignette: "De GitHub à ton IA, en trois clics",
+    cibles: "Claude · Claude Code · ChatGPT · Gemini · Mistral",
+    promesse: "Scan de sécurité, ZIP au bon format, page d'import ouverte pour toi.",
     scenes: [
       ["Tous les Skills d'un dépôt GitHub, au même endroit", "Ouvre un dépôt, clique sur l'icône : chaque Skill apparaît avec sa description."],
       ["Vérifié avant d'installer", "Licence, version figée au commit près, format contrôlé et scan de sécurité."],
@@ -91,6 +94,8 @@ const TEXTES = {
     par: "by Join Médicis",
     pied: "joinmedicis.com · open source (MIT) · only talks to GitHub",
     vignette: "From GitHub to your AI in three clicks",
+    cibles: "Claude · Claude Code · ChatGPT · Gemini · Mistral",
+    promesse: "Security scan, the right ZIP format, your AI's import page opened for you.",
     scenes: [
       ["Every Skill in a GitHub repository, in one place", "Open a repository, click the icon: each Skill shows up with its description."],
       ["Checked before you install", "License, version pinned to the commit, format checked and security scan."],
@@ -139,6 +144,32 @@ p.sous { font-size: 22px; line-height: 1.45; color: #3A3934; max-width: 540px; }
   <p class="sous">${echapper(insecables(sousTitre, langue))}</p>
 </div>
 <div class="pied">${echapper(t.pied)}</div>
+<div class="cadre"><img src="${panneau}" alt=""></div>
+</body></html>`;
+}
+
+function pageGrandeVignette({ panneau, t, langue }) {
+  return `<!doctype html><html lang="${langue}"><head><meta charset="utf-8"><style>${STYLE}
+body { width: 1400px; height: 560px; overflow: hidden; background: #FAF7F2; position: relative; }
+.fond { position: absolute; inset: 0; background: radial-gradient(900px 560px at 100% 40%, #E8F1ED 0%, rgba(232,241,237,0) 65%); }
+.texte { position: absolute; left: 96px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.marque { display: flex; align-items: center; gap: 18px; }
+.marque img { width: 72px; height: 72px; }
+.marque .par { font-size: 17px; color: #5E5C56; }
+h1 { font-size: 72px; line-height: 1; color: #0E3F2D; letter-spacing: -0.5px; }
+.accroche { font-size: 30px; line-height: 1.25; color: #1A1916; }
+.promesse { font-size: 20px; color: #3A3934; }
+.cibles { font-size: 16px; letter-spacing: 0.02em; color: #8E6A2A; }
+.cadre { position: absolute; right: 110px; top: 40px; width: 267px; height: 480px; border-radius: 16px; overflow: hidden; background: #FAF7F2;
+  box-shadow: 0 30px 60px -20px rgba(14,63,45,0.35), 0 0 0 1px rgba(14,63,45,0.10); }
+.cadre img { display: block; width: 267px; height: 480px; }
+</style></head><body><div class="fond"></div>
+<div class="texte">
+  <div class="marque"><img src="${ICONE}" alt=""><div><h1 class="serif">${echapper(t.nom)}</h1><div class="par">${echapper(t.par)}</div></div></div>
+  <div class="accroche serif">${echapper(insecables(t.vignette, langue))}</div>
+  <div class="promesse">${echapper(insecables(t.promesse, langue))}</div>
+  <div class="cibles">${echapper(t.cibles)}</div>
+</div>
 <div class="cadre"><img src="${panneau}" alt=""></div>
 </body></html>`;
 }
@@ -260,8 +291,12 @@ try {
     await compo.setContent(pageVignette({ t, langue }));
     await compo.evaluate(() => document.fonts.ready);
     await compo.screenshot({ path: join(dossier, "vignette-440x280.png"), scale: "css" });
+    await compo.setViewportSize({ width: 1400, height: 560 });
+    await compo.setContent(pageGrandeVignette({ panneau: scenes[1].panneau, t, langue }));
+    await compo.evaluate(() => document.fonts.ready);
+    await compo.screenshot({ path: join(dossier, "grande-vignette-1400x560.png"), scale: "css" });
     await compo.setViewportSize({ width: 1280, height: 800 });
-    console.log(`${langue} : 5 captures et la vignette dans visuels/${langue}/`);
+    console.log(`${langue} : 5 captures et les deux vignettes dans visuels/${langue}/`);
   }
 } finally {
   await contexte.close();

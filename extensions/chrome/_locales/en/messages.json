@@ -10,5 +10,9 @@
   "description": {
     "message": "Install a GitHub Skill in Claude, ChatGPT, Gemini or Mistral: security scan, ready-to-import ZIP, guided steps.",
     "description": "Chrome Web Store description, 132 characters at most"
+  },
+  "raccourci": {
+    "message": "Open the Install a Skill panel",
+    "description": "Keyboard shortcut (chrome://extensions/shortcuts)"
   }
 }

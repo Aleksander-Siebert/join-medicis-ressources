@@ -248,3 +248,8 @@ export const IA = [
 // Guide général et bibliothèque : pages de joinmedicis.com, en français.
 export const GUIDE = "https://joinmedicis.com/blog/collections/skills-mcp/installer-skill-ia";
 export const BIBLIOTHEQUE = "https://joinmedicis.com/ressources/skills";
+// Page de présentation, ouverte une fois à l'installation.
+export const PAGE_EXTENSION = "https://joinmedicis.com/ressources/outils/extension-chrome";
+// Retours : issues du dépôt de l'extension, ou e-mail de contact du site.
+export const RETOURS = "https://github.com/Aleksander-Siebert/skill-to-ai/issues/new/choose";
+export const CONTACT = "joinmedicis@gmail.com";
