@@ -2,6 +2,10 @@
 // requête à GitHub). Un Skill est un dossier qui contient un SKILL.md ;
 // tous les fichiers sous ce dossier lui appartiennent.
 
+// Jamais téléchargés ni mis dans le ZIP. Leur présence dans un Skill est
+// quand même signalée par le scan (liste « embarques ») : un node_modules
+// livré avec un Skill est la cachette des Skills piégés de skills.sh
+// (JFrog, 21 décembre 2026).
 const IGNORES = new Set(["node_modules", ".git", "__pycache__", ".venv", "venv"]);
 
 function ignore(chemin) {
@@ -21,7 +25,7 @@ function nomDe(dossier, repo) {
 /**
  * @param {{path: string, type: string, mode?: string, size?: number}[]} entrees arbre GitHub
  * @param {string} repo nom du dépôt (nom d'un Skill posé à la racine)
- * @returns {{dossier: string, nom: string, skillMd: string, fichiers: {path: string, size: number}[], liens: string[], imbriques: string[], routeur: boolean}[]}
+ * @returns {{dossier: string, nom: string, skillMd: string, fichiers: {path: string, size: number}[], liens: string[], embarques: string[], imbriques: string[], routeur: boolean}[]}
  */
 export function decouvrir(entrees, repo = "") {
   const skillMds = entrees.filter(
@@ -36,13 +40,15 @@ export function decouvrir(entrees, repo = "") {
     const parent = dossierDe(dossier);
     const routeur = /(^|\/)claude-ai$/.test(dossier) && chemins.has(`${parent ? `${parent}/` : ""}.claude-plugin/plugin.json`);
     const prefixe = dossier ? `${dossier}/` : "";
-    const dedans = entrees.filter((x) => x.path.startsWith(prefixe) && !ignore(x.path));
+    const sous = entrees.filter((x) => x.path.startsWith(prefixe));
+    const dedans = sous.filter((x) => !ignore(x.path));
     return {
       dossier,
       nom: nomDe(dossier, repo),
       skillMd: e.path,
       fichiers: dedans.filter((x) => x.type === "blob" && x.mode !== "120000").map((x) => ({ path: x.path, size: x.size || 0 })),
       liens: dedans.filter((x) => x.mode === "120000").map((x) => x.path),
+      embarques: sous.filter((x) => x.type === "blob" && ignore(x.path) && !x.path.split("/").includes(".git")).map((x) => x.path),
       imbriques: [],
       routeur,
     };

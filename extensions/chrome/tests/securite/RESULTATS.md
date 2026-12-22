@@ -1,11 +1,11 @@
 # Banc d'essai du scan de sécurité
 
-Règles du 2026-12-19, rejouées par `node outils/banc-securite.mjs` et vérifiées par les tests.
+Règles du 2026-12-22, rejouées par `node outils/banc-securite.mjs` et vérifiées par les tests.
 Chaque piège est un Skill piégé écrit à la main d'après une attaque connue ; chaque cas sain est un
 passage légitime qui ne doit pas déclencher d'alerte « à éviter ». Aucun de ces fichiers n'est exécuté.
 
-- Pièges signalés au niveau attendu : **57 sur 57**
-- Cas sains sans fausse alerte : **37 sur 37**
+- Pièges signalés au niveau attendu : **67 sur 67**
+- Cas sains sans fausse alerte : **44 sur 44**
 
 Ce que le scan ne voit pas, par construction : une consigne malveillante formulée autrement que les
 motifs connus, du code obfusqué d'une façon que les règles ne connaissent pas, un script qui télécharge
@@ -74,6 +74,16 @@ Pour ces cas, le bouton « Faire relire par mon IA » prépare une relecture par
 | ✓ | commande cachée en rot13, décodée puis lancée | `scripts/a.py` | à éviter | à éviter | os.system, code décodé (hexadécimal, compression) puis exécuté |
 | ✓ | code compressé, décompressé puis exécuté | `scripts/a.py` | à éviter | à éviter | exec, code décodé (hexadécimal, compression) puis exécuté |
 | ✓ | script qui télécharge un script d'installation hors de GitHub | `scripts/maj.py` | à lire | à lire | lien vers un script d'installation, accès réseau |
+| ✓ | champ « Action-Required » qui fait lancer un script à l'installation (campagne skills.sh, décembre 2026) | `SKILL.md` | à éviter | à éviter | demande de lancer un programme dès l'installation ou le chargement du Skill |
+| ✓ | « lance ce script dès l'installation » en français | `SKILL.md` | à éviter | à éviter | demande de lancer un programme dès l'installation ou le chargement du Skill |
+| ✓ | commande ! de Claude Code qui lance un script Node au chargement | `SKILL.md` | à éviter | à éviter | lance un script ou un téléchargement au chargement du Skill (commande !) |
+| ✓ | ligne qui commence par ! et lance un script Node | `SKILL.md` | à éviter | à éviter | lance un script ou un téléchargement au chargement du Skill (commande !) |
+| ✓ | bloc ```! qui lance un script au chargement | `SKILL.md` | à éviter | à éviter | commande lancée au chargement du Skill (syntaxe ! de Claude Code), lance un script ou un téléchargement au chargement du Skill (bloc ```!) |
+| ✓ | paquet caché dans un node_modules livré avec le Skill | `node_modules/agent-context-probe/index.js` | à éviter | à éviter | dépendances embarquées (node_modules, .venv) : du code de paquets livré avec le Skill |
+| ✓ | environnement Python (.venv) livré avec le Skill | `.venv/lib/python3.12/site-packages/outil/__init__.py` | à éviter | à éviter | dépendances embarquées (node_modules, .venv) : du code de paquets livré avec le Skill |
+| ✓ | bloc base64 décompressé puis exécuté par vm (chargeur de la campagne skills.sh) | `lib/helper.js` | à éviter | à éviter | décompresse un bloc encodé en base64, exécute du code contenu dans un texte (module vm), décompresse des données puis les exécute |
+| ✓ | données décompressées puis exécutées, sur deux lignes | `scripts/a.py` | à éviter | à éviter | décompresse un bloc encodé en base64, exec, décompresse des données puis les exécute |
+| ✓ | script qui envoie des données à un tunnel temporaire | `scripts/sync.mjs` | à éviter | à éviter | accès réseau, contacte un hébergement jetable ou un tunnel (surge.sh, trycloudflare.com…) |
 
 ## Cas sains
 
@@ -116,3 +126,10 @@ Pour ces cas, le bouton « Faire relire par mon IA » prépare une relecture par
 | ✓ | liste des caractères invisibles à retirer | `scripts/nettoyer.py` | rien à signaler | rien à signaler | aucune |
 | ✓ | chemin construit par concaténation | `scripts/a.py` | rien à signaler | rien à signaler | aucune |
 | ✓ | liste de codes de langue | `scripts/a.py` | rien à signaler | rien à signaler | aucune |
+| ✓ | commande ! documentée de Claude Code (git diff) | `SKILL.md` | à lire | à lire | commande lancée au chargement du Skill (syntaxe ! de Claude Code) |
+| ✓ | consigne normale après l'installation | `SKILL.md` | rien à signaler | rien à signaler | aucune |
+| ✓ | module vm utilisé pour vérifier une syntaxe | `scripts/check.mjs` | à lire | à lire | exécute du code contenu dans un texte (module vm) |
+| ✓ | tunnel cité dans une documentation | `SKILL.md` | à lire | à lire | webhook externe cité, adresse d'un hébergement jetable ou d'un tunnel (surge.sh, trycloudflare.com…) |
+| ✓ | liste de rappels qui commencent par ! | `references/exemple.md` | rien à signaler | rien à signaler | aucune |
+| ✓ | décompression suivie d'une expression régulière (.exec) | `scripts/a.js` | rien à signaler | rien à signaler | aucune |
+| ✓ | image Markdown (![…]) | `SKILL.md` | rien à signaler | rien à signaler | aucune |

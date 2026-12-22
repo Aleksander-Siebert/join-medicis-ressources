@@ -73,7 +73,7 @@ longue et les captures se saisissent par langue dans le tableau de bord
 > le nom si besoin ;
 > • elle scanne le contenu : consignes suspectes, fuites de données, texte
 > invisible ou encodé, secrets oubliés, code dangereux, accès à Internet,
-> et prépare une relecture par ton IA si tu veux un second avis ;
+> paquets cachés dans le Skill, et prépare une relecture par ton IA si tu veux un second avis ;
 > • quand un dépôt publie le même Skill pour plusieurs outils, elle prend
 > la variante la plus adaptée à ton IA ;
 > • elle construit le ZIP au format attendu par Claude, ChatGPT, Gemini ou
@@ -122,8 +122,8 @@ problème » dans les réglages de l'extension).
 > • it checks the format (name, description, a single SKILL.md) and fixes
 > the name when needed;
 > • it scans the content: suspicious instructions, data leaks, invisible or
-> encoded text, leftover secrets, dangerous code, Internet access, and
-> prepares a review prompt for your AI if you want a second opinion;
+> encoded text, leftover secrets, dangerous code, Internet access, packages
+> hidden in the Skill, and prepares a review prompt for your AI if you want a second opinion;
 > • when a repository publishes the same Skill for several tools, it picks
 > the variant that best fits your AI;
 > • it builds the ZIP in the format Claude, ChatGPT, Gemini or Mistral

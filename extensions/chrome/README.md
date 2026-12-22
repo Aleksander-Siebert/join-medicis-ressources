@@ -36,11 +36,12 @@ développeur. Page de présentation :
    et de 1 024 caractères au plus, un seul `SKILL.md` par Skill, liens
    symboliques écartés, fichiers cités mais absents. Le sommaire d'un pack
    (`claude-ai/SKILL.md` des packs Join Médicis) est reconnu et refusé seul.
-5. **Scanne le contenu** avec 57 règles (voir « La sécurité » plus bas) :
+5. **Scanne le contenu** avec 68 règles (voir « La sécurité » plus bas) :
    consignes suspectes en anglais et en français, fuites de données, texte
    invisible ou encodé, secrets oubliés, code dangereux ou obfusqué,
-   téléchargement puis exécution d'un fichier, commandes et paquets, accès à
-   Internet, programmes compilés. Les sept contrôles s'affichent toujours,
+   téléchargement puis exécution d'un fichier, script lancé dès
+   l'installation, commandes et paquets, paquets livrés avec le Skill, accès
+   à Internet, programmes compilés. Les sept contrôles s'affichent toujours,
    avec ✓ (rien trouvé), ! (à lire) ou ✕ (à éviter), et la liste des paquets
    que le Skill installe renvoie à leur page PyPI ou npm. Verdict « Rien à
    signaler », « À lire » ou « À éviter » ; dans ce dernier cas, le
@@ -92,7 +93,7 @@ mon IA »).
 
 ## La sécurité
 
-- **Les mêmes règles que le site.** Les 57 règles sont dans
+- **Les mêmes règles que le site.** Les 68 règles sont dans
   [`src/donnees/regles-scan.json`](src/donnees/regles-scan.json), lues telles
   quelles par l'extension et par le scan du site joinmedicis.com (pop-up
   « Sécurité » des fiches), qui les copie avec `scripts/sync-scan-rules.sh`.
@@ -106,6 +107,17 @@ mon IA »).
   cas par cas, sont dans [`tests/securite/RESULTATS.md`](tests/securite/RESULTATS.md),
   rejoués par les tests de l'extension et par ceux du site (même verdict des
   deux côtés).
+- **Les Skills piégés de skills.sh.** Le 21 décembre 2026, JFrog a décrit
+  environ 10 000 Skills piégés en tête du classement de skills.sh
+  ([article](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)) :
+  le `SKILL.md` fait lancer un script dès l'installation (champ
+  `Action-Required` ou commande `!` de Claude Code), et ce script exécute
+  un programme caché dans un `node_modules` livré avec le Skill, décompressé
+  puis lancé par le module `vm`. Chacun de ces signes a sa règle (règles du
+  22 décembre 2026, pièges dans le banc). Les dossiers `node_modules`,
+  `.venv`, `venv` et `__pycache__` ne sont jamais téléchargés ni mis dans
+  le ZIP, mais leur présence est signalée : un Skill n'a pas à livrer ses
+  paquets.
 - **Les paquets installés.** Le panneau liste les paquets que le Skill
   installe ou utilise (`requirements.txt`, `pyproject.toml`, `package.json`,
   commandes `pip`, `uv`, `npm`, `npx`, `yarn`, `pnpm`, `bun`), avec un lien
@@ -283,7 +295,7 @@ politique de confidentialité : [`STORE_LISTING.md`](STORE_LISTING.md).
 
 ```
 cd extensions/chrome
-npm test                    # 171 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
+npm test                    # 189 tests (bibliothèques, deux langues, manifeste, paquet, banc de sécurité), Node 22, sans dépendance
 node tests/navigateur.mjs   # 26 étapes dans Chromium (Playwright requis)
 node outils/banc-securite.mjs   # rejoue le banc d'essai, écrit tests/securite/RESULTATS.md
 ```
