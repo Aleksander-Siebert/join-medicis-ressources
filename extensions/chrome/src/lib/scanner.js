@@ -37,8 +37,12 @@ const COMPILEES = REGLES.regles.map((r) => ({
   ...r,
   rx: new RegExp(r.motif, (r.insensible ? "i" : "") + (r.multiligne ? "g" : "")),
 }));
-const LIGNE = COMPILEES.filter((r) => !r.multiligne);
-const MULTI = COMPILEES.filter((r) => r.multiligne);
+// Portée « chemin » : la règle porte sur le chemin du fichier, pas sur son
+// contenu (ex. un dossier node_modules livré avec le Skill).
+const CHEMINS = COMPILEES.filter((r) => r.portee === "chemin");
+const CONTENU = COMPILEES.filter((r) => r.portee !== "chemin");
+const LIGNE = CONTENU.filter((r) => !r.multiligne);
+const MULTI = CONTENU.filter((r) => r.multiligne);
 const CONSIGNES = LIGNE.filter((r) => r.famille === "injection" && r.portee !== "scripts");
 
 function extension(nom) {
@@ -92,13 +96,28 @@ function concerne(regle, script, shell) {
 
 /**
  * @param {{chemin: string, octets: Uint8Array}[]} fichiers chemins relatifs au dossier du Skill
+ * @param {{chemins?: string[]}} [options] chemins écartés du téléchargement (node_modules…), vérifiés par les règles de chemin
  * @returns {{constats: Record<string, {ou: string, regle: string, niveau: "lire"|"eviter", id: string}[]>, inventaire: {fichiers: number, scripts: number, scriptsReseau: number, images: number, binaires: number, octets: number}, domaines: string[]}}
  */
-export function scanner(fichiers) {
+export function scanner(fichiers, { chemins = [] } = {}) {
   const constats = Object.fromEntries(Object.keys(FAMILLES).map((f) => [f, []]));
   const inventaire = { fichiers: 0, scripts: 0, scriptsReseau: 0, images: 0, binaires: 0, octets: 0 };
   const domaines = new Set();
   const noter = (famille, ou, regle, niveau, id) => constats[famille].push({ ou, regle, niveau, id });
+
+  // Règles de chemin : un constat par dossier (node_modules/ peut contenir
+  // des milliers de fichiers).
+  const vus = new Set();
+  for (const chemin of [...fichiers.map((f) => f.chemin), ...chemins]) {
+    for (const r of CHEMINS) {
+      const m = chemin.match(r.rx);
+      if (!m) continue;
+      const ou = chemin.slice(0, m.index + m[0].length);
+      if (vus.has(`${r.id} ${ou}`)) continue;
+      vus.add(`${r.id} ${ou}`);
+      noter(r.famille, ou, r.libelle, r.niveau, r.id);
+    }
+  }
 
   for (const { chemin, octets } of fichiers) {
     inventaire.fichiers += 1;
@@ -132,7 +151,7 @@ export function scanner(fichiers) {
       for (const r of LIGNE) {
         if (concerne(r, script, shell) && r.rx.test(ligne)) {
           noter(r.famille, ou, r.libelle, r.niveau, r.id);
-          if (r.famille === "reseau") reseau = true;
+          if (r.famille === "reseau" && script) reseau = true;
         }
       }
       if (script && BLOC_ENCODE.test(ligne)) noter("dangereux", ou, "long bloc encodé", "eviter", "bloc-encode");

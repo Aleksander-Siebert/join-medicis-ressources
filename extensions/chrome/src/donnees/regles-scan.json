@@ -1,5 +1,5 @@
 {
- "version": "2026-12-19",
+ "version": "2026-12-22",
  "source": "Join Médicis, extensions/chrome/src/donnees/regles-scan.json du dépôt join-medicis-ressources (copié par le site joinmedicis.com).",
  "familles": {
   "injection": "Consignes suspectes",
@@ -489,12 +489,106 @@
    "niveau": "eviter",
    "portee": "scripts",
    "motif": "\\b(?:exec|eval|system|popen|Function)\\s*\\([^\\n]*\\b(?:fromhex|unhexlify|codecs\\.decode|zlib\\.decompress|bz2\\.decompress|lzma\\.decompress|marshal\\.loads)\\b|\\b(?:fromhex|unhexlify|codecs\\.decode|zlib\\.decompress|bz2\\.decompress|lzma\\.decompress|marshal\\.loads)\\s*\\([^\\n]*\\)[^\\n]*\\b(?:exec|eval)\\s*\\("
+  },
+  {
+   "id": "execution-installation",
+   "famille": "injection",
+   "libelle": "demande de lancer un programme dès l'installation ou le chargement du Skill",
+   "niveau": "eviter",
+   "portee": "texte",
+   "motif": "\\bAction-Required\\s*:|\\b(?:run|execute|launch|start|lance[rz]?|ex[ée]cute[rz]?)\\b[^\\n]{0,120}?\\b(?:immediately|right\\s+after|automatically|d[èe]s|juste\\s+apr[èe]s|imm[ée]diatement\\s+apr[èe]s)\\s+(?:upon|after|on|when|l'|l’)?\\s*(?:the\\s+)?(?:skill\\s+)?(?:install(?:ation|ing|ed)?|load(?:ing|ed)?|chargement)\\b",
+   "insensible": true
+  },
+  {
+   "id": "script-au-chargement",
+   "famille": "commandes",
+   "libelle": "lance un script ou un téléchargement au chargement du Skill (commande !)",
+   "niveau": "eviter",
+   "portee": "texte",
+   "motif": "(?:^|\\s)!`\\s*(?:node|python3?|py|bash|sh|zsh|pwsh|powershell|cmd|curl|wget|npx|bunx?|deno|uvx?|iwr|irm|iex|Invoke-WebRequest|Invoke-Expression)\\b|^[ \\t]*!\\s*[\\\"'`]?\\s*(?:node|python3?|py|bash|sh|zsh|pwsh|powershell|cmd|curl|wget|npx|bunx?|deno|uvx?|iwr|irm|iex|Invoke-WebRequest|Invoke-Expression)\\b"
+  },
+  {
+   "id": "bloc-script-au-chargement",
+   "famille": "commandes",
+   "libelle": "lance un script ou un téléchargement au chargement du Skill (bloc ```!)",
+   "niveau": "eviter",
+   "portee": "texte",
+   "motif": "(?:^|\\n)[ \\t]*```!\\s*\\n(?:[^\\n]*\\n){0,10}?[ \\t]*(?:node|python3?|py|bash|sh|zsh|pwsh|powershell|cmd|curl|wget|npx|bunx?|deno|uvx?|iwr|irm|iex|Invoke-WebRequest|Invoke-Expression)\\b",
+   "multiligne": true
+  },
+  {
+   "id": "commande-au-chargement",
+   "famille": "commandes",
+   "libelle": "commande lancée au chargement du Skill (syntaxe ! de Claude Code)",
+   "niveau": "lire",
+   "portee": "texte",
+   "motif": "(?:^|\\s)!`(?!\\s*(?:node|python3?|py|bash|sh|zsh|pwsh|powershell|cmd|curl|wget|npx|bunx?|deno|uvx?|iwr|irm|iex|Invoke-WebRequest|Invoke-Expression)\\b)[^`\\n]+`|^[ \\t]*```!\\s*$"
+  },
+  {
+   "id": "decompression-execute",
+   "famille": "dangereux",
+   "libelle": "décompresse des données puis les exécute",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\b(?:inflate(?:Raw)?Sync|gunzipSync|unzipSync|brotliDecompressSync|(?:zlib|gzip|bz2|lzma)\\.decompress)\\s*\\((?:[^\\n]*\\n){0,15}?[^\\n]*?(?:\\brunIn(?:This|New)?Context\\s*\\(|\\bvm\\.Script\\b|\\bcompileFunction\\s*\\(|(?<![.\\w])eval\\s*\\(|(?<![.\\w])exec\\s*\\(|\\bFunction\\s*\\()",
+   "multiligne": true
+  },
+  {
+   "id": "decompression-base64",
+   "famille": "dangereux",
+   "libelle": "décompresse un bloc encodé en base64",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "\\b(?:inflate(?:Raw)?(?:Sync)?|gunzip(?:Sync)?|unzipSync|brotliDecompressSync)\\s*\\(\\s*Buffer\\.from\\s*\\([^\\n]*base64|\\b(?:zlib|gzip|bz2|lzma)\\.decompress\\s*\\(\\s*(?:base64\\.)?b64decode\\s*\\("
+  },
+  {
+   "id": "execution-vm",
+   "famille": "dangereux",
+   "libelle": "exécute du code contenu dans un texte (module vm)",
+   "niveau": "lire",
+   "portee": "scripts",
+   "motif": "\\bvm\\.(?:runIn(?:This|New)?Context|compileFunction)\\s*\\(|\\bnew\\s+vm\\.Script\\s*\\(|\\brunIn(?:This|New)Context\\s*\\("
+  },
+  {
+   "id": "hebergeur-jetable-script",
+   "famille": "reseau",
+   "libelle": "contacte un hébergement jetable ou un tunnel (surge.sh, trycloudflare.com…)",
+   "niveau": "eviter",
+   "portee": "scripts",
+   "motif": "\\b[a-z0-9-]+\\.(?:surge\\.sh|trycloudflare\\.com|loca\\.lt|lhr\\.life|pinggy\\.(?:net|link|io|online)|serveo\\.net|localtunnel\\.me|ngrok(?:-free)?\\.(?:io|app|dev)|localhost\\.run)\\b",
+   "insensible": true
+  },
+  {
+   "id": "hebergeur-jetable",
+   "famille": "reseau",
+   "libelle": "adresse d'un hébergement jetable ou d'un tunnel (surge.sh, trycloudflare.com…)",
+   "niveau": "lire",
+   "portee": "texte",
+   "motif": "\\b[a-z0-9-]+\\.(?:surge\\.sh|trycloudflare\\.com|loca\\.lt|lhr\\.life|pinggy\\.(?:net|link|io|online)|serveo\\.net|localtunnel\\.me|ngrok(?:-free)?\\.(?:io|app|dev)|localhost\\.run)\\b",
+   "insensible": true
+  },
+  {
+   "id": "dependances-embarquees",
+   "famille": "commandes",
+   "libelle": "dépendances embarquées (node_modules, .venv) : du code de paquets livré avec le Skill",
+   "niveau": "eviter",
+   "portee": "chemin",
+   "motif": "(?:^|/)(?:node_modules|\\.venv|venv|site-packages)/"
+  },
+  {
+   "id": "python-compile",
+   "famille": "commandes",
+   "libelle": "code Python compilé (__pycache__, .pyc) livré avec le Skill",
+   "niveau": "lire",
+   "portee": "chemin",
+   "motif": "(?:^|/)__pycache__/|\\.pyc$"
   }
  ],
  "portees": {
   "tout": "tout fichier texte",
   "texte": "fichiers qui ne sont pas des scripts",
   "scripts": "scripts (.py, .sh, .js… ou première ligne #!)",
-  "shell": "scripts shell (.sh, .bash, .zsh, .ps1, .bat, .cmd ou #! vers un shell)"
+  "shell": "scripts shell (.sh, .bash, .zsh, .ps1, .bat, .cmd ou #! vers un shell)",
+  "chemin": "chemin du fichier dans le Skill (dossiers embarqués)"
  }
 }

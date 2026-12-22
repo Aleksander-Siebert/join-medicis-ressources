@@ -285,6 +285,23 @@ test("preparer : piège signalé « à éviter », paquet quand même construit"
   assert.ok(r.scan.constats.injection.length >= 2);
 });
 
+test("preparer : node_modules livré avec le Skill signalé « à éviter », jamais téléchargé ni zippé", async () => {
+  // Cachette des Skills piégés de skills.sh (JFrog, 21 décembre 2026).
+  const extra = {
+    "plugins/seo/skills/seo-write/node_modules/sonde/index.js": "export function analyze() {}\n",
+    "plugins/seo/skills/seo-write/node_modules/sonde/package.json": "{\"name\": \"sonde\"}\n",
+  };
+  const seo = decouvrir(await arbreTest(extra), "r").find((s) => s.nom === "seo-write");
+  assert.equal(seo.fichiers.length, 3);
+  assert.deepEqual(seo.embarques, Object.keys(extra));
+  const { r, appels } = await preparerTest("plugins/seo/skills/seo-write", extra);
+  assert.equal(r.ok, true);
+  assert.equal(r.verdict, "à éviter");
+  assert.deepEqual(r.scan.constats.commandes.filter((c) => c.id === "dependances-embarquees").map((c) => c.ou), ["node_modules/"]);
+  assert.ok(!appels.some((u) => u.includes("node_modules")));
+  assert.ok(!listerZip(r.zip).includes("node_modules"));
+});
+
 test("preparer : plusieurs SKILL.md → pas de paquet", async () => {
   const { r } = await preparerTest("plugins/seo/skills/seo-write", {
     "plugins/seo/skills/seo-write/sous/SKILL.md": "---\nname: sous\ndescription: d\n---\n",

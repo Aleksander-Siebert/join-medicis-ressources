@@ -113,7 +113,7 @@ export async function preparer({ github, adresse, sha, skill, progression = () =
     racine: skill.dossier,
     routeur: skill.routeur,
   });
-  const scan = scanner(fichiers);
+  const scan = scanner(fichiers, { chemins: (skill.embarques || []).map((p) => p.slice(prefixe.length)) });
   // Skill de la bibliothèque Join Médicis, dans la version relue : les
   // passages déjà relus sont marqués. Un Skill externe modifié depuis sa
   // relecture garde toutes ses alertes.

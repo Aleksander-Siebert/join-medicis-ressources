@@ -30,7 +30,8 @@ test("règles : identifiants uniques, motifs valides, familles connues", () => {
   for (const r of regles.regles) {
     assert.ok(regles.familles[r.famille], r.id);
     assert.ok(["lire", "eviter"].includes(r.niveau), r.id);
-    assert.ok(["tout", "scripts", "texte", "shell"].includes(r.portee), r.id);
+    assert.ok(Object.keys(regles.portees).includes(r.portee), r.id);
+    assert.ok(r.portee !== "chemin" || !r.multiligne, r.id);
     assert.doesNotThrow(() => new RegExp(r.motif, r.insensible ? "i" : ""), r.id);
   }
 });
